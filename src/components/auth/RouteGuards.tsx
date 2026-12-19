@@ -25,11 +25,17 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   if (status === "loading") return <AuthLoading />;
 
   // 2. A rejected (wrong domain) or suspended account is signed out, so it is
-  //    not logged in either - /login will show the matching friendly notice.
-  if (accessDenied || !isLoggedIn) {
+  //    not logged in either. Send them to /login, which shows the notice.
+  if (accessDenied) {
+    return <Navigate to="/login" replace />;
+  }
+
+  // 3. Plain "not signed in": back to the landing page, where the Login and
+  //    Get Started buttons begin the Google flow.
+  if (!isLoggedIn) {
     return (
       <Navigate
-        to="/login"
+        to="/"
         replace
         state={{ from: location.pathname + location.search }}
       />
@@ -41,19 +47,11 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 export function AdminRoute({ children }: { children: React.ReactNode }) {
   const { status, isLoggedIn, accessDenied, role } = useAuth();
-  const location = useLocation();
 
   if (status === "loading") return <AuthLoading />;
 
-  if (accessDenied || !isLoggedIn) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-        state={{ from: location.pathname + location.search }}
-      />
-    );
-  }
+  if (accessDenied) return <Navigate to="/login" replace />;
+  if (!isLoggedIn) return <Navigate to="/" replace />;
 
   // Signed in but not an admin: send them somewhere useful instead of a 403.
   if (role !== "admin") return <Navigate to="/browse" replace />;
