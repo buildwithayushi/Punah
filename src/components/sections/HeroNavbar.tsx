@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const CENTER_LINKS = [
-  { label: "Browse", href: "#browse" },
-  { label: "Requests", href: "#requests" },
-  { label: "How it works", href: "#how-it-works" },
+  { label: "Browse", href: "#problem-solution", sectionId: "problem-solution" },
+  { label: "Requests", href: "#live-availability", sectionId: "live-availability" },
+  { label: "How it works", href: "#trust-reputation", sectionId: "trust-reputation" },
 ];
 
 interface HeroNavbarProps {
@@ -19,19 +19,40 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const lastY = useRef(0);
 
   const handleTopClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!onScrollTop) return;
     e.preventDefault();
     setMenuOpen(false);
+    setActiveId(null);
     onScrollTop();
   };
 
+  // Update the URL hash only on explicit nav link clicks (not during normal scrolling)
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+    sectionId: string
+  ) => {
+    e.preventDefault();
+    setMenuOpen(false);
+    setActiveId(sectionId);
+    window.history.replaceState(null, "", href);
+    const el = document.getElementById(sectionId);
+    el?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  // Hide on scroll down, reveal on scroll up
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 30);
+
+      if (y < 240) {
+        setActiveId(null);
+      }
 
       if (y > 90 && y > lastY.current + 6) {
         setHidden(true);
@@ -44,6 +65,32 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
 
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Scroll-spy to highlight the navbar link for whichever section is currently in view
+  useEffect(() => {
+    const sections = CENTER_LINKS.map((l) =>
+      document.getElementById(l.sectionId)
+    ).filter((el): el is HTMLElement => el !== null);
+
+    if (sections.length === 0 || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0) {
+          setActiveId(visible[0].target.id);
+        }
+      },
+      { threshold: [0.15, 0.35, 0.6], rootMargin: "-20% 0px -35% 0px" }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+    return () => observer.disconnect();
   }, []);
 
   return (
@@ -69,17 +116,27 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
           <Wordmark size="md" />
         </a>
 
-        {/* Center: Links */}
-        <div className="hidden md:flex items-center gap-8 rounded-full border border-white/[0.08] bg-[#12121a]/55 px-6 py-2 backdrop-blur-md">
-          {CENTER_LINKS.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="text-sm font-medium text-[#d4d4d8] transition-colors hover:text-white"
-            >
-              {link.label}
-            </a>
-          ))}
+        {/* Center: Links with active scroll-spy highlight */}
+        <div className="hidden md:flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#12121a]/55 p-1.5 backdrop-blur-md">
+          {CENTER_LINKS.map((link) => {
+            const isActive = activeId === link.sectionId;
+            return (
+              <a
+                key={link.label}
+                href={link.href}
+                onClick={(e) => handleNavClick(e, link.href, link.sectionId)}
+                className={cn(
+                  "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
+                  isActive
+                    ? "bg-white/10 text-white"
+                    : "text-[#a1a1aa] hover:text-white"
+                )}
+                aria-current={isActive ? "true" : undefined}
+              >
+                {link.label}
+              </a>
+            );
+          })}
         </div>
 
         {/* Right: Login + Glowing Get Started */}
@@ -91,7 +148,12 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
           >
             Login
           </a>
-          <a href="#get-started">
+          <a
+            href="#trust-reputation"
+            onClick={(e) =>
+              handleNavClick(e, "#trust-reputation", "trust-reputation")
+            }
+          >
             <Button
               variant="gradient"
               size="sm"
@@ -125,16 +187,24 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
             className="md:hidden mx-4 mt-2 rounded-2xl border border-white/10 bg-[#12121a]/95 p-4 backdrop-blur-xl shadow-2xl"
           >
             <div className="flex flex-col gap-1">
-              {CENTER_LINKS.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="rounded-xl px-4 py-3 text-sm font-medium text-[#f5f5f7] hover:bg-white/[0.06]"
-                >
-                  {link.label}
-                </a>
-              ))}
+              {CENTER_LINKS.map((link) => {
+                const isActive = activeId === link.sectionId;
+                return (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    onClick={(e) => handleNavClick(e, link.href, link.sectionId)}
+                    className={cn(
+                      "rounded-xl px-4 py-3 text-sm font-medium transition-colors",
+                      isActive
+                        ? "bg-white/10 text-white"
+                        : "text-[#d4d4d8] hover:bg-white/[0.06]"
+                    )}
+                  >
+                    {link.label}
+                  </a>
+                );
+              })}
               <a
                 href="#hero"
                 onClick={handleTopClick}
@@ -143,8 +213,10 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
                 Login
               </a>
               <a
-                href="#get-started"
-                onClick={() => setMenuOpen(false)}
+                href="#trust-reputation"
+                onClick={(e) =>
+                  handleNavClick(e, "#trust-reputation", "trust-reputation")
+                }
                 className="mt-2 block"
               >
                 <Button variant="gradient" className="w-full rounded-xl">

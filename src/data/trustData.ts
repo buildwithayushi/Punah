@@ -51,7 +51,7 @@ export const SELLER_PROFILE: SellerProfile = {
   rating: 4.8,
   totalReviews: 38,
   itemsSold: 42,
-  responseTime: "Replies in under 1 hour",
+  responseTime: "Replies in under 1 hr",
   memberSince: "Aug 2024",
   badges: ["College email verified", "Fast responder", "Top seller"],
   breakdown: [

@@ -1,4 +1,6 @@
-import { motion } from "framer-motion";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ShieldCheck } from "lucide-react";
 import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
 import { SellerProfileCard } from "./SellerProfileCard";
@@ -6,17 +8,47 @@ import { TrustSteps } from "./TrustSteps";
 import { ReviewMarquee } from "./ReviewMarquee";
 import { ReportPopover } from "./ReportPopover";
 
+gsap.registerPlugin(ScrollTrigger);
+
 const HEADING_WORDS = ["Trade", "with", "people", "you", "can", "trust."];
 
 export function TrustSection() {
+  const headingRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile(768);
   const reduced = usePrefersReducedMotion();
   const disableTilt = isMobile || reduced;
 
+  // Reveal badge -> headline -> subtitle in order, visible by default in CSS
+  useEffect(() => {
+    if (reduced || !headingRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".trust-reveal",
+        { autoAlpha: 0, y: 24 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.6,
+          stagger: 0.1,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: headingRef.current,
+            start: "top 88%",
+            once: true,
+          },
+        }
+      );
+    }, headingRef);
+
+    return () => ctx.revert();
+  }, [reduced]);
+
   return (
     <section
       id="trust-reputation"
-      className="relative overflow-hidden bg-[#0a0a0f] py-24 sm:py-32 px-4 sm:px-6 lg:px-8"
+      className="relative overflow-hidden bg-[#0a0a0f] pt-20 sm:pt-24 pb-24 sm:pb-28 px-4 sm:px-6 lg:px-8"
     >
       {/* Subtle drifting violet & orange background glow blobs (HTML/CSS only) */}
       <div
@@ -36,50 +68,32 @@ export function TrustSection() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-6xl">
-        {/* Split-text Heading */}
-        <div className="mx-auto max-w-3xl text-center">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#22c55e]/35 bg-[#22c55e]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#4ade80]">
+        {/* Badge -> Heading -> Subtitle */}
+        <div ref={headingRef} className="mx-auto max-w-3xl text-center">
+          <div className="trust-reveal mb-4 inline-flex items-center gap-2 rounded-full border border-[#22c55e]/35 bg-[#22c55e]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#4ade80]">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             Trust &amp; Reputation
           </div>
 
           <h2
-            className="font-display font-bold leading-[1.18] tracking-tight text-[#f5f5f7]"
+            className="trust-reveal font-display font-bold leading-[1.18] tracking-tight text-[#f5f5f7] pb-2"
             style={{ fontSize: "clamp(2rem, 4.5vw, 3.65rem)" }}
           >
             {HEADING_WORDS.map((word, idx) => (
               <span
                 key={word}
-                className="inline-block overflow-hidden align-bottom mr-[0.22em] pb-2"
+                className={`inline-block mr-[0.22em] ${
+                  idx === 5 ? "text-gradient" : ""
+                }`}
               >
-                <motion.span
-                  initial={reduced ? false : { y: "105%", opacity: 0 }}
-                  whileInView={{ y: "0%", opacity: 1 }}
-                  viewport={{ once: true, amount: 0.4 }}
-                  transition={{
-                    duration: 0.52,
-                    delay: idx * 0.06,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className={`inline-block ${
-                    idx === 5 ? "text-gradient" : ""
-                  }`}
-                >
-                  {word}
-                </motion.span>
+                {word}
               </span>
             ))}
           </h2>
 
-          <motion.p
-            initial={reduced ? false : { opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.5, delay: 0.22 }}
-            className="mt-4 text-base sm:text-lg text-[#a1a1aa]"
-          >
+          <p className="trust-reveal mt-3 text-base sm:text-lg text-[#a1a1aa]">
             Verified students. Real ratings. Reviews only after real deals.
-          </motion.p>
+          </p>
         </div>
 
         {/* Part 1 (Seller Profile Card) + Part 2 (How Trust Works) */}

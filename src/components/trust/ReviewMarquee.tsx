@@ -35,18 +35,14 @@ export function ReviewMarquee({ isMobile, reduced }: ReviewMarqueeProps) {
     <div
       ref={wrapperRef}
       className="relative space-y-4 overflow-hidden"
+      style={{
+        maskImage:
+          "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
+        WebkitMaskImage:
+          "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
+      }}
       aria-label="Verified student reviews"
     >
-      {/* Left & Right edge gradient fades */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 sm:w-24 bg-gradient-to-r from-[#0a0a0f] to-transparent"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 sm:w-24 bg-gradient-to-l from-[#0a0a0f] to-transparent"
-      />
-
       {/* Row 1 (moves left) */}
       <div className="marquee-row overflow-hidden">
         <div

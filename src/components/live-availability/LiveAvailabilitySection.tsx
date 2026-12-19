@@ -1,26 +1,57 @@
-import { useRef } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { TiltCard } from "@/components/motion/TiltCard";
 import { useInView } from "@/hooks/useSectionHooks";
 import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
 import { AvailabilityDemoCard } from "./AvailabilityDemoCard";
 import { RequestMatchDemoCard } from "./RequestMatchDemoCard";
 
+gsap.registerPlugin(ScrollTrigger);
+
 const HEADING_WORDS = ["Know", "what's", "available.", "Instantly."];
 
 export function LiveAvailabilitySection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(sectionRef, { threshold: 0.15 });
   const isMobile = useIsMobile(768);
   const reduced = usePrefersReducedMotion();
 
   const disableTilt = isMobile || reduced;
 
+  // Headings stay visible by default in CSS; JS applies the start state right before animating
+  useEffect(() => {
+    if (reduced || !headingRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".la-reveal",
+        { autoAlpha: 0, y: 24 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.6,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: headingRef.current,
+            start: "top 88%",
+            once: true,
+          },
+        }
+      );
+    }, headingRef);
+
+    return () => ctx.revert();
+  }, [reduced]);
+
   return (
     <section
       id="live-availability"
       ref={sectionRef}
-      className="relative overflow-hidden bg-[#0a0a0f] py-24 sm:py-32 px-4 sm:px-6 lg:px-8"
+      className="relative overflow-hidden bg-[#0a0a0f] pt-16 sm:pt-20 pb-20 sm:pb-24 px-4 sm:px-6 lg:px-8"
     >
       {/* Soft drifting violet & orange background glow blobs (HTML/CSS only) */}
       <div
@@ -40,45 +71,27 @@ export function LiveAvailabilitySection() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-6xl">
-        {/* Heading with split-text word reveal */}
-        <div className="mx-auto max-w-3xl text-center">
+        {/* Heading + subtitle (visible by default, revealed cleanly via GSAP) */}
+        <div ref={headingRef} className="mx-auto max-w-3xl text-center">
           <h2
-            className="font-display font-bold leading-[1.18] tracking-tight text-[#f5f5f7]"
+            className="la-reveal font-display font-bold leading-[1.18] tracking-tight text-[#f5f5f7] pb-2"
             style={{ fontSize: "clamp(2rem, 4.5vw, 3.65rem)" }}
           >
             {HEADING_WORDS.map((word, idx) => (
               <span
                 key={word}
-                className="inline-block overflow-hidden align-bottom mr-[0.22em] pb-2"
+                className={`inline-block mr-[0.22em] ${
+                  idx === 3 ? "text-gradient" : ""
+                }`}
               >
-                <motion.span
-                  initial={reduced ? false : { y: "105%", opacity: 0 }}
-                  whileInView={{ y: "0%", opacity: 1 }}
-                  viewport={{ once: true, amount: 0.4 }}
-                  transition={{
-                    duration: 0.55,
-                    delay: idx * 0.08,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className={`inline-block ${
-                    idx === 3 ? "text-gradient" : ""
-                  }`}
-                >
-                  {word}
-                </motion.span>
+                {word}
               </span>
             ))}
           </h2>
 
-          <motion.p
-            initial={reduced ? false : { opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="mt-4 text-base sm:text-lg text-[#a1a1aa]"
-          >
+          <p className="la-reveal mt-3 text-base sm:text-lg text-[#a1a1aa]">
             Every listing has a live status. Every request finds its match.
-          </motion.p>
+          </p>
         </div>
 
         {/* Two Side-by-Side Glass Cards (stacked on mobile) */}

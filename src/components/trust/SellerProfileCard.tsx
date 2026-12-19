@@ -92,17 +92,17 @@ export function SellerProfileCard({
           </div>
         </div>
 
-        {/* Stats Row */}
+        {/* Stats Row — wraps cleanly so no text is ever truncated */}
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-[#0a0a0f]/65 px-3 py-2.5 text-xs text-[#e4e4e7]">
+          <div className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-[#0a0a0f]/65 px-3 py-2.5 text-xs leading-snug text-[#e4e4e7]">
             <PackageCheck className="h-4 w-4 shrink-0 text-[#b6ff3b]" />
             <span>{SELLER_PROFILE.itemsSold} items sold</span>
           </div>
-          <div className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-[#0a0a0f]/65 px-3 py-2.5 text-xs text-[#e4e4e7]">
+          <div className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-[#0a0a0f]/65 px-3 py-2.5 text-xs leading-snug text-[#e4e4e7]">
             <Clock className="h-4 w-4 shrink-0 text-[#ff7a18]" />
-            <span className="truncate">{SELLER_PROFILE.responseTime}</span>
+            <span>{SELLER_PROFILE.responseTime}</span>
           </div>
-          <div className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-[#0a0a0f]/65 px-3 py-2.5 text-xs text-[#e4e4e7]">
+          <div className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-[#0a0a0f]/65 px-3 py-2.5 text-xs leading-snug text-[#e4e4e7]">
             <Calendar className="h-4 w-4 shrink-0 text-[#a78bfa]" />
             <span>Since {SELLER_PROFILE.memberSince}</span>
           </div>

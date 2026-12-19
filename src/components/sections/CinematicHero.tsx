@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, CheckCircle2, ChevronDown, Plus, Radio, MessageSquareOff } from "lucide-react";
@@ -31,9 +31,11 @@ const BADGES = [
 export function CinematicHero({ ready }: CinematicHeroProps) {
   const isMobile = useIsMobile(768);
   const reduced = usePrefersReducedMotion();
+  const [heroActive, setHeroActive] = useState(true);
 
   const heroSectionRef = useRef<HTMLElement>(null);
   const textLayerRef = useRef<HTMLDivElement>(null);
+  const canvasLayerRef = useRef<HTMLDivElement>(null);
   const scrollIndicatorRef = useRef<HTMLDivElement>(null);
   const scrollProgressRef = useRef(0);
 
@@ -83,7 +85,7 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
     return () => ctx.revert();
   }, [ready, reduced]);
 
-  // GSAP ScrollTrigger scrub: pin hero, dolly camera forward, scatter objects, fade text up/out
+  // GSAP ScrollTrigger scrub: pin hero, fade out both text & 3D canvas completely before Problem enters
   useEffect(() => {
     if (reduced || !heroSectionRef.current) return;
 
@@ -91,24 +93,39 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
       ScrollTrigger.create({
         trigger: heroSectionRef.current,
         start: "top top",
-        end: "+=140%",
+        end: "+=105%",
         pin: true,
         scrub: 0.9,
         anticipatePin: 1,
         onUpdate: (self) => {
           scrollProgressRef.current = self.progress;
         },
+        onLeave: () => setHeroActive(false),
+        onEnterBack: () => setHeroActive(true),
       });
 
       if (textLayerRef.current) {
         gsap.to(textLayerRef.current, {
-          y: -90,
-          opacity: 0,
+          y: -80,
+          autoAlpha: 0,
           ease: "power1.in",
           scrollTrigger: {
             trigger: heroSectionRef.current,
             start: "top top",
-            end: "+=85%",
+            end: "+=62%",
+            scrub: 0.8,
+          },
+        });
+      }
+
+      if (canvasLayerRef.current) {
+        gsap.to(canvasLayerRef.current, {
+          autoAlpha: 0,
+          ease: "power2.in",
+          scrollTrigger: {
+            trigger: heroSectionRef.current,
+            start: "top top",
+            end: "+=88%",
             scrub: 0.8,
           },
         });
@@ -116,12 +133,12 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
 
       if (scrollIndicatorRef.current) {
         gsap.to(scrollIndicatorRef.current, {
-          opacity: 0,
+          autoAlpha: 0,
           y: 16,
           scrollTrigger: {
             trigger: heroSectionRef.current,
             start: "top top",
-            end: "+=25%",
+            end: "+=22%",
             scrub: true,
           },
         });
@@ -161,15 +178,20 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
         <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0f] via-transparent to-[#0a0a0f]/55" />
       </div>
 
-      {/* Interactive 3D Scene (right side / behind text) */}
-      <div className="absolute inset-0 z-[2] pointer-events-auto">
-        <Suspense fallback={null}>
-          <HeroScene3D
-            scrollProgressRef={scrollProgressRef}
-            isMobile={isMobile}
-            enableBloom={!isMobile && !reduced}
-          />
-        </Suspense>
+      {/* Interactive 3D Scene (fades out & unmounts when off-screen) */}
+      <div
+        ref={canvasLayerRef}
+        className="absolute inset-0 z-[2] pointer-events-auto will-change-transform"
+      >
+        {heroActive && (
+          <Suspense fallback={null}>
+            <HeroScene3D
+              scrollProgressRef={scrollProgressRef}
+              isMobile={isMobile}
+              enableBloom={!isMobile && !reduced}
+            />
+          </Suspense>
+        )}
       </div>
 
       {/* Foreground Center-Left Hero Content */}

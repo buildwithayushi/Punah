@@ -129,8 +129,8 @@ export function ProblemSolutionSection() {
         });
       });
 
-      // Single master pinned timeline with scrub: 1 for buttery inertia smoothing
-      const scrollDistance = isMobile ? "+=260%" : "+=360%";
+      // Single master pinned timeline with scrub: 1; ends right when the last animation completes
+      const scrollDistance = isMobile ? "+=190%" : "+=250%";
       const tl = gsap.timeline({
         defaults: { ease: "power2.inOut", force3D: true },
         scrollTrigger: {
@@ -301,9 +301,6 @@ export function ProblemSolutionSection() {
         },
         TIMELINE_BEATS.statusSoldAt
       );
-
-      // Trailing hold so user can inspect the settled grid cleanly
-      tl.to({}, { duration: 0.55 }, TIMELINE_BEATS.total - 0.55);
     }, sectionRef);
 
     return () => ctx.revert();

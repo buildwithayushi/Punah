@@ -32,6 +32,15 @@ export default function App() {
   const scrollToTopFast = useCallback(() => {
     const lenis = lenisRef.current;
 
+    // Clear any leftover section hash (e.g., #how-it-works) cleanly
+    if (window.location.hash) {
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search
+      );
+    }
+
     if (reduced || !lenis) {
       window.scrollTo({ top: 0, behavior: "auto" });
       ScrollTrigger.refresh();
@@ -42,7 +51,6 @@ export default function App() {
       duration: 1.1,
       easing: (t) => 1 - Math.pow(1 - t, 3), // smooth ease-out
       onComplete: () => {
-        // Ensure all pinned ScrollTriggers settle cleanly at their initial states
         ScrollTrigger.refresh();
       },
     });
@@ -72,16 +80,17 @@ export default function App() {
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
 
-    // Refresh ScrollTrigger measurements after webfonts and images finish loading
-    // so pin spacing never jumps mid-scroll.
+    // Refresh ScrollTrigger measurements after webfonts, images, and pinned sections settle
     const refresh = () => ScrollTrigger.refresh();
     window.addEventListener("load", refresh);
+    const lateRefresh = window.setTimeout(refresh, 350);
     if ("fonts" in document) {
       document.fonts.ready.then(refresh).catch(() => {});
     }
 
     return () => {
       window.removeEventListener("load", refresh);
+      window.clearTimeout(lateRefresh);
       gsap.ticker.remove(raf);
       lenis.destroy();
       lenisRef.current = null;

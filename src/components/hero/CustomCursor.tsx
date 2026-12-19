@@ -30,8 +30,8 @@ export function CustomCursor() {
     const onLeave = () => setVisible(false);
 
     const animate = () => {
-      ring.x += (target.x - ring.x) * 0.14;
-      ring.y += (target.y - ring.y) * 0.14;
+      ring.x += (target.x - ring.x) * 0.24;
+      ring.y += (target.y - ring.y) * 0.24;
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${ring.x}px, ${ring.y}px, 0) translate(-50%, -50%) scale(${hovering ? 1.55 : 1})`;
       }
