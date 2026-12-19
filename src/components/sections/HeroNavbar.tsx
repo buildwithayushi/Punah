@@ -67,30 +67,35 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Scroll-spy to highlight the navbar link for whichever section is currently in view
+  // Scroll-spy: highlight a nav link ONLY while its own section is in view
   useEffect(() => {
     const sections = CENTER_LINKS.map((l) =>
       document.getElementById(l.sectionId)
     ).filter((el): el is HTMLElement => el !== null);
 
-    if (sections.length === 0 || typeof IntersectionObserver === "undefined") {
-      return;
-    }
+    if (sections.length === 0) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length > 0) {
-          setActiveId(visible[0].target.id);
+    const updateActive = () => {
+      const probe = window.scrollY + window.innerHeight * 0.42;
+      let matched: string | null = null;
+      for (const sec of sections) {
+        const top = sec.offsetTop;
+        const bottom = top + sec.offsetHeight;
+        if (probe >= top && probe < bottom) {
+          matched = sec.id;
+          break;
         }
-      },
-      { threshold: [0.15, 0.35, 0.6], rootMargin: "-20% 0px -35% 0px" }
-    );
+      }
+      setActiveId(matched);
+    };
 
-    sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
+    updateActive();
+    window.addEventListener("scroll", updateActive, { passive: true });
+    window.addEventListener("resize", updateActive, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateActive);
+      window.removeEventListener("resize", updateActive);
+    };
   }, []);
 
   return (

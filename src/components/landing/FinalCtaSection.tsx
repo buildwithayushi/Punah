@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Plus } from "lucide-react";
@@ -60,7 +61,7 @@ export function FinalCtaSection() {
           ref={containerRef}
           className="relative overflow-hidden rounded-[2rem] border border-white/12 bg-[#12121a] px-6 py-16 sm:px-14 sm:py-24 text-center"
         >
-          {/* Animated CSS gradient orbs & soft floating shapes */}
+          {/* Animated CSS gradient orbs */}
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute -top-28 left-[18%] h-72 w-72 rounded-full bg-[#7c3aed]/40 blur-[110px] ${
@@ -75,15 +76,7 @@ export function FinalCtaSection() {
           />
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute top-10 right-12 h-16 w-16 rounded-2xl border border-white/10 bg-white/[0.03] rotate-12 ${
-              reduced ? "" : "animate-float-slow"
-            }`}
-          />
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute bottom-10 left-12 h-12 w-12 rounded-full border border-[#ff7a18]/25 bg-[#ff7a18]/[0.06] ${
-              reduced ? "" : "animate-pulse-slow"
-            }`}
+            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-48 w-96 rounded-full bg-gradient-to-r from-[#7c3aed]/20 to-[#ff7a18]/20 blur-[90px]"
           />
 
           <div className="relative z-10 mx-auto max-w-3xl">
@@ -105,7 +98,7 @@ export function FinalCtaSection() {
 
             <div className="cta-reveal mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
               <MagneticButton className="w-full sm:w-auto">
-                <a href="/browse" className="block w-full">
+                <Link to="/browse" className="block w-full">
                   <Button
                     variant="gradient"
                     size="lg"
@@ -114,11 +107,11 @@ export function FinalCtaSection() {
                     Browse items
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Button>
-                </a>
+                </Link>
               </MagneticButton>
 
               <MagneticButton className="w-full sm:w-auto">
-                <a href="/requests" className="block w-full">
+                <Link to="/requests" className="block w-full">
                   <Button
                     variant="outline"
                     size="lg"
@@ -127,7 +120,7 @@ export function FinalCtaSection() {
                     <Plus className="h-4 w-4" aria-hidden="true" />
                     Post a request
                   </Button>
-                </a>
+                </Link>
               </MagneticButton>
             </div>
           </div>

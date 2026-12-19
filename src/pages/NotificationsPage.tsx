@@ -1,0 +1,86 @@
+import { useEffect, useState } from "react";
+import { Bell, CheckCheck } from "lucide-react";
+import { AppLayout } from "@/components/layout/AppLayout";
+import { EmptyState } from "@/components/states/StateViews";
+import { Button } from "@/components/ui/button";
+import type { AppNotification } from "@/data/notifications";
+import {
+  getNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from "@/services/notificationsService";
+import { cn } from "@/lib/utils";
+
+export function NotificationsPage() {
+  const [items, setItems] = useState<AppNotification[]>([]);
+
+  useEffect(() => {
+    getNotifications().then(setItems);
+  }, []);
+
+  const handleRead = async (id: string) => {
+    const updated = await markNotificationRead(id);
+    setItems(updated);
+  };
+
+  const handleReadAll = async () => {
+    const updated = await markAllNotificationsRead();
+    setItems(updated);
+  };
+
+  return (
+    <AppLayout title="Notifications">
+      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="font-display text-3xl font-bold text-[#f5f5f7]">
+              Notifications
+            </h1>
+            <p className="mt-1 text-sm text-[#a1a1aa]">
+              Request matches, enquiries, and live status updates.
+            </p>
+          </div>
+          <Button variant="ghost" size="sm" onClick={handleReadAll}>
+            <CheckCheck className="h-4 w-4" />
+            Mark all read
+          </Button>
+        </div>
+
+        {items.length === 0 ? (
+          <EmptyState
+            title="All caught up"
+            description="New request matches and enquiries will show up here."
+          />
+        ) : (
+          <div className="space-y-3">
+            {items.map((n) => (
+              <div
+                key={n.id}
+                onClick={() => handleRead(n.id)}
+                className={cn(
+                  "cursor-pointer rounded-2xl border p-4 transition-colors",
+                  n.read
+                    ? "border-white/[0.08] bg-[#12121a]/65"
+                    : "border-[#7c3aed]/40 bg-[#7c3aed]/12"
+                )}
+              >
+                <div className="flex items-start gap-3">
+                  <Bell className="mt-0.5 h-4 w-4 shrink-0 text-[#ff9b54]" />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-display text-sm font-bold text-[#f5f5f7]">
+                        {n.title}
+                      </p>
+                      <span className="text-[11px] text-[#71717a]">{n.time}</span>
+                    </div>
+                    <p className="mt-1 text-xs text-[#d4d4d8]">{n.body}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </AppLayout>
+  );
+}

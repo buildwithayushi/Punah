@@ -48,7 +48,7 @@ export function TrustSection() {
   return (
     <section
       id="trust-reputation"
-      className="relative overflow-hidden bg-[#0a0a0f] pt-20 sm:pt-24 pb-24 sm:pb-28 px-4 sm:px-6 lg:px-8"
+      className="relative overflow-hidden bg-[#0a0a0f] pt-20 sm:pt-24 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8"
     >
       {/* Subtle drifting violet & orange background glow blobs (HTML/CSS only) */}
       <div
@@ -114,10 +114,10 @@ export function TrustSection() {
       </div>
 
       {/* Part 4: Report Safety Demo & Disclaimer */}
-      <div className="relative z-10 mx-auto mt-16 max-w-6xl">
+      <div className="relative z-10 mx-auto mt-14 max-w-6xl">
         <ReportPopover reduced={reduced} />
 
-        <p className="mt-8 text-center text-xs sm:text-[13px] text-[#a1a1aa] max-w-2xl mx-auto leading-relaxed">
+        <p className="mt-11 text-center text-xs sm:text-[13px] text-[#a1a1aa] max-w-2xl mx-auto leading-relaxed">
           SpotDeal connects students. It does not guarantee product quality or
           transaction safety. Always meet in public campus spots.
         </p>

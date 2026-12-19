@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Github, Instagram, Mail, ShieldAlert, Twitter } from "lucide-react";
 import { BRAND } from "@/config/brand";
 import { Wordmark } from "@/components/brand/Wordmark";
@@ -8,22 +9,22 @@ const LINK_COLUMNS = [
     links: [
       { label: "Browse", href: "/browse" },
       { label: "Requests", href: "/requests" },
-      { label: "How it works", href: "#trust-reputation" },
+      { label: "Sell an item", href: "/sell" },
     ],
   },
   {
     title: "Company",
     links: [
-      { label: "About", href: "#problem-solution" },
-      { label: "Contact", href: "mailto:aayushitiwari0503@gmail.com" },
+      { label: "About", href: "/about" },
+      { label: "Contact", href: "/contact" },
     ],
   },
   {
     title: "Legal",
     links: [
-      { label: "Terms", href: "#terms" },
-      { label: "Privacy", href: "#privacy" },
-      { label: "Safety tips", href: "#safety-tips" },
+      { label: "Terms", href: "/terms" },
+      { label: "Privacy", href: "/privacy" },
+      { label: "Safety tips", href: "/safety" },
     ],
   },
 ];
@@ -40,10 +41,10 @@ export function SiteFooter() {
 
   return (
     <footer className="border-t border-white/[0.08] bg-[#0a0a0f] pt-14 pb-10 px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl">
-        <div className="grid gap-10 md:grid-cols-12">
-          {/* Brand Column */}
-          <div className="md:col-span-4 space-y-4">
+      <div className="mx-auto max-w-7xl">
+        <div className="grid gap-10 md:grid-cols-12 items-start">
+          {/* Brand Column (~40% width on desktop) */}
+          <div className="md:col-span-5 space-y-4">
             <a
               href="#hero"
               className="inline-flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed]"
@@ -80,7 +81,7 @@ export function SiteFooter() {
           </div>
 
           {/* Link Columns */}
-          <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-8">
+          <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
             {LINK_COLUMNS.map((col) => (
               <div key={col.title}>
                 <h3 className="font-display text-sm font-semibold text-[#f5f5f7]">
@@ -89,12 +90,21 @@ export function SiteFooter() {
                 <ul className="mt-3.5 space-y-2.5">
                   {col.links.map((link) => (
                     <li key={link.label}>
-                      <a
-                        href={link.href}
-                        className="text-sm text-[#a1a1aa] transition-colors hover:text-[#f5f5f7]"
-                      >
-                        {link.label}
-                      </a>
+                      {link.href.startsWith("/") ? (
+                        <Link
+                          to={link.href}
+                          className="text-sm text-[#a1a1aa] transition-colors hover:text-[#f5f5f7]"
+                        >
+                          {link.label}
+                        </Link>
+                      ) : (
+                        <a
+                          href={link.href}
+                          className="text-sm text-[#a1a1aa] transition-colors hover:text-[#f5f5f7]"
+                        >
+                          {link.label}
+                        </a>
+                      )}
                     </li>
                   ))}
                 </ul>

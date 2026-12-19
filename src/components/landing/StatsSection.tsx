@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { BarChart3 } from "lucide-react";
 import { useInView } from "@/hooks/useSectionHooks";
 import { usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface StatItem {
   id: string;
@@ -91,6 +96,7 @@ function AnimatedCounter({
 
 export function StatsSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLDivElement>(null);
   const inView = useInView(sectionRef, { threshold: 0.25 });
   const reduced = usePrefersReducedMotion();
   const [hasStarted, setHasStarted] = useState(false);
@@ -102,12 +108,36 @@ export function StatsSection() {
     }
   }, [inView, hasStarted]);
 
+  useEffect(() => {
+    if (reduced || !headingRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".stats-reveal",
+        { autoAlpha: 0, y: 20 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.55,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: headingRef.current,
+            start: "top 88%",
+            once: true,
+          },
+        }
+      );
+    }, headingRef);
+    return () => ctx.revert();
+  }, [reduced]);
+
   return (
     <section
       id="stats"
       ref={sectionRef}
       aria-label="Platform demo stats"
-      className="relative overflow-hidden bg-[#0a0a0f] py-16 sm:py-20 px-4 sm:px-6 lg:px-8"
+      className="relative overflow-hidden bg-[#0a0a0f] pt-16 sm:pt-20 pb-14 sm:pb-16 px-4 sm:px-6 lg:px-8"
     >
       {/* Subtle CSS-only glowing dot matrix & gradient wash */}
       <div
@@ -129,6 +159,20 @@ export function StatsSection() {
       />
 
       <div className="relative z-10 mx-auto max-w-6xl">
+        <div ref={headingRef} className="mx-auto max-w-2xl text-center mb-10">
+          <div className="stats-reveal mb-3 inline-flex items-center gap-2 rounded-full border border-[#7c3aed]/35 bg-[#7c3aed]/12 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#c4b5fd]">
+            <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+            By the numbers
+          </div>
+          <h2
+            className="stats-reveal font-display font-bold leading-[1.18] tracking-tight text-[#f5f5f7]"
+            style={{ fontSize: "clamp(1.75rem, 3.8vw, 2.75rem)" }}
+          >
+            A campus marketplace in{" "}
+            <span className="text-gradient">numbers</span>
+          </h2>
+        </div>
+
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {DEMO_STATS.map((stat) => (
             <div
@@ -151,9 +195,6 @@ export function StatsSection() {
               <p className="relative mt-2 text-xs sm:text-sm text-[#a1a1aa] leading-snug">
                 {stat.label}
               </p>
-              <span className="relative mt-2 inline-block rounded-full border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[#71717a]">
-                Demo
-              </span>
             </div>
           ))}
         </div>

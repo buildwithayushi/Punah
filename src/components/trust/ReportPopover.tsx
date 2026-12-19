@@ -67,7 +67,7 @@ export function ReportPopover({ reduced }: ReportPopoverProps) {
   };
 
   return (
-    <div className="relative mx-auto max-w-xl pb-[230px] sm:pb-[195px]">
+    <div className="relative mx-auto max-w-xl">
       {/* Mini Listing Card with Report Button */}
       <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#12121a]/82 p-4 sm:p-5 backdrop-blur-md">
         <div className="flex items-center gap-3.5 min-w-0">
@@ -113,7 +113,7 @@ export function ReportPopover({ reduced }: ReportPopoverProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? undefined : { opacity: 0, y: 6, scale: 0.98 }}
             transition={{ duration: reduced ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-x-0 top-[calc(100%-218px)] sm:top-[calc(100%-183px)] z-30 rounded-2xl border border-white/14 bg-[#14141f]/96 p-5 shadow-[0_24px_70px_-16px_rgba(0,0,0,0.85)] backdrop-blur-xl will-change-transform"
+            className="absolute inset-x-0 top-[calc(100%+12px)] z-30 rounded-2xl border border-white/14 bg-[#14141f]/96 p-5 shadow-[0_24px_70px_-16px_rgba(0,0,0,0.85)] backdrop-blur-xl will-change-transform"
           >
             <div className="flex items-start justify-between gap-3 mb-3">
               <div>
