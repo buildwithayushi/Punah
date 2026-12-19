@@ -60,6 +60,14 @@ export interface OnboardingProfile {
 const PROFILE_COLUMNS =
   "id, college_id, name, avatar_url, department, batch_year, hostel, role, status, created_at";
 
+// Shown instead of a vague error when the database has never been provisioned.
+const DB_NOT_SETUP_MESSAGE =
+  "Database not set up. Run supabase/setup.sql in the Supabase SQL Editor.";
+
+// How long to wait before the single retry (the signup trigger may still be
+// writing the profile row right after the first login).
+const PROFILE_RETRY_MS = 500;
+
 // Used only if the dept_codes lookup cannot be reached, so onboarding still works.
 const FALLBACK_DEPARTMENTS: DepartmentOption[] = [
   { code: "met", name: "Metallurgical Engineering" },
@@ -204,15 +212,112 @@ export function onAuthStateChange(
 // Profile data
 // ---------------------------------------------------------------------------
 
-export async function fetchProfile(userId: string): Promise<ProfileRow | null> {
+/** Supabase/Postgres error codes (and message shapes) that mean the database
+ *  was never provisioned: missing table (PGRST205 / 42P01) or missing function
+ *  (PGRST202 / 42883). */
+function isDatabaseNotSetupError(
+  error: { code?: string | null; message?: string | null } | null | undefined
+): boolean {
+  if (!error) return false;
+  const code = String(error.code ?? "");
+  if (code === "PGRST205" || code === "42P01") return true; // table / relation missing
+  if (code === "PGRST202" || code === "42883") return true; // function missing
+  return /(relation|table|function)\s+"?[^"]*"?\s+does not exist/i.test(
+    String(error.message ?? "")
+  );
+}
+
+/** Logs the real Supabase error object (code + message) instead of a vague string. */
+function logProfileError(context: string, error: unknown): void {
+  const e = error as { code?: string; message?: string } | null;
+  console.error(`[SpotDeal] ${context}`, {
+    code: e?.code,
+    message: e?.message,
+    error,
+  });
+}
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+/** Reads a single profile row. maybeSingle() returns null (not an error) when
+ *  the row is missing, which is exactly what we want on first login. */
+async function selectProfileRow(
+  userId: string
+): Promise<{ row: ProfileRow | null; error: unknown }> {
   const sb = client();
   const { data, error } = await sb
     .from("profiles")
     .select(PROFILE_COLUMNS)
     .eq("id", userId)
     .maybeSingle();
-  if (error) throw error;
-  return (data as ProfileRow | null) ?? null;
+  return { row: (data as ProfileRow | null) ?? null, error };
+}
+
+/**
+ * Loads the signed-in user's profile. Order of operations:
+ *   1. read the row with maybeSingle() (never single(), so "not found" is not an error)
+ *   2. if it is missing or errored, wait ~500ms and try ONCE more (the signup
+ *      trigger may still be writing the row right after the first login)
+ *   3. if it is STILL missing, ask the server to create it (ensure_profile RPC)
+ *
+ * Only real network/permission failures throw "Could not load your profile.".
+ * A missing table or function throws a clear developer message instead.
+ * A row with no hostel is NOT an error - the caller sends the user to onboarding.
+ */
+export async function fetchProfile(userId: string): Promise<ProfileRow | null> {
+  let attempt = await selectProfileRow(userId);
+
+  // Missing database: fail fast with the setup instructions, no retry.
+  if (isDatabaseNotSetupError(attempt.error as never)) {
+    logProfileError("profiles lookup failed (database not set up)", attempt.error);
+    throw new Error(DB_NOT_SETUP_MESSAGE);
+  }
+
+  // One short retry only - never loop.
+  if (!attempt.row) {
+    await delay(PROFILE_RETRY_MS);
+    attempt = await selectProfileRow(userId);
+    if (isDatabaseNotSetupError(attempt.error as never)) {
+      logProfileError("profiles lookup failed (database not set up)", attempt.error);
+      throw new Error(DB_NOT_SETUP_MESSAGE);
+    }
+  }
+
+  // A real error (network / permission) after the retry: surface it clearly.
+  if (attempt.error) {
+    logProfileError("could not load profile", attempt.error);
+    throw new Error("Could not load your profile.");
+  }
+
+  if (attempt.row) return attempt.row;
+
+  // No row yet -> let the server create one for this user (idempotent).
+  return ensureProfile();
+}
+
+/**
+ * Calls the ensure_profile() RPC, which creates the caller's profile row if it
+ * is missing (the signup trigger normally does this). Idempotent on the server.
+ */
+export async function ensureProfile(): Promise<ProfileRow | null> {
+  const sb = client();
+  const { data, error } = await sb.rpc("ensure_profile");
+
+  if (error) {
+    if (isDatabaseNotSetupError(error as never)) {
+      logProfileError("ensure_profile failed (database not set up)", error);
+      throw new Error(DB_NOT_SETUP_MESSAGE);
+    }
+    logProfileError("ensure_profile failed", error);
+    throw new Error("Could not load your profile.");
+  }
+
+  // The function returns jsonb: { ok, created, profile }.
+  const payload = data as { ok?: boolean; profile?: ProfileRow | null } | null;
+  if (!payload || payload.ok === false) return null;
+  return payload.profile ?? null;
 }
 
 export async function getDepartmentOptions(): Promise<DepartmentOption[]> {
@@ -252,8 +357,10 @@ export async function saveOnboardingProfile(
     })
     .eq("id", userId)
     .select(PROFILE_COLUMNS)
-    .single();
+    .maybeSingle();
   if (error) throw error;
+  // maybeSingle() (not single()) so an empty result is not thrown as an error.
+  if (!data) throw new Error("Could not save your profile. Please try again.");
   return data as ProfileRow;
 }
 

@@ -18,7 +18,7 @@ function AuthLoading() {
 }
 
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { status, isLoggedIn, accessDenied } = useAuth();
+  const { status, isLoggedIn, accessDenied, needsOnboarding } = useAuth();
   const location = useLocation();
 
   // 1. Wait for the session to settle before deciding anything.
@@ -40,6 +40,12 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
         state={{ from: location.pathname + location.search }}
       />
     );
+  }
+
+  // 4. Signed in but the profile is still incomplete (no hostel yet): send them
+  //    to finish onboarding instead of rendering a page that cannot work.
+  if (needsOnboarding && location.pathname !== "/onboarding") {
+    return <Navigate to="/onboarding" replace />;
   }
 
   return <>{children}</>;
