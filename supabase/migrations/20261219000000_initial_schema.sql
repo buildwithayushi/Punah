@@ -1,17 +1,20 @@
 -- =============================================================================
--- SpotDeal - one-shot database setup
+-- SpotDeal - initial database schema (single source of truth)
 -- =============================================================================
--- HOW TO USE
---   Open the Supabase dashboard -> SQL Editor -> "New query", paste this whole
---   file and press Run. It is safe to run again: every statement is idempotent
---   (create table if not exists, create or replace function, drop policy if
---   exists, on conflict do nothing).
+-- This is the ONLY migration you need. It creates the whole database in one go:
+-- tables, indexes, Row Level Security, the listings_public view, the RPC
+-- functions, the auth.users triggers, a profiles backfill, the Storage bucket
+-- and the seed data.
 --
--- SOURCE OF TRUTH
---   This file is the single source of truth for provisioning the database.
---   The files in /supabase/migrations are the original Phase 1 history kept for
---   reference only - you do NOT need to run them, and there is no need to run
---   both. If you ever recreate the project, run THIS file only.
+-- It is safe to run more than once: every statement is idempotent
+-- (create table if not exists, create or replace function, drop policy if
+-- exists, on conflict do nothing). The previous multi-file migrations and the
+-- old setup.sql / seed.sql were removed so there is exactly one schema path.
+--
+-- HOW TO APPLY
+--   * Remote:   supabase db push          (after `supabase login` + `supabase link`)
+--   * Manual:   paste this file into the Supabase dashboard SQL Editor and Run
+--   Either way the result is identical.
 --
 -- SECTIONS
 --   a) Extensions
@@ -204,6 +207,15 @@ drop trigger if exists listings_touch_updated_at on public.listings;
 create trigger listings_touch_updated_at
   before update on public.listings
   for each row execute function public.touch_updated_at();
+
+-- Reference data: the one college this app serves. --------------------------
+-- Inserted HERE (not in the seed section) on purpose: the auth triggers in
+-- section (g) validate the email domain against this table and the profiles
+-- backfill in section (h) needs a matching college row - both run before the
+-- rest of the seed data exists.
+insert into public.colleges (id, name, short_name, email_domain, city)
+values ('00000000-0000-0000-0000-000000000001', 'IIT (BHU), Varanasi', 'IIT (BHU)', 'itbhu.ac.in', 'Varanasi')
+on conflict (id) do nothing;
 
 
 -- ---------------------------------------------------------------------------
@@ -644,7 +656,10 @@ begin
     select id into v_college from public.colleges order by created_at limit 1;
   end if;
 
-  v_name := nullif(v_meta ->> 'name', '');
+  v_name := coalesce(
+    nullif(v_meta ->> 'name', ''),
+    nullif(v_meta ->> 'full_name', '')       -- Google OAuth puts the name here
+  );
   if v_name is null and array_length(v_parts, 1) >= 2 then
     v_name := initcap(v_parts[1]) || ' ' || initcap(v_parts[2]);
   end if;
@@ -652,7 +667,10 @@ begin
     v_name := coalesce(nullif(v_local, ''), 'Student');
   end if;
 
-  v_avatar := nullif(v_meta ->> 'avatar_url', '');
+  v_avatar := coalesce(
+    nullif(v_meta ->> 'avatar_url', ''),
+    nullif(v_meta ->> 'picture', '')         -- Google OAuth puts the avatar here
+  );
 
   -- Parse the "deptYY" tail, e.g. rohan.sinha.met22 -> dept "met", batch 2022.
   if v_local ~ '^[a-z]+\.[a-z]+\.[a-z]+[0-9]{2}$' then
@@ -1169,7 +1187,10 @@ begin
     select id into v_college from public.colleges order by created_at limit 1;
   end if;
 
-  v_name := nullif(new.raw_user_meta_data ->> 'name', '');
+  v_name := coalesce(
+    nullif(new.raw_user_meta_data ->> 'name', ''),
+    nullif(new.raw_user_meta_data ->> 'full_name', '')   -- Google OAuth metadata
+  );
   if v_name is null and array_length(v_parts, 1) >= 2 then
     v_name := initcap(v_parts[1]) || ' ' || initcap(v_parts[2]);
   end if;
@@ -1192,7 +1213,10 @@ begin
     new.id,
     v_college,
     v_name,
-    nullif(new.raw_user_meta_data ->> 'avatar_url', ''),
+    coalesce(
+      nullif(new.raw_user_meta_data ->> 'avatar_url', ''),
+      nullif(new.raw_user_meta_data ->> 'picture', '')   -- Google OAuth avatar
+    ),
     v_dept,
     v_batch
   )
@@ -1219,7 +1243,10 @@ select
   u.id,
   c.id,
   coalesce(
-    nullif(u.raw_user_meta_data ->> 'name', ''),
+    coalesce(
+      nullif(u.raw_user_meta_data ->> 'name', ''),
+      nullif(u.raw_user_meta_data ->> 'full_name', '')
+    ),
     case
       when u.email is not null then
         initcap(split_part(lower(u.email), '.', 1)) || ' ' ||
@@ -1227,7 +1254,10 @@ select
       else 'Student'
     end
   ),
-  nullif(u.raw_user_meta_data ->> 'avatar_url', ''),
+  coalesce(
+    nullif(u.raw_user_meta_data ->> 'avatar_url', ''),
+    nullif(u.raw_user_meta_data ->> 'picture', '')
+  ),
   case
     when lower(split_part(coalesce(u.email, ''), '@', 1)) ~ '^[a-z]+\.[a-z]+\.[a-z]+[0-9]{2}$'
      and exists (
@@ -1324,9 +1354,10 @@ create policy "users delete their own images" on storage.objects
 -- give the marketplace a populated, realistic look.
 
 -- College -------------------------------------------------------------------
-insert into public.colleges (id, name, short_name, email_domain, city)
-values ('00000000-0000-0000-0000-000000000001', 'IIT (BHU), Varanasi', 'IIT (BHU)', 'itbhu.ac.in', 'Varanasi')
-on conflict (id) do nothing;
+-- The college row is already inserted above, right after the tables (section b),
+-- because the auth triggers and the profiles backfill need it to exist before
+-- any user is created, and that runs before this seed section.
+-- Departments, categories, demo users, listings and the rest follow here.
 
 -- Department codes (needs_review = true: verify against the official list) ---
 insert into public.dept_codes (code, full_name, needs_review) values
@@ -1584,5 +1615,10 @@ insert into public.reports (id, college_id, reporter_id, listing_id, reason, det
 on conflict (id) do nothing;
 
 -- =============================================================================
--- Done. Run the verification queries in /docs/SETUP.md to confirm.
+-- Done. /docs/SETUP.md has the verification queries and expected results.
 -- =============================================================================
+
+-- Tell PostgREST (the REST API layer) to reload its schema cache right away, so
+-- the new tables / views / functions are visible immediately instead of waiting
+-- for the next automatic reload.
+notify pgrst, 'reload schema';

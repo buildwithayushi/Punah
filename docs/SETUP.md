@@ -1,14 +1,56 @@
 # SpotDeal - Supabase setup
 
-This page explains how to provision the SpotDeal database. You only need to do
-this **once** per Supabase project.
+This page explains how to provision the SpotDeal database and how to re-apply
+the schema in future. You only need to provision it **once** per Supabase
+project.
 
-> **Source of truth:** [`supabase/setup.sql`](../supabase/setup.sql) is the single
-> file that builds the whole database (tables, indexes, Row Level Security,
-> views, functions, auth triggers, storage bucket and demo seed data). The files
-> in [`supabase/migrations/`](../supabase/migrations) are the original Phase 1
-> history kept for reference. **You do not need to run them, and running both is
-> unnecessary.** If you ever recreate the project, run `setup.sql` only.
+> **Source of truth:** [`supabase/migrations/20261219000000_initial_schema.sql`](../supabase/migrations/20261219000000_initial_schema.sql)
+> is the **single** file that builds the whole database (tables, indexes, Row
+> Level Security, views, functions, auth triggers, storage bucket and demo seed
+> data). The old `supabase/setup.sql` and `supabase/seed.sql` and the original
+> multi-file Phase 1 migrations were **removed** so there is exactly one schema
+> path. That migration is idempotent, so running it twice is safe.
+
+---
+
+## 0. What was already applied
+
+The schema has already been applied to the live project.
+
+| Item | Value |
+| --- | --- |
+| Project ref | `elvuczbxsekulvlfvoqm` |
+| Project URL | `https://elvuczbxsekulvlfvoqm.supabase.co` |
+| Applied on | 2026-12-19 |
+| How | Supabase MCP connection (DDL applied to the database directly) |
+| Recorded in `supabase_migrations.schema_migrations` as | `initial_schema`, `initial_schema_logic_and_seed` |
+
+Result after applying:
+
+- **11 tables** in `public`: `categories`, `colleges`, `dept_codes`,
+  `listing_images`, `listings`, `notifications`, `profiles`, `reports`,
+  `requests`, `reservations`, `saved_listings`.
+- **1 view**: `listings_public` (with `effective_status`).
+- **15 functions** in `public` (the RPCs + policy helpers), all `SECURITY
+  DEFINER` except `search_listings` (deliberately `SECURITY INVOKER`).
+- **4 triggers**: two on `auth.users` (`on_auth_user_validate_domain`,
+  `on_auth_user_created`), one on `public.profiles`
+  (`profiles_guard_privileged_columns`), one on `public.listings`
+  (`listings_touch_updated_at`).
+- **Storage**: public-read `listing-images` bucket (5 MB, images only) + own-
+  folder upload/update/delete policies.
+- **Seed**: 1 college, 12 department codes, 9 categories, 7 demo users,
+  12 listings, plus images / reservations / saved / requests / notifications /
+  reports.
+- **Backfill**: the migration created a profile row for the **1 pre-existing
+  account** that had none (your own Google account), so you do not have to
+  delete and recreate it.
+
+> Note: the MCP applied the schema in two recorded steps, so the remote history
+> table lists two entries. The local repo has a **single** migration file. When
+> you run `supabase db push` later, the CLI will see that version
+> `20261219000000` is not recorded and will re-run it - which is harmless
+> because every statement is idempotent.
 
 ---
 
@@ -27,22 +69,41 @@ VITE_SUPABASE_ANON_KEY=<your anon / publishable key>
 - **Never** put the `service_role` / secret key (`sb_secret_...`) in `.env` or
   anywhere in the front end. It bypasses RLS.
 
-`supabase/setup.sql` does not need any of these values - it runs inside the
-database.
+The migration does not need any of these values - it runs inside the database.
 
-## 2. Run the setup script
+## 2. Apply / re-apply the schema
+
+### Option A - Supabase CLI (recommended for future changes)
+
+```bash
+npx supabase login                              # opens the browser
+npx supabase link --project-ref elvuczbxsekulvlfvoqm   # asks for the DB password
+npx supabase db push                            # applies every migration in supabase/migrations
+```
+
+`supabase login` opens a browser page to get an access token; `supabase link`
+asks for your **database password** (Supabase dashboard -> Project Settings ->
+Database). These prompts are interactive, so run them in your own terminal.
+Never paste the password or token into a chat or a file in this repo.
+
+`supabase db push` applies any migration in `supabase/migrations/` that is not
+already recorded in the project, and records it. Re-running is safe.
+
+### Option B - dashboard SQL Editor (no CLI needed)
 
 1. Open your project on <https://supabase.com/dashboard>.
 2. Go to **SQL Editor -> New query**.
-3. Open [`supabase/setup.sql`](../supabase/setup.sql), copy the **whole** file
-   and paste it into the editor.
+3. Open [`supabase/migrations/20261219000000_initial_schema.sql`](../supabase/migrations/20261219000000_initial_schema.sql),
+   copy the **whole** file and paste it into the editor.
 4. Press **Run** (or `Ctrl/Cmd + Enter`).
 5. You should see "Success. No rows returned" at the bottom.
 
-The script is **idempotent**: every statement is written so it is safe to run
-again (`create table if not exists`, `create or replace function`,
-`drop policy if exists`, `on conflict do nothing`). Re-running it will not
-duplicate data or fail.
+Either option produces the same result. The migration is **idempotent**: every
+statement is written so it is safe to run again (`create table if not exists`,
+`create or replace function`, `drop policy if exists`, `on conflict do
+nothing`). Re-running it will not duplicate data or fail. It ends with
+`notify pgrst, 'reload schema';` so the REST API sees the new objects
+immediately.
 
 What it does, in order:
 
@@ -53,16 +114,42 @@ What it does, in order:
 | c) Indexes | status / category / created_at / seller indexes, trigram indexes on title + description, full-text index |
 | d) Row Level Security | RLS on every table + policies (active-profile-only reads, own-row writes, `whatsapp_number` kept private) |
 | e) Views | `listings_public` with `effective_status` (an expired reservation counts as `available`) |
-| f) Functions | `ensure_profile`, `reserve_listing`, `release_reservation`, `extend_reservation`, `mark_sold`, `confirm_received`, `get_contact`, `search_listings` |
+| f) Functions | `ensure_profile`, `reserve_listing`, `release_reservation`, `extend_reservation`, `mark_sold`, `confirm_received`, `get_contact`, `search_listings` (+ helpers) |
 | g) Triggers | on `auth.users`: reject non-`@itbhu.ac.in` emails; create + pre-fill the profile row |
 | h) Backfill | a profile row for every existing `auth.users` row that has none |
 | i) Storage | public-read `listing-images` bucket (5 MB, images only), own-folder upload policies |
 | j) Seed | IIT (BHU) Varanasi college, departments, categories, demo users and 12 mock listings |
 
+The college row (section b) is inserted **before** the auth triggers and the
+backfill, because both need a matching `colleges` row to exist.
+
+---
+
 ## 3. Verify
 
-Paste each query below into the SQL Editor and Run. Compare against the
-**Expected** column.
+You can verify without logging in by calling the REST API with the **anon key**
+from `.env`:
+
+```bash
+# Should list the tables (HTTP 200). A missing table would be 404 / PGRST205.
+curl "https://<your-project-ref>.supabase.co/rest/v1/colleges?select=id" \
+  -H "apikey: <anon key>" -H "Authorization: Bearer <anon key>"
+```
+
+Anonymous requests must NOT return private data:
+
+| Endpoint | Expected for an anonymous request |
+| --- | --- |
+| `/rest/v1/colleges` | `200` with `[]` (RLS blocks anon) |
+| `/rest/v1/listings` | `200` with `[]` |
+| `/rest/v1/profiles` | `401` (anon has no column grant) |
+| `/rest/v1/reservations` | `200` with `[]` |
+| `/rest/v1/notifications` | `200` with `[]` |
+| `/rest/v1/reports` | `200` with `[]` |
+
+(Confirmed for the live project on 2026-12-19.)
+
+The SQL below can also be run in the SQL Editor. Compare against **Expected**.
 
 ### 3.1 Public tables (expect 11)
 
@@ -157,8 +244,8 @@ select
   (select count(*) from public.listings) as listings;
 ```
 
-Expected: `profiles >= 7` (the demo users, plus your own account after you log
-in) and `listings = 12`.
+Expected: `profiles >= 7` (the demo users, plus your own account) and
+`listings = 12`.
 
 ### 3.6 Your own account got a profile
 
@@ -171,15 +258,17 @@ order by created_at desc
 limit 5;
 ```
 
-If an existing account is missing a row, running `setup.sql` again (or calling
+If an existing account is missing a row, re-running the migration (or calling
 the app once) runs section (h) / `ensure_profile()` and fills it in.
 
 ---
 
 ## 4. Troubleshooting
 
-**The app shows "Database not set up. Run supabase/setup.sql in the Supabase SQL
-Editor."** - The tables or functions are missing. Run step 2 above.
+**The app shows "Database not set up. Apply
+supabase/migrations/20261219000000_initial_schema.sql (or run
+\`supabase db push\`)."** - The tables or functions are missing. Run step 2
+above.
 
 **The console shows `404` / `PGRST205` (table not found) or `42P01`.** - Same
 cause: the database was never provisioned (or the wrong project URL is in
@@ -211,3 +300,8 @@ the `extensions` schema require elevated privileges.
 - Listing status changes (`reserve`, `release`, `extend`, `mark sold`, `confirm`)
   go only through the `SECURITY DEFINER` RPCs, which validate every transition
   server-side and use `auth.uid()` - the client can never pass a user id.
+- The app reads the profile with `maybeSingle()` (never `single()`), retries
+  once, then calls the `ensure_profile()` RPC if the row is still missing. It
+  only shows the "Database not set up" message when a **table or function is
+  genuinely missing** (PostgREST codes `PGRST205` / `PGRST202` or Postgres
+  `42P01` / `42883`).

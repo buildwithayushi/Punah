@@ -61,8 +61,10 @@ const PROFILE_COLUMNS =
   "id, college_id, name, avatar_url, department, batch_year, hostel, role, status, created_at";
 
 // Shown instead of a vague error when the database has never been provisioned.
+// The schema lives in one migration file - either push it with the CLI or paste
+// it into the dashboard SQL Editor (see docs/SETUP.md).
 const DB_NOT_SETUP_MESSAGE =
-  "Database not set up. Run supabase/setup.sql in the Supabase SQL Editor.";
+  "Database not set up. Apply supabase/migrations/20261219000000_initial_schema.sql (or run `supabase db push`).";
 
 // How long to wait before the single retry (the signup trigger may still be
 // writing the profile row right after the first login).
