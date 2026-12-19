@@ -1,9 +1,9 @@
 -- =============================================================================
--- SpotDeal - Phase 1 - SQL verification tests
+-- SpotDeal - SQL verification tests
 --
--- Run AFTER the migrations and AFTER supabase/seed.sql, in the Supabase SQL
--- editor. The script prints TEST n PASSED notices and raises an exception if any
--- check fails, so a red result means something is wrong.
+-- Run AFTER the migrations, in the Supabase SQL editor (or via the CLI). The
+-- script prints TEST n PASSED notices and raises an exception if any check
+-- fails, so a red result means something is wrong.
 --
 -- How it fakes different users: Supabase's auth.uid() reads the
 -- `request.jwt.claims` setting. We set that value to act as a given user, and
@@ -22,6 +22,7 @@ declare
   v_b        uuid := 'ff000000-0000-0000-0000-000000000003';
   v_l1       uuid := 'ff000000-0000-0000-0000-000000001001';  -- for the race test
   v_l2       uuid := 'ff000000-0000-0000-0000-000000001002';  -- for the expiry test
+  v_l3       uuid := 'ff000000-0000-0000-0000-000000001003';  -- owned by buyer B, for the privacy test
   r record;
 begin
   select id into v_college from public.colleges where email_domain = 'itbhu.ac.in';
@@ -67,6 +68,15 @@ begin
 
   insert into public.reservations (college_id, listing_id, buyer_id, seller_id, status, expires_at)
   values (v_college, v_l2, v_a, v_seller, 'expired', now() - interval '1 hour');
+
+  -- A listing owned by buyer B, plus a notification for B, used by TEST 3 to
+  -- prove that A cannot read or edit anything of B's.
+  insert into public.listings (id, college_id, seller_id, title, description, condition, price, status)
+  values (v_l3, v_college, v_b, 'Buyer B private item', 'used by the SQL test script', 'Good', 100, 'available');
+
+  insert into public.notifications (id, college_id, user_id, type, payload)
+  values ('ff000000-0000-0000-0000-000000002001', v_college, v_b, 'new_enquiry',
+          jsonb_build_object('title', 'test notification', 'message', 'used by the SQL test script'));
 
   raise notice 'SETUP complete.';
 end $$;
@@ -142,8 +152,8 @@ end $$;
 -- ---------------------------------------------------------------------------
 do $$
 declare
-  v_a             uuid := 'a0000000-0000-0000-0000-000000000001';  -- Ananya
-  v_b             uuid := 'a0000000-0000-0000-0000-000000000002';  -- Neha
+  v_a             uuid := 'ff000000-0000-0000-0000-000000000002';  -- Buyer A
+  v_b             uuid := 'ff000000-0000-0000-0000-000000000003';  -- Buyer B
   v_whatsapp_denied boolean := false;
   v_listing_edits integer := 0;
   v_profile_edits integer := 0;
@@ -213,6 +223,56 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
+-- TEST 5 - the seller cannot act on their own listing: reserve / contact /
+-- report / review must all RAISE a clear error (section 3 of the brief).
+-- ---------------------------------------------------------------------------
+do $$
+declare
+  v_seller         uuid := 'ff000000-0000-0000-0000-000000000001';
+  v_l1             uuid := 'ff000000-0000-0000-0000-000000001001';  -- owned by the seller
+  v_reserve_raised boolean := false;
+  v_contact_raised boolean := false;
+  v_report_raised  boolean := false;
+  v_review_raised  boolean := false;
+  v_msg            text;
+begin
+  perform set_config('request.jwt.claims',
+                     jsonb_build_object('sub', v_seller, 'role', 'authenticated')::text, false);
+
+  begin
+    perform public.reserve_listing(v_l1);
+  exception when others then
+    v_reserve_raised := position('own listing' in sqlerrm) > 0;
+    v_msg := sqlerrm;
+  end;
+
+  begin
+    perform public.get_contact(v_l1);
+  exception when others then
+    v_contact_raised := position('your own listing' in sqlerrm) > 0;
+  end;
+
+  begin
+    perform public.report_listing(v_l1, 'spam');
+  exception when others then
+    v_report_raised := position('your own listing' in sqlerrm) > 0;
+  end;
+
+  begin
+    perform public.create_review(v_l1, 5, 'Great item');
+  exception when others then
+    v_review_raised := position('your own listing' in sqlerrm) > 0;
+  end;
+
+  if v_reserve_raised and v_contact_raised and v_report_raised and v_review_raised then
+    raise notice 'TEST 5 PASSED: seller blocked from reserve/contact/report/review (reserve msg = %)', v_msg;
+  else
+    raise exception 'TEST 5 FAILED: reserve=%, contact=%, report=%, review=%',
+      v_reserve_raised, v_contact_raised, v_report_raised, v_review_raised;
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------------
 -- CLEANUP: remove this script's fixtures (cascades to their listings/rows).
 -- ---------------------------------------------------------------------------
 do $$
@@ -221,5 +281,5 @@ begin
   where id in ('ff000000-0000-0000-0000-000000000001',
                'ff000000-0000-0000-0000-000000000002',
                'ff000000-0000-0000-0000-000000000003');
-  raise notice 'CLEANUP complete. If you saw TEST 1..4 PASSED above, the schema is verified.';
+  raise notice 'CLEANUP complete. If you saw TEST 1..5 PASSED above, the schema is verified.';
 end $$;
