@@ -17,7 +17,6 @@ import {
 import { StatusBadge } from "@/components/live-availability/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
-import { HOSTELS } from "@/data/hostels.js";
 import {
   CATEGORIES,
   type ItemCondition,
@@ -25,6 +24,7 @@ import {
 } from "@/data/listings";
 import { getListings } from "@/services/listingsService";
 import { getRequests } from "@/services/requestsService";
+import { getHostels, type Hostel } from "@/services/hostelsService";
 import type { BuyerRequest } from "@/data/requests";
 import { cn } from "@/lib/utils";
 
@@ -47,9 +47,14 @@ export function BrowsePage() {
 
   const [listings, setListings] = useState<Listing[]>([]);
   const [requests, setRequests] = useState<BuyerRequest[]>([]);
+  const [hostels, setHostels] = useState<Hostel[]>([]);
   const [visibleCount, setVisibleCount] = useState(6);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    getHostels().then(setHostels).catch(() => setHostels([]));
+  }, []);
 
   const loadData = async () => {
     setLoading(true);
@@ -166,7 +171,7 @@ export function BrowsePage() {
           className="w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3 py-2 text-xs text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none"
         >
           <option value="all">All hostels</option>
-          {HOSTELS.map((h) => (
+          {hostels.map((h) => (
             <option key={h.id} value={h.id}>
               {h.name}
             </option>
@@ -288,7 +293,7 @@ export function BrowsePage() {
                         >
                           <CategoryIllustration
                             category={item.category}
-                            imageUrl={item.images[0]}
+                            imageUrl={item.thumbImages[0]}
                             alt={item.title}
                             size="md"
                           />
@@ -379,7 +384,7 @@ export function BrowsePage() {
                       className="min-w-[230px] shrink-0 rounded-xl border border-white/[0.08] bg-[#0a0a0f]/75 p-3.5 hover:border-[#7c3aed]/40 transition-colors"
                     >
                       <p className="text-xs font-semibold text-[#f5f5f7] truncate">
-                        {req.item}
+                        {req.title}
                       </p>
                       <p className="mt-1 text-[11px] text-[#a1a1aa]">
                         Budget ₹{req.budget} · {req.hostelName}

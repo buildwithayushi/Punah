@@ -13,7 +13,8 @@ import type { Category } from "@/data/listings";
 import { cn } from "@/lib/utils";
 
 interface CategoryIllustrationProps {
-  category: Category;
+  /** Category display name from the database. Unknown values fall back to "Others". */
+  category: string;
   imageUrl?: string;
   alt: string;
   size?: "sm" | "md" | "lg";
@@ -92,7 +93,7 @@ export function CategoryIllustration({
     );
   }
 
-  const meta = STYLE_MAP[category] ?? STYLE_MAP.Others;
+  const meta = STYLE_MAP[category as Category] ?? STYLE_MAP.Others;
   const Icon = meta.icon;
 
   const iconSize = {

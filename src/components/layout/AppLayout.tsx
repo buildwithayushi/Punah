@@ -53,8 +53,8 @@ export function AppLayout({ children, title }: AppLayoutProps) {
   };
 
   const handleMarkAll = async () => {
-    const updated = await markAllNotificationsRead();
-    setNotifications(updated);
+    await markAllNotificationsRead();
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
   const handleLogout = async () => {

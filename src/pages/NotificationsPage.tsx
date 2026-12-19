@@ -19,13 +19,13 @@ export function NotificationsPage() {
   }, []);
 
   const handleRead = async (id: string) => {
-    const updated = await markNotificationRead(id);
-    setItems(updated);
+    await markNotificationRead(id);
+    setItems((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
   };
 
   const handleReadAll = async () => {
-    const updated = await markAllNotificationsRead();
-    setItems(updated);
+    await markAllNotificationsRead();
+    setItems((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
   return (

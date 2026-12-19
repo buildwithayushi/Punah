@@ -1,47 +1,119 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, Trash2 } from "lucide-react";
+import { Check, MapPin, Pause, Play, Trash2 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { StatusBadge } from "@/components/live-availability/StatusBadge";
 import { EmptyState } from "@/components/states/StateViews";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import type { Listing } from "@/data/listings";
+import type { BuyerRequest } from "@/data/requests";
 import {
   deleteListing,
   getListings,
-  updateListingStatus,
+  setListingPaused,
 } from "@/services/listingsService";
+import { markListingSold } from "@/services/listingActionsService";
+import {
+  getDashboardCounts,
+  getMyReservations,
+  type DashboardCounts,
+  type ReservationItem,
+} from "@/services/profileService";
+import { getSavedListings } from "@/services/savedService";
+import { getRequests } from "@/services/requestsService";
 import { cn } from "@/lib/utils";
 
-const TABS = ["Overview", "My Listings", "Saved", "Profile"] as const;
+const TABS = [
+  "Overview",
+  "My Listings",
+  "Saved",
+  "Requests",
+  "Reservations",
+  "Profile",
+] as const;
 type Tab = (typeof TABS)[number];
 
-export function DashboardPage() {
-  const { user, savedIds, needsOnboarding } = useAuth();
-  const [tab, setTab] = useState<Tab>("Overview");
-  const [listings, setListings] = useState<Listing[]>([]);
+const EMPTY_COUNTS: DashboardCounts = {
+  activeListings: 0,
+  saved: 0,
+  activeReservations: 0,
+  unreadNotifications: 0,
+  openRequests: 0,
+};
 
-  const load = async () => {
-    const items = await getListings({ showSold: true });
-    setListings(items);
-  };
+function CountCard({
+  label,
+  value,
+  accent,
+}: {
+  label: string;
+  value: number;
+  accent?: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-white/10 bg-[#12121a] p-5">
+      <p className="text-xs text-[#a1a1aa]">{label}</p>
+      <p className={cn("mt-1 font-display text-3xl font-bold text-[#f5f5f7]", accent)}>
+        {value}
+      </p>
+    </div>
+  );
+}
+
+export function DashboardPage() {
+  const { user, needsOnboarding } = useAuth();
+  const [tab, setTab] = useState<Tab>("Overview");
+  const [counts, setCounts] = useState<DashboardCounts>(EMPTY_COUNTS);
+  const [listings, setListings] = useState<Listing[]>([]);
+  const [saved, setSaved] = useState<Listing[]>([]);
+  const [requests, setRequests] = useState<BuyerRequest[]>([]);
+  const [reservations, setReservations] = useState<ReservationItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Every row here is a real query scoped to the signed-in user by RLS.
+  const load = useCallback(async () => {
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    try {
+      const [c, mine, savedItems, myRequests, res] = await Promise.all([
+        getDashboardCounts(),
+        getListings({ sellerId: user.id, showSold: true }),
+        getSavedListings(),
+        getRequests({ onlyMine: true }),
+        getMyReservations(),
+      ]);
+      setCounts(c);
+      setListings(mine);
+      setSaved(savedItems);
+      setRequests(myRequests);
+      setReservations(res);
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
 
   useEffect(() => {
-    load();
-  }, []);
+    void load();
+  }, [load]);
 
   const handleMarkSold = async (id: string) => {
-    await updateListingStatus(id, "sold");
-    load();
+    await markListingSold(id);
+    await load();
+  };
+
+  const handleTogglePause = async (id: string, paused: boolean) => {
+    await setListingPaused(id, paused);
+    await load();
   };
 
   const handleDelete = async (id: string) => {
     await deleteListing(id);
-    load();
+    await load();
   };
-
-  const savedListings = listings.filter((i) => savedIds.includes(i.id));
 
   return (
     <AppLayout title="Dashboard">
@@ -96,24 +168,17 @@ export function DashboardPage() {
                 )}
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                  <div className="rounded-2xl border border-white/10 bg-[#12121a] p-5">
-                    <p className="text-xs text-[#a1a1aa]">Active listings</p>
-                    <p className="mt-1 font-display text-3xl font-bold text-[#f5f5f7]">
-                      {listings.filter((i) => i.status === "available").length}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-white/10 bg-[#12121a] p-5">
-                    <p className="text-xs text-[#a1a1aa]">Saved items</p>
-                    <p className="mt-1 font-display text-3xl font-bold text-[#f5f5f7]">
-                      {savedIds.length}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-white/10 bg-[#12121a] p-5 col-span-2 sm:col-span-1">
-                    <p className="text-xs text-[#a1a1aa]">Sold items</p>
-                    <p className="mt-1 font-display text-3xl font-bold text-[#4ade80]">
-                      {listings.filter((i) => i.status === "sold").length}
-                    </p>
-                  </div>
+                  <CountCard label="Active listings" value={counts.activeListings} />
+                  <CountCard label="Saved items" value={counts.saved} />
+                  <CountCard
+                    label="Active reservations"
+                    value={counts.activeReservations}
+                  />
+                  <CountCard
+                    label="Unread notifications"
+                    value={counts.unreadNotifications}
+                  />
+                  <CountCard label="Open requests" value={counts.openRequests} />
                 </div>
 
                 <div className="flex flex-wrap gap-3">
@@ -132,45 +197,82 @@ export function DashboardPage() {
                 <h2 className="font-display text-2xl font-bold text-[#f5f5f7] mb-4">
                   My Listings
                 </h2>
-                {listings.slice(0, 5).map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#12121a] p-4"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <h3 className="truncate font-display text-base font-bold text-[#f5f5f7]">
-                          {item.title}
-                        </h3>
-                        <StatusBadge status={item.status} />
+                {listings.length === 0 ? (
+                  <EmptyState
+                    title="You haven't listed anything yet"
+                    description="Post your first item and it will appear here with live status."
+                    actionLabel="Post a listing"
+                    onAction={() => {
+                      window.location.href = "/sell";
+                    }}
+                  />
+                ) : (
+                  listings.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#12121a] p-4"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <Link
+                            to={`/listing/${item.id}`}
+                            className="truncate font-display text-base font-bold text-[#f5f5f7] hover:text-[#c4b5fd]"
+                          >
+                            {item.title}
+                          </Link>
+                          <StatusBadge status={item.status} />
+                        </div>
+                        <p className="mt-1 text-xs text-[#a1a1aa] inline-flex items-center gap-1">
+                          ₹{item.price}
+                          <span aria-hidden="true">·</span>
+                          <MapPin className="h-3 w-3 text-[#ff7a18]" />
+                          {item.pickupPoint}
+                        </p>
                       </div>
-                      <p className="mt-1 text-xs text-[#a1a1aa]">
-                        ₹{item.price} · {item.enquiriesCount} enquiries ·{" "}
-                        {item.pickupPoint}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {item.status !== "sold" && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {item.status !== "sold" && (
+                          <>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() =>
+                                handleTogglePause(item.id, item.status !== "paused")
+                              }
+                            >
+                              {item.status === "paused" ? (
+                                <>
+                                  <Play className="h-3.5 w-3.5" />
+                                  Resume
+                                </>
+                              ) : (
+                                <>
+                                  <Pause className="h-3.5 w-3.5" />
+                                  Pause
+                                </>
+                              )}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleMarkSold(item.id)}
+                            >
+                              <Check className="h-3.5 w-3.5" />
+                              Mark sold
+                            </Button>
+                          </>
+                        )}
                         <Button
-                          variant="ghost"
+                          variant="outline"
                           size="sm"
-                          onClick={() => handleMarkSold(item.id)}
+                          aria-label={`Delete ${item.title}`}
+                          onClick={() => handleDelete(item.id)}
                         >
-                          <Check className="h-3.5 w-3.5" />
-                          Mark sold
+                          <Trash2 className="h-3.5 w-3.5 text-[#f87171]" />
                         </Button>
-                      )}
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        aria-label={`Delete ${item.title}`}
-                        onClick={() => handleDelete(item.id)}
-                      >
-                        <Trash2 className="h-3.5 w-3.5 text-[#f87171]" />
-                      </Button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             )}
 
@@ -179,14 +281,14 @@ export function DashboardPage() {
                 <h2 className="font-display text-2xl font-bold text-[#f5f5f7] mb-4">
                   Saved Items
                 </h2>
-                {savedListings.length === 0 ? (
+                {saved.length === 0 ? (
                   <EmptyState
                     title="No saved items yet"
                     description="Tap the heart on any listing in Browse to keep track of it."
                   />
                 ) : (
                   <div className="grid gap-4 sm:grid-cols-2">
-                    {savedListings.map((item) => (
+                    {saved.map((item) => (
                       <Link
                         key={item.id}
                         to={`/listing/${item.id}`}
@@ -206,11 +308,96 @@ export function DashboardPage() {
               </div>
             )}
 
+            {tab === "Requests" && (
+              <div>
+                <h2 className="font-display text-2xl font-bold text-[#f5f5f7] mb-4">
+                  My Requests
+                </h2>
+                {requests.length === 0 ? (
+                  <EmptyState
+                    title="No requests yet"
+                    description="Post what you're looking for and get pinged when someone lists a match."
+                    actionLabel="Post a request"
+                    onAction={() => {
+                      window.location.href = "/requests";
+                    }}
+                  />
+                ) : (
+                  <div className="space-y-3">
+                    {requests.map((req) => (
+                      <div
+                        key={req.id}
+                        className="rounded-2xl border border-white/10 bg-[#12121a] p-4"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="font-display text-base font-bold text-[#f5f5f7]">
+                            {req.title}
+                          </h3>
+                          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#d4d4d8]">
+                            {req.status}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-[#a1a1aa]">
+                          Budget ₹{req.budget} · {req.daysLeft}d left
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {tab === "Reservations" && (
+              <div>
+                <h2 className="font-display text-2xl font-bold text-[#f5f5f7] mb-4">
+                  Reservations
+                </h2>
+                {reservations.length === 0 ? (
+                  <EmptyState
+                    title="No reservations yet"
+                    description="When you reserve an item or someone reserves yours, it shows up here."
+                  />
+                ) : (
+                  <div className="space-y-3">
+                    {reservations.map((r) => (
+                      <Link
+                        key={r.id}
+                        to={`/listing/${r.listingId}`}
+                        className="block rounded-2xl border border-white/10 bg-[#12121a] p-4 hover:border-white/25 transition-colors"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="font-display text-base font-bold text-[#f5f5f7]">
+                            {r.listing?.title ?? "Listing"}
+                          </h3>
+                          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#d4d4d8]">
+                            {r.status}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-[#a1a1aa]">
+                          You are the {r.role} ·{" "}
+                          {r.meetupPoint ? `Meet: ${r.meetupPoint}` : "Meetup to confirm"}
+                        </p>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
             {tab === "Profile" && (
               <div className="rounded-2xl border border-white/10 bg-[#12121a] p-6 space-y-4 max-w-lg">
                 <div className="flex items-center gap-4">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#7c3aed] to-[#ff7a18] font-display text-lg font-bold text-white">
-                    {user?.initials}
+                  <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#7c3aed] to-[#ff7a18] font-display text-lg font-bold text-white">
+                    {user?.avatarUrl ? (
+                      <img
+                        src={user.avatarUrl}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      user?.initials
+                    )}
                   </div>
                   <div className="min-w-0">
                     <h2 className="truncate font-display text-xl font-bold text-[#f5f5f7]">
@@ -251,9 +438,14 @@ export function DashboardPage() {
                 </Link>
                 <p className="text-xs text-[#71717a]">
                   This info comes from your IIT BHU student account and the
-                  details you confirmed at sign-up.
+                  details you confirmed at sign-up. Saving changes updates both
+                  the database and the interface.
                 </p>
               </div>
+            )}
+
+            {loading && tab === "Overview" && (
+              <p className="mt-4 text-xs text-[#71717a]">Loading your stats...</p>
             )}
           </div>
         </div>

@@ -3,7 +3,6 @@ import { Clock, MapPin, Plus, Sparkles, X } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { EmptyState, ListingGridSkeleton } from "@/components/states/StateViews";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/context/AuthContext";
 import { CATEGORIES, type Category } from "@/data/listings";
 import type { BuyerRequest } from "@/data/requests";
 import {
@@ -14,7 +13,6 @@ import {
 import { cn } from "@/lib/utils";
 
 export function RequestsPage() {
-  const { user } = useAuth();
   const [requests, setRequests] = useState<BuyerRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<"all" | "mine">("all");
@@ -49,13 +47,11 @@ export function RequestsPage() {
     e.preventDefault();
     if (!item.trim()) return;
     await createRequest({
-      item: item.trim(),
+      title: item.trim(),
       description: description.trim(),
       category: reqCat,
       budget: Number(budget) || 500,
       daysTotal,
-      requesterName: user?.name ?? "Student",
-      hostelId: user?.hostelId ?? "limbdi",
     });
     setItem("");
     setDescription("");
@@ -185,7 +181,7 @@ export function RequestsPage() {
                     </div>
 
                     <h2 className="mt-3 font-display text-lg font-bold text-[#f5f5f7]">
-                      {req.item}
+                      {req.title}
                     </h2>
                     <p className="mt-1.5 text-xs sm:text-sm text-[#a1a1aa]">
                       {req.description}

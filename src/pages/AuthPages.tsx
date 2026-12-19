@@ -3,9 +3,10 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Loader2, ShieldAlert } from "lucide-react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { Button } from "@/components/ui/button";
+import { HostelSelect } from "@/components/ui/HostelSelect";
 import { useAuth } from "@/context/AuthContext";
-import { HOSTELS, type Hostel } from "@/data/hostels.js";
 import { COLLEGES } from "@/data/colleges";
+import { getHostels, type Hostel } from "@/services/hostelsService";
 import {
   computeYearOfStudy,
   getDepartmentOptions,
@@ -317,17 +318,19 @@ export function OnboardingPage() {
   const navigate = useNavigate();
 
   const [departments, setDepartments] = useState<DepartmentOption[]>([]);
+  const [hostels, setHostels] = useState<Hostel[]>([]);
   const [name, setName] = useState("");
   const [department, setDepartment] = useState("");
   const [batchYear, setBatchYear] = useState("");
-  const [hostelId, setHostelId] = useState<Hostel["id"] | "">("");
+  const [hostelId, setHostelId] = useState<string>("");
   const [whatsapp, setWhatsapp] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Load the department list once.
+  // Load the department + hostel lists once (hostels come from the database).
   useEffect(() => {
     getDepartmentOptions().then(setDepartments).catch(() => setDepartments([]));
+    getHostels().then(setHostels).catch(() => setHostels([]));
   }, []);
 
   // Pre-fill every field from the profile the signup trigger already created.
@@ -365,7 +368,7 @@ export function OnboardingPage() {
         name: name.trim() || user?.name || "Student",
         department: department || null,
         batchYear: Number(batchYear) || null,
-        hostelName: HOSTELS.find((h) => h.id === hostelId)?.name ?? "",
+        hostelId: hostelId || null,
         whatsappNumber: whatsapp.trim() || null,
       });
       navigate("/browse", { replace: true });
@@ -461,19 +464,12 @@ export function OnboardingPage() {
           <label htmlFor="ob-hostel" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
             Hostel
           </label>
-          <select
-            id="ob-hostel"
+          <HostelSelect
+            hostels={hostels}
             value={hostelId}
-            onChange={(e) => setHostelId(e.target.value as Hostel["id"])}
-            className="h-11 w-full rounded-xl border border-white/12 bg-[#12121a] px-2.5 text-sm text-[#f5f5f7]"
-          >
-            <option value="">Select your hostel</option>
-            {HOSTELS.map((h) => (
-              <option key={h.id} value={h.id}>
-                {h.name} ({h.type})
-              </option>
-            ))}
-          </select>
+            onChange={setHostelId}
+            inputId="ob-hostel"
+          />
         </div>
 
         <div>

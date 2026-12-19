@@ -21,6 +21,8 @@ import {
   type OnboardingProfile,
   type ProfileRow,
 } from "@/services/authService";
+import { getCachedHostels, getHostels } from "@/services/hostelsService";
+import { getSavedIds, saveListing, unsaveListing } from "@/services/savedService";
 
 export type AuthStatus = "loading" | "ready";
 
@@ -97,6 +99,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     try {
+      // Make sure the hostels reference list is loaded so the profile can be
+      // mapped with the seller's hostel name/type.
+      const hostels = await getHostels().catch(() => []);
       const row = await fetchProfile(authUser.id);
 
       // No profile row means the signup was rejected or never completed.
@@ -121,12 +126,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       setProfile(row);
-      setUser(mapProfileToAuthUser(row, authUser));
-      // hostel is the one field the signup trigger never fills, so its absence
-      // is our signal that the student still has to complete onboarding.
-      setNeedsOnboarding(!row.hostel);
+      setUser(mapProfileToAuthUser(row, authUser, hostels));
+      // hostel_id is the one field the signup trigger never fills, so its
+      // absence is our signal that the student still has to complete onboarding.
+      setNeedsOnboarding(!row.hostel_id);
       setAccessDenied(null);
       setStatus("ready");
+
+      // Load the user's saved listings from the database.
+      const ids = await getSavedIds().catch(() => []);
+      setSavedIds(ids);
     } catch (err) {
       // Network / query error: surface it instead of silently locking out.
       setConfigError(
@@ -200,8 +209,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const row = await fetchProfile(session.user.id);
     if (row) {
       setProfile(row);
-      setUser(mapProfileToAuthUser(row, session.user));
-      setNeedsOnboarding(!row.hostel);
+      setUser(mapProfileToAuthUser(row, session.user, getCachedHostels() ?? []));
+      setNeedsOnboarding(!row.hostel_id);
     }
   }, [session]);
 
@@ -213,17 +222,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         avatarUrl: user?.avatarUrl ?? undefined,
       });
       setProfile(row);
-      setUser(mapProfileToAuthUser(row, session.user));
-      setNeedsOnboarding(!row.hostel);
+      setUser(mapProfileToAuthUser(row, session.user, getCachedHostels() ?? []));
+      setNeedsOnboarding(!row.hostel_id);
     },
     [session, user]
   );
 
-  const toggleSaved = useCallback((id: string) => {
-    setSavedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  }, []);
+  // Toggle a saved listing in the database. The UI updates immediately, then
+  // the row is written; on failure we roll the optimistic change back.
+  const toggleSaved = useCallback(
+    (id: string) => {
+      const wasSaved = savedIds.includes(id);
+      setSavedIds((prev) =>
+        wasSaved ? prev.filter((item) => item !== id) : [...prev, id]
+      );
+      const op = wasSaved ? unsaveListing(id) : saveListing(id, user?.collegeId ?? "");
+      op.catch((err) => {
+        console.error("[SpotDeal] could not update saved listing", err);
+        setSavedIds((prev) =>
+          wasSaved ? [...prev, id] : prev.filter((item) => item !== id)
+        );
+      });
+    },
+    [savedIds, user]
+  );
 
   const clearAccessDenied = useCallback(() => setAccessDenied(null), []);
 
