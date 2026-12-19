@@ -1,14 +1,13 @@
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
-import { HOSTELS, type Hostel } from "@/data/hostels.js";
 import { COLLEGES, DEFAULT_COLLEGE_ID } from "@/data/colleges";
+import { type Hostel } from "@/services/hostelsService";
 
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
 
-/** The shape the rest of the app reads. Kept close to the old mock shape so
- *  existing components keep working, plus the real profile fields we now have. */
+/** The shape the rest of the app reads. */
 export interface AuthUser {
   id: string;
   name: string;
@@ -21,7 +20,7 @@ export interface AuthUser {
   departmentName: string; // full name, e.g. "Metallurgical Engineering"
   batchYear: number | null;
   year: string; // computed, e.g. "3rd year"
-  hostelId: Hostel["id"] | null;
+  hostelId: string | null;
   hostelName: string;
   status: "active" | "suspended";
   verified: boolean;
@@ -36,7 +35,7 @@ export interface ProfileRow {
   avatar_url: string | null;
   department: string | null;
   batch_year: number | null;
-  hostel: string | null;
+  hostel_id: string | null;
   role: "user" | "admin";
   status: "active" | "suspended";
   created_at: string;
@@ -51,20 +50,20 @@ export interface OnboardingProfile {
   name: string;
   department: string | null;
   batchYear: number | null;
-  hostelName: string;
+  hostelId: string | null;
   whatsappNumber: string | null;
   avatarUrl?: string | null;
 }
 
 // The columns we are allowed to read back from profiles (whatsapp_number omitted).
 const PROFILE_COLUMNS =
-  "id, college_id, name, avatar_url, department, batch_year, hostel, role, status, created_at";
+  "id, college_id, name, avatar_url, department, batch_year, hostel_id, role, status, created_at";
 
 // Shown instead of a vague error when the database has never been provisioned.
-// The schema lives in one migration file - either push it with the CLI or paste
-// it into the dashboard SQL Editor (see docs/SETUP.md).
+// The schema lives in the migration files - either push them with the CLI or
+// apply them in the dashboard SQL Editor (see docs/SETUP.md).
 const DB_NOT_SETUP_MESSAGE =
-  "Database not set up. Apply supabase/migrations/20261219000000_initial_schema.sql (or run `supabase db push`).";
+  "Database not set up. Apply the files in supabase/migrations/ (or run `supabase db push`).";
 
 // How long to wait before the single retry (the signup trigger may still be
 // writing the profile row right after the first login).
@@ -142,16 +141,6 @@ export function computeYearOfStudy(batchYear: number | null): string {
       ? "rd"
       : "th";
   return `${years}${suffix} year`;
-}
-
-/** Maps a stored hostel (name or id) back to the canonical hostel id. */
-export function hostelIdFromName(name: string | null): Hostel["id"] | null {
-  if (!name) return null;
-  const lower = name.trim().toLowerCase();
-  const byName = HOSTELS.find((h) => h.name.toLowerCase() === lower);
-  if (byName) return byName.id;
-  const byId = HOSTELS.find((h) => h.id === lower);
-  return byId ? byId.id : null;
 }
 
 /** Extra guard for emails the signup trigger may have already rejected. */
@@ -353,7 +342,7 @@ export async function saveOnboardingProfile(
       name: patch.name,
       department: patch.department,
       batch_year: patch.batchYear,
-      hostel: patch.hostelName,
+      hostel_id: patch.hostelId,
       whatsapp_number: patch.whatsappNumber,
       ...(patch.avatarUrl ? { avatar_url: patch.avatarUrl } : {}),
     })
@@ -372,9 +361,13 @@ export async function saveOnboardingProfile(
 
 export function mapProfileToAuthUser(
   profile: ProfileRow,
-  authUser: User
+  authUser: User,
+  hostels: Hostel[] = []
 ): AuthUser {
   const department = profile.department ?? "";
+  const hostel = profile.hostel_id
+    ? hostels.find((h) => h.id === profile.hostel_id) ?? null
+    : null;
   return {
     id: profile.id,
     name: profile.name,
@@ -387,8 +380,8 @@ export function mapProfileToAuthUser(
     departmentName: DEPARTMENT_LABELS[department] ?? department,
     batchYear: profile.batch_year,
     year: computeYearOfStudy(profile.batch_year),
-    hostelId: hostelIdFromName(profile.hostel),
-    hostelName: profile.hostel ?? "",
+    hostelId: profile.hostel_id,
+    hostelName: hostel?.name ?? "",
     status: profile.status,
     verified: true,
   };
