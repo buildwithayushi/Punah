@@ -2,7 +2,7 @@
 
 SpotDeal is a student-only campus marketplace where college students buy, sell, and request second-hand items—textbooks, calculators, cycles, kettles, drafters, and hostel essentials—within their own campus.
 
-> **Note:** The UI currently runs on mock data in `/src/data` through Promise-returning functions in `/src/services`. The Supabase database layer (schema, security rules, and server-side functions) is now in place under `/supabase` — see [Database (Supabase)](#database-supabase). The services layer has not been wired to it yet.
+> **Note:** Authentication is **real** now — Supabase + Google sign-in (see [Authentication](#authentication-supabase--google)). Listings, requests and notifications still run on mock data in `/src/data` through Promise-returning functions in `/src/services` and will be wired to Supabase next. The Supabase database layer (schema, security rules, and server-side functions) is in place under `/supabase` — see [Database (Supabase)](#database-supabase).
 
 ## Routes
 
@@ -13,7 +13,9 @@ SpotDeal is a student-only campus marketplace where college students buy, sell, 
 - `/requests` — Buyer requests board with slide-over form, category/sort filters, `My requests` tab, and keyword matching (`src/utils/matching.js`)
 - `/dashboard` — Student dashboard (Overview, My Listings, Saved, Profile)
 - `/notifications` — Full notifications center + navbar bell dropdown
-- `/login`, `/signup`, `/forgot-password` — Split-layout UI-only auth screens with domain validation and email verification state
+- `/login`, `/signup` — The same Google-only sign-in screen (no passwords); `/forgot-password` is kept as a redirect to `/login`
+- `/auth/callback` — Where Google returns after consent; finishes sign-in and routes onward
+- `/onboarding` — One-time first-login details (name, department, batch, hostel, optional WhatsApp)
 - `/admin` — Admin moderation preview (hidden behind `AdminRoute`)
 - `/about`, `/contact`, `/terms`, `/privacy`, `/safety` — Info & legal pages
 - `*` — Designed 404 page
@@ -22,7 +24,7 @@ SpotDeal is a student-only campus marketplace where college students buy, sell, 
 
 Replace these functions with real API calls when connecting the backend:
 
-- **authService.ts:** `logIn(email, password)`, `signUp(payload)`, `logOut()`, `sendPasswordReset(email)`, `resendVerification(email)`
+- **authService.ts:** now backed by real Supabase Auth — `signInWithGoogle()`, `signOutUser()`, `getCurrentSession()`, `onAuthStateChange(cb)`, `fetchProfile(userId)`, `getDepartmentOptions()`, `saveOnboardingProfile(userId, patch)`
 - **listingsService.ts:** `getListings(filters)`, `getListingById(id)`, `createListing(data)`, `updateListingStatus(id, status)`, `deleteListing(id)`, `uploadImages(files)`
 - **requestsService.ts:** `getRequests(filters)`, `createRequest(data)`, `markRequestMatched(id)`
 - **notificationsService.ts:** `getNotifications()`, `markNotificationRead(id)`, `markAllNotificationsRead()`
@@ -96,6 +98,46 @@ All are `SECURITY DEFINER` with a locked `search_path`, always use `auth.uid()`,
 
 The public-read `listing-images` bucket allows uploads only into a user's own `<auth.uid()>/` folder, capped at 5 MB, and limited to JPEG/PNG/WebP/GIF.
 
+## Authentication (Supabase + Google)
+
+Students sign in with one tap. There are **no passwords** and no email-verification screens: the university also uses Google, so we trust its `@itbhu.ac.in` accounts.
+
+### Files
+
+| File | Responsibility |
+| --- | --- |
+| `src/lib/supabase.js` | The one-and-only Supabase client, built from `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Session is persisted, tokens auto-refresh, and the OAuth code in the URL is detected (`detectSessionInUrl`, PKCE). |
+| `src/services/authService.ts` | Thin, typed wrappers around Supabase Auth plus the profile helpers (fetch, department list, save onboarding). |
+| `src/context/AuthContext.tsx` | The `AuthProvider` and `useAuth()` hook. Holds the session + profile and exposes `user`, `role`, `needsOnboarding`, `accessDenied`, `signInWithGoogle`, `signOut`, `saveOnboarding`. |
+| `src/components/auth/RouteGuards.tsx` | `ProtectedRoute` and `AdminRoute`, now driven by the real session and profile. |
+| `src/pages/AuthPages.tsx` | The Google sign-in screen, the `/auth/callback` handler, the friendly access-denied notice, and the onboarding form. |
+
+### How a sign-in flows
+
+1. **Login / Signup / Get Started** all render the same screen with the single primary button *Continue with your IIT BHU Google account*.
+2. That calls `supabase.auth.signInWithOAuth({ provider: "google" })` with `queryParams: { hd: "itbhu.ac.in" }`. `hd` is Google's hosted-domain *hint*: it pre-filters the account chooser to the college domain.
+3. Google redirects back to `/auth/callback`. Supabase exchanges the code for a session automatically; the provider is notified through `onAuthStateChange`.
+4. The provider loads the `profiles` row and decides: allowed → in; wrong domain or missing profile → the friendly student-only notice; suspended → a suspension notice.
+5. First-time users (no `hostel` yet) are sent to `/onboarding` once; the screen is pre-filled from the email and can be skipped.
+
+### Why it is safe without a server
+
+A trick in the frontend can be bypassed, so the real protection lives in Postgres and the browser is only a hint:
+
+- The **database trigger** `handle_new_user` rejects any signup whose email is not on the college domain — so even a forged request fails.
+- The `hd` hint just improves UX; the trigger is the actual rule.
+- RLS and the `SECURITY DEFINER` RPCs from [Database (Supabase)](#database-supabase) are what really gate data. `ProtectedRoute`/`AdminRoute` only decide what to *render*.
+
+The `service_role` key is never used in the frontend; only the public `anon` key ships.
+
+### One-time Supabase setup for Google
+
+In the Supabase dashboard:
+
+1. **Authentication → Providers → Google**: enable it and paste your Google OAuth client ID + secret (created in the Google Cloud console).
+2. **Authentication → URL Configuration**: set the Site URL and add redirect URLs — your production site plus `http://localhost:5173/auth/callback` for local dev.
+3. In Google Cloud, add the Supabase callback (`https://<project-ref>.supabase.co/auth/v1/callback`) as an authorised redirect URI.
+
 ## Run Locally
 
 ```bash
@@ -114,12 +156,13 @@ npm run preview
 
 ## Roadmap
 
-- Node.js & Express backend API
-- MongoDB database (users, listings, deals, buyer requests, reports, reviews)
-- Firebase Auth college email verification
-- Cloudinary image uploads
-- Socket.IO real-time availability updates & notifications
-- Gemini semantic matching for buyer requests
+Everything stays on the Supabase free plan — no separate server.
+
+- Wire listings, requests and notifications to the Supabase services (replace the mock layer)
+- Real-time availability updates and the notification bell through Supabase Realtime
+- Listing photos uploaded to the `listing-images` Storage bucket
+- Smarter matching for buyer requests using the existing full-text search
+- More campuses using the `college_id` column that every table already carries
 
 ## Author
 
