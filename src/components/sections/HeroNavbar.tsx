@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 
 const CENTER_LINKS = [
   { label: "Browse", href: "#problem-solution", sectionId: "problem-solution" },
-  { label: "Requests", href: "#live-availability", sectionId: "live-availability" },
-  { label: "How it works", href: "#trust-reputation", sectionId: "trust-reputation" },
+  { label: "How it works", href: "#live-availability", sectionId: "live-availability" },
+  { label: "Trust", href: "#trust-reputation", sectionId: "trust-reputation" },
 ];
 
 interface HeroNavbarProps {

@@ -1,7 +1,17 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  ExternalLink,
+  Github,
+  Instagram,
+  Linkedin,
+} from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
+import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
+import { DEVELOPER } from "@/config/developer";
 
 function InfoShell({
   title,
@@ -28,7 +38,7 @@ function InfoShell({
         <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-[#f5f5f7]">
           {title}
         </h1>
-        <div className="mt-6 space-y-4 rounded-2xl border border-white/10 bg-[#12121a]/80 p-6 sm:p-8 text-sm sm:text-base leading-relaxed text-[#d4d4d8]">
+        <div className="mt-6 space-y-5 rounded-2xl border border-white/10 bg-[#12121a]/80 p-6 sm:p-8 text-sm sm:text-base leading-relaxed text-[#d4d4d8]">
           {children}
         </div>
       </div>
@@ -37,6 +47,8 @@ function InfoShell({
 }
 
 export function AboutPage() {
+  const [imgError, setImgError] = useState(false);
+
   return (
     <InfoShell title="About SpotDeal" eyebrow="Our Story">
       <p>
@@ -49,24 +61,170 @@ export function AboutPage() {
         availability, real search filters, and a buyer request board that pings
         you when someone lists what you need.
       </p>
+
+      {/* Built By Block */}
+      <div className="mt-8 border-t border-white/[0.08] pt-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ff9b54] mb-4">
+          Built by
+        </p>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+          {/* Easy photo swap: add /src/assets/ayushi.jpg and it displays automatically */}
+          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-[#7c3aed] to-[#ff7a18] p-[2px]">
+            {!imgError ? (
+              <img
+                src="/src/assets/ayushi.jpg"
+                alt={DEVELOPER.name}
+                onError={() => setImgError(true)}
+                className="h-full w-full rounded-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center rounded-full bg-[#0a0a0f] font-display text-xl font-bold text-[#f5f5f7]">
+                {DEVELOPER.initials}
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <h2 className="font-display text-xl font-bold text-[#f5f5f7]">
+              {DEVELOPER.name}
+            </h2>
+            <p className="text-sm text-[#a1a1aa]">{DEVELOPER.role}</p>
+
+            <div className="flex flex-wrap items-center gap-2 pt-2">
+              <a
+                href={DEVELOPER.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#0a0a0f] px-3 py-1.5 text-xs font-medium text-[#e4e4e7] hover:border-white/25 hover:text-white"
+              >
+                <Github className="h-3.5 w-3.5" />
+                GitHub
+              </a>
+              <a
+                href={DEVELOPER.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#0a0a0f] px-3 py-1.5 text-xs font-medium text-[#e4e4e7] hover:border-white/25 hover:text-white"
+              >
+                <Linkedin className="h-3.5 w-3.5" />
+                LinkedIn
+              </a>
+              <a
+                href={DEVELOPER.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#0a0a0f] px-3 py-1.5 text-xs font-medium text-[#e4e4e7] hover:border-white/25 hover:text-white"
+              >
+                <Instagram className="h-3.5 w-3.5" />
+                Instagram
+              </a>
+              <CopyEmailButton variant="chip" />
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-6">
+          <a
+            href={DEVELOPER.repo}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Button variant="gradient" size="sm" className="rounded-full">
+              View source on GitHub
+              <ExternalLink className="h-3.5 w-3.5" />
+            </Button>
+          </a>
+        </div>
+      </div>
     </InfoShell>
   );
 }
 
 export function ContactPage() {
+  const [name, setName] = useState("");
+  const [message, setMessage] = useState("");
+  const [sent, setSent] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!message.trim()) return;
+    setSent(true);
+  };
+
   return (
-    <InfoShell title="Contact Us" eyebrow="Support">
+    <InfoShell title="Contact" eyebrow="Get in touch">
       <p>
-        Have feedback, spotted a bug, or want to help launch SpotDeal at your
-        hostel? Reach out to us at{" "}
-        <a
-          href="mailto:aayushitiwari0503@gmail.com"
-          className="text-[#ff9b54] underline"
-        >
-          aayushitiwari0503@gmail.com
-        </a>
-        .
+        Have feedback, spotted a bug, or want to collaborate on SpotDeal? Copy
+        my email or reach out on socials below.
       </p>
+
+      <div className="flex flex-wrap items-center gap-2.5 pt-1">
+        <CopyEmailButton variant="chip" />
+        <a
+          href={DEVELOPER.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#0a0a0f] px-3.5 py-2 text-xs font-medium text-[#e4e4e7] hover:border-white/25"
+        >
+          <Linkedin className="h-4 w-4 text-[#c4b5fd]" />
+          LinkedIn
+        </a>
+        <a
+          href={DEVELOPER.instagram}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#0a0a0f] px-3.5 py-2 text-xs font-medium text-[#e4e4e7] hover:border-white/25"
+        >
+          <Instagram className="h-4 w-4 text-[#ff7a18]" />
+          Instagram
+        </a>
+        <a
+          href={DEVELOPER.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#0a0a0f] px-3.5 py-2 text-xs font-medium text-[#e4e4e7] hover:border-white/25"
+        >
+          <Github className="h-4 w-4 text-[#e4e4e7]" />
+          GitHub
+        </a>
+      </div>
+
+      {/* UI-only Message Form */}
+      <div className="mt-6 border-t border-white/[0.08] pt-6">
+        <h2 className="font-display text-lg font-bold text-[#f5f5f7] mb-3">
+          Send a quick note
+        </h2>
+        {sent ? (
+          <div className="flex items-center gap-2.5 rounded-xl border border-[#22c55e]/35 bg-[#22c55e]/10 px-4 py-3 text-sm text-[#dcfce7]">
+            <CheckCircle2 className="h-5 w-5 text-[#4ade80]" />
+            Thanks! This form is a UI preview — use the copy email button above
+            to reach me directly.
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Your name"
+              aria-label="Your name"
+              className="h-10 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3.5 text-sm text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none"
+            />
+            <textarea
+              rows={3}
+              required
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Your message..."
+              aria-label="Your message"
+              className="w-full rounded-xl border border-white/12 bg-[#0a0a0f] p-3.5 text-sm text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none"
+            />
+            <Button type="submit" variant="gradient" size="sm">
+              Send message
+            </Button>
+          </form>
+        )}
+      </div>
     </InfoShell>
   );
 }
@@ -102,7 +260,10 @@ export function SafetyTipsPage() {
   return (
     <InfoShell title="Campus Safety Tips" eyebrow="Stay Safe">
       <ul className="list-disc space-y-2 pl-5">
-        <li>Always meet at public campus spots (Main Gate, Library, Canteen, or hostel gate).</li>
+        <li>
+          Always meet at public campus spots (Main Gate, Library, Canteen, or
+          hostel gate).
+        </li>
         <li>Inspect and test electronics, calculators, and cycles before paying.</li>
         <li>Never share OTPs or send advance payments to unverified accounts.</li>
         <li>Use the Report button if a listing feels suspicious.</li>

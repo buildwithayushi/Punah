@@ -4,11 +4,11 @@ import {
   ArrowRight,
   Heart,
   MapPin,
-  Search,
   SlidersHorizontal,
   X,
 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { CategoryIllustration } from "@/components/ui/CategoryIllustration";
 import {
   EmptyState,
   ErrorState,
@@ -34,7 +34,7 @@ export function BrowsePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { savedIds, toggleSaved } = useAuth();
 
-  const [query, setQuery] = useState(searchParams.get("q") ?? "");
+  const urlQuery = searchParams.get("q") ?? "";
   const [category, setCategory] = useState(searchParams.get("cat") ?? "All");
   const [conditions, setConditions] = useState<ItemCondition[]>([]);
   const [hostelId, setHostelId] = useState(searchParams.get("hostel") ?? "all");
@@ -57,7 +57,7 @@ export function BrowsePage() {
     try {
       const [items, reqs] = await Promise.all([
         getListings({
-          query,
+          query: urlQuery,
           category,
           conditions,
           hostelId,
@@ -77,14 +77,9 @@ export function BrowsePage() {
   };
 
   useEffect(() => {
-    const next = new URLSearchParams();
-    if (query.trim()) next.set("q", query.trim());
-    if (category !== "All") next.set("cat", category);
-    if (hostelId !== "all") next.set("hostel", hostelId);
-    setSearchParams(next, { replace: true });
     loadData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, category, conditions, hostelId, showSold, maxPrice, sort]);
+  }, [urlQuery, category, conditions, hostelId, showSold, maxPrice, sort]);
 
   const toggleCondition = (cond: ItemCondition) => {
     setConditions((prev) =>
@@ -93,13 +88,13 @@ export function BrowsePage() {
   };
 
   const clearFilters = () => {
-    setQuery("");
     setCategory("All");
     setConditions([]);
     setHostelId("all");
     setShowSold(false);
     setMaxPrice(3000);
     setSort("newest");
+    setSearchParams({}, { replace: true });
   };
 
   const filtersPanel = (
@@ -207,21 +202,6 @@ export function BrowsePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="relative flex-1 sm:w-64">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#71717a]"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search items..."
-                aria-label="Filter items by keyword"
-                className="h-10 w-full rounded-xl border border-white/12 bg-[#12121a] pl-9 pr-3 text-sm text-[#f5f5f7] placeholder:text-[#71717a] focus:border-[#7c3aed] focus:outline-none"
-              />
-            </div>
-
             <select
               value={sort}
               onChange={(e) =>
@@ -304,11 +284,14 @@ export function BrowsePage() {
                       >
                         <Link
                           to={`/listing/${item.id}`}
-                          className="relative flex h-40 items-center justify-center bg-gradient-to-br from-[#1b1630] via-[#12121a] to-[#261712] overflow-hidden"
+                          className="relative block h-40 overflow-hidden"
                         >
-                          <span className="font-display text-3xl font-bold text-white/15 transition-transform duration-300 group-hover:scale-110">
-                            {item.category}
-                          </span>
+                          <CategoryIllustration
+                            category={item.category}
+                            imageUrl={item.images[0]}
+                            alt={item.title}
+                            size="md"
+                          />
                           <div className="absolute top-3 left-3">
                             <StatusBadge status={item.status} />
                           </div>
@@ -330,7 +313,7 @@ export function BrowsePage() {
 
                         <div className="flex flex-1 flex-col p-4">
                           <Link to={`/listing/${item.id}`}>
-                            <h3 className="font-display text-base font-bold text-[#f5f5f7] line-clamp-1 group-hover:text-[#c4b5fd] transition-colors">
+                            <h3 className="font-display text-base font-bold text-[#f5f5f7] line-clamp-2 min-h-[2.75rem] group-hover:text-[#c4b5fd] transition-colors">
                               {item.title}
                             </h3>
                           </Link>

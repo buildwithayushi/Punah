@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
-import { Github, Instagram, Mail, ShieldAlert, Twitter } from "lucide-react";
+import { Github, Instagram, Linkedin, ShieldAlert } from "lucide-react";
 import { BRAND } from "@/config/brand";
+import { DEVELOPER } from "@/config/developer";
 import { Wordmark } from "@/components/brand/Wordmark";
+import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 
 const LINK_COLUMNS = [
   {
@@ -29,54 +31,64 @@ const LINK_COLUMNS = [
   },
 ];
 
-const SOCIALS = [
-  { label: "GitHub", href: "https://github.com/buildwithayushi/SpotDeal", icon: Github },
-  { label: "Instagram", href: "#", icon: Instagram },
-  { label: "Twitter", href: "#", icon: Twitter },
-  { label: "Email", href: "mailto:aayushitiwari0503@gmail.com", icon: Mail },
+const SOCIAL_LINKS = [
+  {
+    label: `${DEVELOPER.name} on GitHub`,
+    title: "GitHub",
+    href: DEVELOPER.github,
+    icon: Github,
+  },
+  {
+    label: `${DEVELOPER.name} on LinkedIn`,
+    title: "LinkedIn",
+    href: DEVELOPER.linkedin,
+    icon: Linkedin,
+  },
+  {
+    label: `${DEVELOPER.name} on Instagram`,
+    title: "Instagram",
+    href: DEVELOPER.instagram,
+    icon: Instagram,
+  },
 ];
 
 export function SiteFooter() {
-  const year = new Date().getFullYear();
-
   return (
     <footer className="border-t border-white/[0.08] bg-[#0a0a0f] pt-14 pb-10 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-10 md:grid-cols-12 items-start">
-          {/* Brand Column (~40% width on desktop) */}
+          {/* Brand Column (~40% width) */}
           <div className="md:col-span-5 space-y-4">
-            <a
-              href="#hero"
+            <Link
+              to="/"
               className="inline-flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed]"
             >
               <Wordmark size="md" />
-            </a>
+            </Link>
             <p className="max-w-xs text-sm leading-relaxed text-[#a1a1aa]">
               Your campus marketplace for second-hand gear—with live
               availability and instant request matching.
             </p>
 
-            {/* Social icon placeholders */}
+            {/* Social Row: GitHub, LinkedIn, Instagram, Copy Email Button */}
             <div className="flex items-center gap-2.5 pt-1">
-              {SOCIALS.map((social) => {
+              {SOCIAL_LINKS.map((social) => {
                 const Icon = social.icon;
                 return (
                   <a
-                    key={social.label}
+                    key={social.title}
                     href={social.href}
                     aria-label={social.label}
-                    target={social.href.startsWith("http") ? "_blank" : undefined}
-                    rel={
-                      social.href.startsWith("http")
-                        ? "noopener noreferrer"
-                        : undefined
-                    }
+                    title={social.title}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#12121a] text-[#a1a1aa] transition-colors hover:border-white/25 hover:text-[#f5f5f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed]"
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </a>
                 );
               })}
+              <CopyEmailButton variant="icon" />
             </div>
           </div>
 
@@ -90,21 +102,12 @@ export function SiteFooter() {
                 <ul className="mt-3.5 space-y-2.5">
                   {col.links.map((link) => (
                     <li key={link.label}>
-                      {link.href.startsWith("/") ? (
-                        <Link
-                          to={link.href}
-                          className="text-sm text-[#a1a1aa] transition-colors hover:text-[#f5f5f7]"
-                        >
-                          {link.label}
-                        </Link>
-                      ) : (
-                        <a
-                          href={link.href}
-                          className="text-sm text-[#a1a1aa] transition-colors hover:text-[#f5f5f7]"
-                        >
-                          {link.label}
-                        </a>
-                      )}
+                      <Link
+                        to={link.href}
+                        className="text-sm text-[#a1a1aa] transition-colors hover:text-[#f5f5f7]"
+                      >
+                        {link.label}
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -133,10 +136,10 @@ export function SiteFooter() {
           </p>
         </div>
 
-        {/* Bottom Copyright Bar */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-white/[0.06] pt-6 text-xs text-[#71717a]">
+        {/* Bottom Copyright Bar (extra right padding so Back-to-Top never overlaps text) */}
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-white/[0.06] pt-6 sm:pr-16 text-xs text-[#71717a] text-center sm:text-left">
           <p>
-            © {year} {BRAND.name}. All rights reserved.
+            © 2026 {BRAND.name}. Designed and developed by {DEVELOPER.name}
           </p>
           <p>Made at IIT (BHU), Varanasi</p>
         </div>

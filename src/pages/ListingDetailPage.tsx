@@ -13,6 +13,7 @@ import {
   Star,
 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { CategoryIllustration } from "@/components/ui/CategoryIllustration";
 import { StatusBadge } from "@/components/live-availability/StatusBadge";
 import { ErrorState, ListingGridSkeleton } from "@/components/states/StateViews";
 import { Button } from "@/components/ui/button";
@@ -103,10 +104,13 @@ export function ListingDetailPage() {
         <div className="grid gap-8 lg:grid-cols-12">
           {/* Left: Gallery & Description */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="relative flex h-72 sm:h-96 items-center justify-center rounded-3xl border border-white/10 bg-gradient-to-br from-[#1b1630] via-[#12121a] to-[#261712]">
-              <span className="font-display text-4xl sm:text-5xl font-bold text-white/15">
-                {listing.category}
-              </span>
+            <div className="relative h-72 sm:h-96 overflow-hidden rounded-3xl border border-white/10">
+              <CategoryIllustration
+                category={listing.category}
+                imageUrl={listing.images[0]}
+                alt={listing.title}
+                size="lg"
+              />
               <div className="absolute top-4 left-4">
                 <StatusBadge status={listing.status} size="lg" />
               </div>

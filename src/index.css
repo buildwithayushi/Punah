@@ -36,6 +36,20 @@
     background-color: var(--bg);
   }
 
+  /* Hide native pointer on the landing page only when fine custom cursor is active */
+  body.landing-custom-cursor,
+  body.landing-custom-cursor a,
+  body.landing-custom-cursor button,
+  body.landing-custom-cursor [role="button"] {
+    cursor: none !important;
+  }
+
+  body.landing-custom-cursor input,
+  body.landing-custom-cursor textarea,
+  body.landing-custom-cursor select {
+    cursor: text !important;
+  }
+
   h1,
   h2,
   h3,

@@ -51,3 +51,12 @@ npm run preview
 - Cloudinary image uploads
 - Socket.IO real-time availability updates & notifications
 - Gemini semantic matching for buyer requests
+
+## Author
+
+**Ayushi Tiwari** — B.Tech student at IIT (BHU), Varanasi
+
+- GitHub: https://github.com/buildwithayushi
+- LinkedIn: https://www.linkedin.com/in/ayushitiwari359
+- Instagram: https://www.instagram.com/slayushii_359/
+- License: MIT (see [LICENSE](LICENSE))

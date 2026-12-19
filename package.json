@@ -3,7 +3,12 @@
   "private": true,
   "version": "0.1.0",
   "description": "A student-only campus marketplace landing experience with live availability and buyer request matching.",
-  "author": "buildwithayushi <aayushitiwari0503@gmail.com>",
+  "author": "Ayushi Tiwari <aayushitiwari0503@gmail.com>",
+  "homepage": "https://github.com/buildwithayushi/SpotDeal",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/buildwithayushi/SpotDeal.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
