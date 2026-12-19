@@ -1,0 +1,281 @@
+import { lazy, Suspense, useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowRight, CheckCircle2, ChevronDown, Plus, Radio, MessageSquareOff } from "lucide-react";
+import campusRefImg from "@/assets/campus-ref.jpg";
+import { BRAND } from "@/config/brand";
+import { Button } from "@/components/ui/button";
+import { MagneticButton } from "@/components/motion/MagneticButton";
+import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const HeroScene3D = lazy(() => import("@/components/hero/HeroScene3D"));
+
+interface CinematicHeroProps {
+  ready: boolean;
+}
+
+const HEADLINE_WORDS = ["Stop", "scrolling.", "Start", "finding."];
+
+const BADGES = [
+  { label: "Verified students only", icon: CheckCircle2, color: "#b6ff3b" },
+  { label: "Live availability", icon: Radio, color: "#ff7a18" },
+  {
+    label: "No more buried WhatsApp messages",
+    icon: MessageSquareOff,
+    color: "#a78bfa",
+  },
+];
+
+export function CinematicHero({ ready }: CinematicHeroProps) {
+  const isMobile = useIsMobile(768);
+  const reduced = usePrefersReducedMotion();
+
+  const heroSectionRef = useRef<HTMLElement>(null);
+  const textLayerRef = useRef<HTMLDivElement>(null);
+  const scrollIndicatorRef = useRef<HTMLDivElement>(null);
+  const scrollProgressRef = useRef(0);
+
+  // Split-text entrance animation once preloader finishes
+  useEffect(() => {
+    if (!ready || reduced) return;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+      tl.fromTo(
+        ".hero-word",
+        { yPercent: 115, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.78,
+          stagger: 0.085,
+        }
+      )
+        .fromTo(
+          ".hero-subtitle",
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.55 },
+          "-=0.4"
+        )
+        .fromTo(
+          ".hero-cta-group",
+          { y: 20, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.52 },
+          "-=0.35"
+        )
+        .fromTo(
+          ".hero-badge",
+          { y: 14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.45, stagger: 0.07 },
+          "-=0.32"
+        )
+        .fromTo(
+          scrollIndicatorRef.current,
+          { opacity: 0, y: 8 },
+          { opacity: 1, y: 0, duration: 0.45 },
+          "-=0.2"
+        );
+    }, heroSectionRef);
+
+    return () => ctx.revert();
+  }, [ready, reduced]);
+
+  // GSAP ScrollTrigger scrub: pin hero, dolly camera forward, scatter objects, fade text up/out
+  useEffect(() => {
+    if (reduced || !heroSectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: heroSectionRef.current,
+        start: "top top",
+        end: "+=140%",
+        pin: true,
+        scrub: 0.9,
+        anticipatePin: 1,
+        onUpdate: (self) => {
+          scrollProgressRef.current = self.progress;
+        },
+      });
+
+      if (textLayerRef.current) {
+        gsap.to(textLayerRef.current, {
+          y: -90,
+          opacity: 0,
+          ease: "power1.in",
+          scrollTrigger: {
+            trigger: heroSectionRef.current,
+            start: "top top",
+            end: "+=85%",
+            scrub: 0.8,
+          },
+        });
+      }
+
+      if (scrollIndicatorRef.current) {
+        gsap.to(scrollIndicatorRef.current, {
+          opacity: 0,
+          y: 16,
+          scrollTrigger: {
+            trigger: heroSectionRef.current,
+            start: "top top",
+            end: "+=25%",
+            scrub: true,
+          },
+        });
+      }
+    }, heroSectionRef);
+
+    return () => ctx.revert();
+  }, [reduced]);
+
+  return (
+    <section
+      id="hero"
+      ref={heroSectionRef}
+      style={{ isolation: "isolate", transform: "translateZ(0)" }}
+      className="relative flex h-[100svh] w-full items-center overflow-hidden bg-[#0a0a0f]"
+    >
+      {/* Subtle atmospheric blend of the uploaded iconic campus photo */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#0a0a0f]"
+      >
+        <img
+          src={campusRefImg}
+          alt=""
+          className="h-full w-full object-cover object-right opacity-[0.12] scale-105"
+          style={{ filter: "blur(3px) grayscale(0.75) contrast(1.1)" }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 68% 62% at 72% 48%, rgba(124, 58, 237, 0.28), transparent 65%), radial-gradient(ellipse 46% 44% at 82% 72%, rgba(255, 122, 24, 0.2), transparent 65%), radial-gradient(ellipse 55% 55% at 15% 25%, rgba(124, 58, 237, 0.14), transparent 70%)",
+          }}
+        />
+        {/* Deep dark fade behind center-left copy for razor-sharp readability */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0f]/95 via-[#0a0a0f]/60 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0f] via-transparent to-[#0a0a0f]/55" />
+      </div>
+
+      {/* Interactive 3D Scene (right side / behind text) */}
+      <div className="absolute inset-0 z-[2] pointer-events-auto">
+        <Suspense fallback={null}>
+          <HeroScene3D
+            scrollProgressRef={scrollProgressRef}
+            isMobile={isMobile}
+            enableBloom={!isMobile && !reduced}
+          />
+        </Suspense>
+      </div>
+
+      {/* Foreground Center-Left Hero Content */}
+      <div
+        ref={textLayerRef}
+        className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 pt-16 pointer-events-none"
+      >
+        <div className="max-w-2xl">
+          {/* Headline with split-text word reveal from mask */}
+          <h1
+            className="font-display font-bold leading-[1.15] tracking-tight text-[#f5f5f7]"
+            style={{ fontSize: "clamp(2.6rem, 6.2vw, 5.2rem)" }}
+          >
+            {HEADLINE_WORDS.map((word, idx) => (
+              <span
+                key={word}
+                className="inline-block overflow-hidden align-bottom mr-[0.24em] pb-2"
+              >
+                <span
+                  className={`hero-word inline-block will-change-transform ${
+                    idx >= 2 ? "text-gradient" : ""
+                  }`}
+                  style={reduced ? undefined : { opacity: 0 }}
+                >
+                  {word}
+                </span>
+              </span>
+            ))}
+          </h1>
+
+          {/* One-line subtitle */}
+          <p
+            className="hero-subtitle mt-5 max-w-xl text-base sm:text-lg md:text-xl leading-relaxed text-[#c4c4cc]"
+            style={reduced ? undefined : { opacity: 0 }}
+          >
+            {BRAND.heroSubtext}
+          </p>
+
+          {/* Magnetic Buttons */}
+          <div
+            className="hero-cta-group mt-8 flex flex-wrap items-center gap-4 pointer-events-auto"
+            style={reduced ? undefined : { opacity: 0 }}
+          >
+            <MagneticButton>
+              <a href="#browse">
+                <Button
+                  variant="gradient"
+                  size="lg"
+                  className="px-7 rounded-full shadow-[0_0_28px_-4px_rgba(255,122,24,0.55)] hover:shadow-[0_0_40px_-2px_rgba(124,58,237,0.8)] transition-shadow"
+                >
+                  Browse items
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </a>
+            </MagneticButton>
+
+            <MagneticButton>
+              <a href="#requests">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="px-7 rounded-full border-white/20 bg-white/[0.03] backdrop-blur-md hover:border-white/40 hover:bg-white/[0.08]"
+                >
+                  <Plus className="h-4 w-4" />
+                  Post a request
+                </Button>
+              </a>
+            </MagneticButton>
+          </div>
+
+          {/* Floating Status Badges */}
+          <div className="mt-8 flex flex-wrap items-center gap-2.5 pointer-events-auto">
+            {BADGES.map((badge, idx) => {
+              const Icon = badge.icon;
+              return (
+                <div
+                  key={badge.label}
+                  className={`hero-badge inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#12121a]/75 px-3.5 py-1.5 text-xs font-medium text-[#e4e4e7] backdrop-blur-md ${
+                    reduced ? "" : "animate-float-slow"
+                  }`}
+                  style={{
+                    animationDelay: `${idx * 0.6}s`,
+                    opacity: reduced ? 1 : 0,
+                  }}
+                >
+                  <Icon className="h-3.5 w-3.5" style={{ color: badge.color }} />
+                  {badge.label}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Animated Scroll Indicator */}
+      <div
+        ref={scrollIndicatorRef}
+        style={reduced ? undefined : { opacity: 0 }}
+        className="pointer-events-none absolute bottom-7 left-1/2 z-10 -translate-x-1/2 flex flex-col items-center gap-1.5 text-[#a1a1aa]"
+      >
+        <span className="text-[10px] font-semibold uppercase tracking-[0.35em]">
+          Scroll
+        </span>
+        <div className="h-7 w-px bg-gradient-to-b from-white/55 to-transparent" />
+        <ChevronDown className="h-3.5 w-3.5 -mt-1.5 text-[#ff7a18] animate-bounce" />
+      </div>
+    </section>
+  );
+}
