@@ -1,91 +1,286 @@
-import { HOSTEL_BY_ID, type Hostel } from "@/data/hostels.js";
-import { DEFAULT_COLLEGE_ID } from "@/data/colleges";
+import type { Session, User } from "@supabase/supabase-js";
+import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { HOSTELS, type Hostel } from "@/data/hostels.js";
+import { COLLEGES, DEFAULT_COLLEGE_ID } from "@/data/colleges";
 
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+
+/** The shape the rest of the app reads. Kept close to the old mock shape so
+ *  existing components keep working, plus the real profile fields we now have. */
 export interface AuthUser {
   id: string;
   name: string;
   initials: string;
   email: string;
+  avatarUrl: string | null;
   role: "student" | "admin";
   collegeId: string;
-  department: string;
-  year: string;
-  hostelId: Hostel["id"];
+  department: string; // department code, e.g. "met"
+  departmentName: string; // full name, e.g. "Metallurgical Engineering"
+  batchYear: number | null;
+  year: string; // computed, e.g. "3rd year"
+  hostelId: Hostel["id"] | null;
   hostelName: string;
+  status: "active" | "suspended";
   verified: boolean;
 }
 
-const delay = (ms = 450) => new Promise((resolve) => window.setTimeout(resolve, ms));
+/** One row of public.profiles. NOTE: whatsapp_number is intentionally left out -
+ *  the database never exposes it through a normal select (see the Phase 1 RLS). */
+export interface ProfileRow {
+  id: string;
+  college_id: string;
+  name: string;
+  avatar_url: string | null;
+  department: string | null;
+  batch_year: number | null;
+  hostel: string | null;
+  role: "user" | "admin";
+  status: "active" | "suspended";
+  created_at: string;
+}
 
-export const MOCK_AUTH_USER: AuthUser = {
-  id: "u-me",
-  name: "Riya Deshmukh",
-  initials: "RD",
-  email: "riya.deshmukh@itbhu.ac.in",
-  role: "student",
-  collegeId: DEFAULT_COLLEGE_ID,
-  department: "Chemical",
-  year: "2nd year",
-  hostelId: "limbdi",
-  hostelName: HOSTEL_BY_ID.limbdi.name,
-  verified: true,
-};
+export interface DepartmentOption {
+  code: string;
+  name: string;
+}
+
+export interface OnboardingProfile {
+  name: string;
+  department: string | null;
+  batchYear: number | null;
+  hostelName: string;
+  whatsappNumber: string | null;
+  avatarUrl?: string | null;
+}
+
+// The columns we are allowed to read back from profiles (whatsapp_number omitted).
+const PROFILE_COLUMNS =
+  "id, college_id, name, avatar_url, department, batch_year, hostel, role, status, created_at";
+
+// Used only if the dept_codes lookup cannot be reached, so onboarding still works.
+const FALLBACK_DEPARTMENTS: DepartmentOption[] = [
+  { code: "met", name: "Metallurgical Engineering" },
+  { code: "cse", name: "Computer Science and Engineering" },
+  { code: "ece", name: "Electronics Engineering" },
+  { code: "eee", name: "Electrical Engineering" },
+  { code: "mech", name: "Mechanical Engineering" },
+  { code: "civ", name: "Civil Engineering" },
+  { code: "chem", name: "Chemical Engineering" },
+  { code: "ceramic", name: "Ceramic Engineering" },
+  { code: "mining", name: "Mining Engineering" },
+  { code: "pharma", name: "Pharmaceutical Engineering & Technology" },
+  { code: "bce", name: "Biochemical Engineering" },
+  { code: "mst", name: "Material Science and Technology" },
+];
+
+const DEPARTMENT_LABELS: Record<string, string> = Object.fromEntries(
+  FALLBACK_DEPARTMENTS.map((d) => [d.code, d.name])
+);
+
+// ---------------------------------------------------------------------------
+// Small helpers
+// ---------------------------------------------------------------------------
+
+/** Throws a human-readable error if the .env config is missing. */
+export function assertSupabaseConfigured(): void {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error(
+      "Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your .env file (see .env.example)."
+    );
+  }
+}
+
+function client() {
+  assertSupabaseConfigured();
+  return supabase!;
+}
+
+/** Only @itbhu.ac.in (the seeded college domain) accounts are allowed. */
+export function isAllowedEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  const domain = COLLEGES[0]?.emailDomain ?? "itbhu.ac.in";
+  return email.trim().toLowerCase().endsWith("@" + domain.toLowerCase());
+}
+
+export function computeInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "ST";
+  const first = parts[0]?.[0] ?? "";
+  const last = parts.length > 1 ? parts[parts.length - 1]?.[0] ?? "" : "";
+  return (first + last).toUpperCase() || "ST";
+}
+
+/** Turns an admission/batch year into a human label, e.g. 2024 -> "3rd year". */
+export function computeYearOfStudy(batchYear: number | null): string {
+  if (!batchYear) return "";
+  const now = new Date();
+  // Academic year rolls over around July/August.
+  const academicStart = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
+  const years = academicStart - batchYear + 1;
+  if (years < 1 || years > 6) return "";
+  const mod10 = years % 10;
+  const mod100 = years % 100;
+  const suffix =
+    mod10 === 1 && mod100 !== 11
+      ? "st"
+      : mod10 === 2 && mod100 !== 12
+      ? "nd"
+      : mod10 === 3 && mod100 !== 13
+      ? "rd"
+      : "th";
+  return `${years}${suffix} year`;
+}
+
+/** Maps a stored hostel (name or id) back to the canonical hostel id. */
+export function hostelIdFromName(name: string | null): Hostel["id"] | null {
+  if (!name) return null;
+  const lower = name.trim().toLowerCase();
+  const byName = HOSTELS.find((h) => h.name.toLowerCase() === lower);
+  if (byName) return byName.id;
+  const byId = HOSTELS.find((h) => h.id === lower);
+  return byId ? byId.id : null;
+}
+
+/** Extra guard for emails the signup trigger may have already rejected. */
+export function isProfileSuspended(profile: ProfileRow | null): boolean {
+  return profile?.status === "suspended";
+}
+
+// ---------------------------------------------------------------------------
+// Auth actions
+// ---------------------------------------------------------------------------
+
+/** Where Supabase should send the user back after Google sign-in. */
+export function getOAuthRedirectUrl(): string {
+  return `${window.location.origin}/auth/callback`;
+}
 
 /**
- * UI-only placeholder auth functions.
- * Replace these with real Firebase Auth / backend calls later.
+ * Starts the Google OAuth flow.
+ * `hd` is a Google hint that pre-filters the account chooser to the college
+ * domain. It is only a hint, so the database trigger remains the real guard.
  */
-export async function logIn(email: string, _password: string): Promise<AuthUser> {
-  await delay(500);
-  if (!email.includes("@")) {
-    throw new Error("Please enter a valid college email address.");
+export async function signInWithGoogle(): Promise<void> {
+  const sb = client();
+  const domain = COLLEGES[0]?.emailDomain ?? "itbhu.ac.in";
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: getOAuthRedirectUrl(),
+      queryParams: { hd: domain, prompt: "select_account" },
+    },
+  });
+  if (error) throw error;
+}
+
+export async function signOutUser(): Promise<void> {
+  const sb = client();
+  const { error } = await sb.auth.signOut();
+  if (error) throw error;
+}
+
+export async function getCurrentSession(): Promise<Session | null> {
+  const sb = client();
+  const { data, error } = await sb.auth.getSession();
+  if (error) throw error;
+  return data.session;
+}
+
+/** Subscribe to login/logout/token-refresh events. Returns an unsubscribe fn. */
+export function onAuthStateChange(
+  callback: (session: Session | null) => void
+): () => void {
+  const sb = client();
+  const { data } = sb.auth.onAuthStateChange((_event, session) => {
+    callback(session);
+  });
+  return () => data.subscription.unsubscribe();
+}
+
+// ---------------------------------------------------------------------------
+// Profile data
+// ---------------------------------------------------------------------------
+
+export async function fetchProfile(userId: string): Promise<ProfileRow | null> {
+  const sb = client();
+  const { data, error } = await sb
+    .from("profiles")
+    .select(PROFILE_COLUMNS)
+    .eq("id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  return (data as ProfileRow | null) ?? null;
+}
+
+export async function getDepartmentOptions(): Promise<DepartmentOption[]> {
+  try {
+    const sb = client();
+    const { data, error } = await sb
+      .from("dept_codes")
+      .select("code, full_name")
+      .order("full_name");
+    if (error) throw error;
+    if (data && data.length > 0) {
+      return data.map((row) => ({
+        code: row.code as string,
+        name: row.full_name as string,
+      }));
+    }
+  } catch {
+    // Fall through to the static list so onboarding still works offline.
   }
-  const isAdmin = email.toLowerCase().startsWith("admin@");
+  return FALLBACK_DEPARTMENTS;
+}
+
+export async function saveOnboardingProfile(
+  userId: string,
+  patch: OnboardingProfile
+): Promise<ProfileRow> {
+  const sb = client();
+  const { data, error } = await sb
+    .from("profiles")
+    .update({
+      name: patch.name,
+      department: patch.department,
+      batch_year: patch.batchYear,
+      hostel: patch.hostelName,
+      whatsapp_number: patch.whatsappNumber,
+      ...(patch.avatarUrl ? { avatar_url: patch.avatarUrl } : {}),
+    })
+    .eq("id", userId)
+    .select(PROFILE_COLUMNS)
+    .single();
+  if (error) throw error;
+  return data as ProfileRow;
+}
+
+// ---------------------------------------------------------------------------
+// Mapping
+// ---------------------------------------------------------------------------
+
+export function mapProfileToAuthUser(
+  profile: ProfileRow,
+  authUser: User
+): AuthUser {
+  const department = profile.department ?? "";
   return {
-    ...MOCK_AUTH_USER,
-    email,
-    role: isAdmin ? "admin" : "student",
+    id: profile.id,
+    name: profile.name,
+    initials: computeInitials(profile.name),
+    email: authUser.email ?? "",
+    avatarUrl: profile.avatar_url ?? (authUser.user_metadata?.avatar_url as string) ?? null,
+    role: profile.role === "admin" ? "admin" : "student",
+    collegeId: profile.college_id || DEFAULT_COLLEGE_ID,
+    department,
+    departmentName: DEPARTMENT_LABELS[department] ?? department,
+    batchYear: profile.batch_year,
+    year: computeYearOfStudy(profile.batch_year),
+    hostelId: hostelIdFromName(profile.hostel),
+    hostelName: profile.hostel ?? "",
+    status: profile.status,
+    verified: true,
   };
-}
-
-export async function signUp(payload: {
-  name: string;
-  email: string;
-  department: string;
-  year: string;
-  hostelId: Hostel["id"];
-  collegeId: string;
-}): Promise<AuthUser> {
-  await delay(650);
-  const initials = payload.name
-    .split(" ")
-    .map((p) => p[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-  return {
-    id: `u-${Date.now()}`,
-    name: payload.name,
-    initials: initials || "ST",
-    email: payload.email,
-    role: "student",
-    collegeId: payload.collegeId,
-    department: payload.department,
-    year: payload.year,
-    hostelId: payload.hostelId,
-    hostelName: HOSTEL_BY_ID[payload.hostelId].name,
-    verified: false,
-  };
-}
-
-export async function logOut(): Promise<void> {
-  await delay(200);
-}
-
-export async function sendPasswordReset(_email: string): Promise<void> {
-  await delay(500);
-}
-
-export async function resendVerification(_email: string): Promise<void> {
-  await delay(400);
 }

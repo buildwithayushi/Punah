@@ -2,32 +2,56 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useState,
   type ReactNode,
 } from "react";
+import type { Session } from "@supabase/supabase-js";
 import {
-  MOCK_AUTH_USER,
-  logIn as apiLogIn,
-  logOut as apiLogOut,
-  signUp as apiSignUp,
+  assertSupabaseConfigured,
+  fetchProfile,
+  getCurrentSession,
+  isAllowedEmail,
+  mapProfileToAuthUser,
+  onAuthStateChange,
+  saveOnboardingProfile,
+  signInWithGoogle as apiSignInWithGoogle,
+  signOutUser,
   type AuthUser,
+  type OnboardingProfile,
+  type ProfileRow,
 } from "@/services/authService";
-import type { Hostel } from "@/data/hostels.js";
+
+export type AuthStatus = "loading" | "ready";
+
+/** Shown when the signed-in Google account is not a college account. */
+const DENIED_MESSAGE =
+  "SpotDeal is only for IIT BHU students. Please sign in with your @itbhu.ac.in account.";
+/** Shown when an admin has suspended the account. */
+const SUSPENDED_MESSAGE =
+  "Your SpotDeal account has been suspended. Please contact the campus admin if you think this is a mistake.";
 
 interface AuthContextValue {
+  /** "loading" until the first session check finishes. Guards wait for "ready". */
+  status: AuthStatus;
   isLoggedIn: boolean;
   user: AuthUser | null;
   role: "student" | "admin" | null;
-  login: (email: string, password: string) => Promise<AuthUser>;
-  signup: (payload: {
-    name: string;
-    email: string;
-    department: string;
-    year: string;
-    hostelId: Hostel["id"];
-    collegeId: string;
-  }) => Promise<AuthUser>;
+  /** True when the profile still needs the first-login details (hostel, etc.). */
+  needsOnboarding: boolean;
+  /** Friendly reason to block access (wrong domain / suspended). */
+  accessDenied: string | null;
+  /** Set when the .env config is missing or the profile query failed. */
+  configError: string | null;
+  signInWithGoogle: () => Promise<void>;
+  signOut: () => Promise<void>;
+  /** Alias kept so existing components that call `logout()` keep working. */
   logout: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
+  saveOnboarding: (
+    patch: Omit<OnboardingProfile, "avatarUrl">
+  ) => Promise<void>;
+  clearAccessDenied: () => void;
   savedIds: string[];
   toggleSaved: (id: string) => void;
 }
@@ -35,36 +59,165 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  // UI-only auth state initialized with a mock student so app screens can be previewed directly
-  const [user, setUser] = useState<AuthUser | null>(MOCK_AUTH_USER);
-  const [savedIds, setSavedIds] = useState<string[]>(["lst-1", "lst-2"]);
+  const [status, setStatus] = useState<AuthStatus>("loading");
+  const [session, setSession] = useState<Session | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [, setProfile] = useState<ProfileRow | null>(null);
+  const [needsOnboarding, setNeedsOnboarding] = useState(false);
+  const [accessDenied, setAccessDenied] = useState<string | null>(null);
+  const [configError, setConfigError] = useState<string | null>(null);
+  const [savedIds, setSavedIds] = useState<string[]>([]);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const nextUser = await apiLogIn(email, password);
-    setUser(nextUser);
-    return nextUser;
+  // Turn a Supabase session into app state: validate the account, load the
+  // profile row, and decide whether the user is allowed in and whether they
+  // still need the first-login onboarding.
+  const applySession = useCallback(async (nextSession: Session | null) => {
+    setSession(nextSession);
+
+    if (!nextSession?.user) {
+      setUser(null);
+      setProfile(null);
+      setNeedsOnboarding(false);
+      setStatus("ready");
+      return;
+    }
+
+    const authUser = nextSession.user;
+
+    // Defence in depth: the database trigger already rejects other domains, but
+    // we also refuse here so the UI can show a friendly page instead of nothing.
+    if (!isAllowedEmail(authUser.email)) {
+      setAccessDenied(DENIED_MESSAGE);
+      setUser(null);
+      setProfile(null);
+      setNeedsOnboarding(false);
+      setStatus("ready");
+      await signOutUser().catch(() => {});
+      return;
+    }
+
+    try {
+      const row = await fetchProfile(authUser.id);
+
+      // No profile row means the signup was rejected or never completed.
+      if (!row) {
+        setAccessDenied(DENIED_MESSAGE);
+        setUser(null);
+        setProfile(null);
+        setNeedsOnboarding(false);
+        setStatus("ready");
+        await signOutUser().catch(() => {});
+        return;
+      }
+
+      if (row.status === "suspended") {
+        setAccessDenied(SUSPENDED_MESSAGE);
+        setUser(null);
+        setProfile(null);
+        setNeedsOnboarding(false);
+        setStatus("ready");
+        await signOutUser().catch(() => {});
+        return;
+      }
+
+      setProfile(row);
+      setUser(mapProfileToAuthUser(row, authUser));
+      // hostel is the one field the signup trigger never fills, so its absence
+      // is our signal that the student still has to complete onboarding.
+      setNeedsOnboarding(!row.hostel);
+      setAccessDenied(null);
+      setStatus("ready");
+    } catch (err) {
+      // Network / query error: surface it instead of silently locking out.
+      setConfigError(
+        err instanceof Error ? err.message : "Could not load your profile."
+      );
+      setStatus("ready");
+    }
   }, []);
 
-  const signup = useCallback(
-    async (payload: {
-      name: string;
-      email: string;
-      department: string;
-      year: string;
-      hostelId: Hostel["id"];
-      collegeId: string;
-    }) => {
-      const nextUser = await apiSignUp(payload);
-      setUser(nextUser);
-      return nextUser;
+  useEffect(() => {
+    try {
+      assertSupabaseConfigured();
+    } catch (err) {
+      setConfigError(
+        err instanceof Error ? err.message : "Supabase is not configured."
+      );
+      setStatus("ready");
+      return;
+    }
+
+    let active = true;
+
+    // Reads the existing session (survives a page refresh).
+    getCurrentSession()
+      .then((s) => {
+        if (active) void applySession(s);
+      })
+      .catch((err) => {
+        if (active) {
+          setConfigError(
+            err instanceof Error ? err.message : "Could not read your session."
+          );
+          setStatus("ready");
+        }
+      });
+
+    // Fires on sign-in, sign-out and automatic token refresh. We defer the work
+    // to a later tick so we never call auth methods inside the callback itself.
+    const unsubscribe = onAuthStateChange((s) => {
+      window.setTimeout(() => {
+        if (active) void applySession(s);
+      }, 0);
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [applySession]);
+
+  const signInWithGoogle = useCallback(async () => {
+    setAccessDenied(null);
+    await apiSignInWithGoogle();
+  }, []);
+
+  const signOut = useCallback(async () => {
+    try {
+      await signOutUser();
+    } finally {
+      setSession(null);
+      setUser(null);
+      setProfile(null);
+      setNeedsOnboarding(false);
+      setAccessDenied(null);
+      setSavedIds([]);
+    }
+  }, []);
+
+  const refreshProfile = useCallback(async () => {
+    if (!session?.user) return;
+    const row = await fetchProfile(session.user.id);
+    if (row) {
+      setProfile(row);
+      setUser(mapProfileToAuthUser(row, session.user));
+      setNeedsOnboarding(!row.hostel);
+    }
+  }, [session]);
+
+  const saveOnboarding = useCallback(
+    async (patch: Omit<OnboardingProfile, "avatarUrl">) => {
+      if (!session?.user) throw new Error("You must be signed in.");
+      const row = await saveOnboardingProfile(session.user.id, {
+        ...patch,
+        avatarUrl: user?.avatarUrl ?? undefined,
+      });
+      setProfile(row);
+      setUser(mapProfileToAuthUser(row, session.user));
+      setNeedsOnboarding(!row.hostel);
     },
-    []
+    [session, user]
   );
-
-  const logout = useCallback(async () => {
-    await apiLogOut();
-    setUser(null);
-  }, []);
 
   const toggleSaved = useCallback((id: string) => {
     setSavedIds((prev) =>
@@ -72,15 +225,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  const clearAccessDenied = useCallback(() => setAccessDenied(null), []);
+
   return (
     <AuthContext.Provider
       value={{
+        status,
         isLoggedIn: Boolean(user),
         user,
         role: user?.role ?? null,
-        login,
-        signup,
-        logout,
+        needsOnboarding,
+        accessDenied,
+        configError,
+        signInWithGoogle,
+        signOut,
+        logout: signOut,
+        refreshProfile,
+        saveOnboarding,
+        clearAccessDenied,
         savedIds,
         toggleSaved,
       }}
