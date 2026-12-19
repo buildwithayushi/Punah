@@ -44,6 +44,32 @@ as $$
   );
 $$;
 
+-- Guard: role and status are privileged columns. RLS decides WHICH ROWS a user
+-- may update; this trigger decides WHICH COLUMNS may change. Only an admin (or a
+-- server-side context where auth.uid() is null, e.g. the seed / service role)
+-- may flip role or status, so a normal user can never promote themselves.
+create or replace function public.guard_profile_privileged_columns()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if (new.role is distinct from old.role or new.status is distinct from old.status)
+     and auth.uid() is not null
+     and not public.is_admin() then
+    raise exception 'Only an admin can change a profile role or status'
+      using errcode = 'insufficient_privilege';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists profiles_guard_privileged_columns on public.profiles;
+create trigger profiles_guard_privileged_columns
+  before update on public.profiles
+  for each row execute function public.guard_profile_privileged_columns();
+
 -- Small helper: write a notification for a user.
 create or replace function public.notify_user(
   p_user_id    uuid,

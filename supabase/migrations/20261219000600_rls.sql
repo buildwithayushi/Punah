@@ -49,8 +49,9 @@ create policy "dept codes managed by admins" on public.dept_codes
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 -- Profiles ------------------------------------------------------------------
--- Row access is public-within-campus, but the whatsapp_number COLUMN is
--- revoked below, so peers can never read it through a normal select.
+-- Row access is public-within-campus, but the whatsapp_number COLUMN is left out
+-- of the column-level SELECT grant at the bottom, so peers can never read it
+-- through a normal select.
 drop policy if exists "profiles readable by active users" on public.profiles;
 create policy "profiles readable by active users" on public.profiles
   for select to authenticated using (public.is_active_user());
@@ -197,14 +198,30 @@ create policy "admins manage reservations" on public.reservations
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 -- Column-level hardening ----------------------------------------------------
--- 1) Hide whatsapp_number from every normal SELECT (revealed only via get_contact()).
-revoke select (whatsapp_number) on public.profiles from anon, authenticated;
--- 2) Let a user edit only safe profile columns (never role / status / college_id / id).
-revoke update on public.profiles from anon, authenticated;
-grant update (name, avatar_url, department, batch_year, hostel, whatsapp_number)
+-- Why we DROP the table grant instead of just the column: a table-level
+-- GRANT SELECT implies EVERY column, and a column-level REVOKE cannot punch a
+-- hole in that. To actually hide a column we revoke the table grant and hand
+-- back an explicit column list that leaves the private column out.
+
+-- 1) profiles: peers may read everything EXCEPT whatsapp_number. The reveal path
+--    is get_contact(), which is SECURITY DEFINER (runs as the owner) so it is not
+--    limited by these grants.
+revoke select on public.profiles from anon, authenticated;
+grant select (id, college_id, name, avatar_url, department, batch_year, hostel, role, status, created_at)
   on public.profiles to authenticated;
--- 3) Listings: sellers edit content columns only. status / reserved_by /
---    reserved_until / sold_to can ONLY be changed by the SECURITY DEFINER RPCs.
+
+-- 2) profiles UPDATE: a user edits their own safe columns only. role / status are
+--    included in the grant because admins must be able to change them, but the
+--    guard_profile_privileged_columns() trigger rejects any non-admin change, so a
+--    normal user still cannot promote or unsuspend themselves. id / college_id /
+--    created_at are never editable.
+revoke update on public.profiles from anon, authenticated;
+grant update (name, avatar_url, department, batch_year, hostel, whatsapp_number, role, status)
+  on public.profiles to authenticated;
+
+-- 3) Listings UPDATE: sellers edit content columns only. status / reserved_by /
+--    reserved_until / sold_to can ONLY be changed by the SECURITY DEFINER RPCs,
+--    so availability can never be forged straight from the browser.
 revoke update on public.listings from anon, authenticated;
 grant update (title, description, category_id, condition, price, original_price, pickup_point)
   on public.listings to authenticated;
