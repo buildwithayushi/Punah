@@ -1,0 +1,136 @@
+import { Github, Instagram, Mail, ShieldAlert, Twitter } from "lucide-react";
+import { BRAND } from "@/config/brand";
+import { Wordmark } from "@/components/brand/Wordmark";
+
+const LINK_COLUMNS = [
+  {
+    title: "Product",
+    links: [
+      { label: "Browse", href: "/browse" },
+      { label: "Requests", href: "/requests" },
+      { label: "How it works", href: "#trust-reputation" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "About", href: "#problem-solution" },
+      { label: "Contact", href: "mailto:aayushitiwari0503@gmail.com" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Terms", href: "#terms" },
+      { label: "Privacy", href: "#privacy" },
+      { label: "Safety tips", href: "#safety-tips" },
+    ],
+  },
+];
+
+const SOCIALS = [
+  { label: "GitHub", href: "https://github.com/buildwithayushi/SpotDeal", icon: Github },
+  { label: "Instagram", href: "#", icon: Instagram },
+  { label: "Twitter", href: "#", icon: Twitter },
+  { label: "Email", href: "mailto:aayushitiwari0503@gmail.com", icon: Mail },
+];
+
+export function SiteFooter() {
+  const year = new Date().getFullYear();
+
+  return (
+    <footer className="border-t border-white/[0.08] bg-[#0a0a0f] pt-14 pb-10 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl">
+        <div className="grid gap-10 md:grid-cols-12">
+          {/* Brand Column */}
+          <div className="md:col-span-4 space-y-4">
+            <a
+              href="#hero"
+              className="inline-flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed]"
+            >
+              <Wordmark size="md" />
+            </a>
+            <p className="max-w-xs text-sm leading-relaxed text-[#a1a1aa]">
+              Your campus marketplace for second-hand gear—with live
+              availability and instant request matching.
+            </p>
+
+            {/* Social icon placeholders */}
+            <div className="flex items-center gap-2.5 pt-1">
+              {SOCIALS.map((social) => {
+                const Icon = social.icon;
+                return (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    aria-label={social.label}
+                    target={social.href.startsWith("http") ? "_blank" : undefined}
+                    rel={
+                      social.href.startsWith("http")
+                        ? "noopener noreferrer"
+                        : undefined
+                    }
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#12121a] text-[#a1a1aa] transition-colors hover:border-white/25 hover:text-[#f5f5f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed]"
+                  >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Link Columns */}
+          <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-8">
+            {LINK_COLUMNS.map((col) => (
+              <div key={col.title}>
+                <h3 className="font-display text-sm font-semibold text-[#f5f5f7]">
+                  {col.title}
+                </h3>
+                <ul className="mt-3.5 space-y-2.5">
+                  {col.links.map((link) => (
+                    <li key={link.label}>
+                      <a
+                        href={link.href}
+                        className="text-sm text-[#a1a1aa] transition-colors hover:text-[#f5f5f7]"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Safety Tips & Disclaimer */}
+        <div
+          id="safety-tips"
+          className="mt-12 rounded-2xl border border-white/[0.08] bg-[#12121a]/65 px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#a1a1aa]"
+        >
+          <p className="inline-flex items-center gap-2 text-[#d4d4d8]">
+            <ShieldAlert className="h-4 w-4 shrink-0 text-[#ff7a18]" aria-hidden="true" />
+            <span>
+              <strong className="font-semibold text-[#f5f5f7]">
+                Safety tips:
+              </strong>{" "}
+              meet at public campus spots and check the item before paying.
+            </span>
+          </p>
+          <p className="text-[#a1a1aa]">
+            {BRAND.name} connects students. It does not guarantee product
+            quality or transaction safety.
+          </p>
+        </div>
+
+        {/* Bottom Copyright Bar */}
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-white/[0.06] pt-6 text-xs text-[#71717a]">
+          <p>
+            © {year} {BRAND.name}. All rights reserved.
+          </p>
+          <p>Made at IIT (BHU), Varanasi</p>
+        </div>
+      </div>
+    </footer>
+  );
+}

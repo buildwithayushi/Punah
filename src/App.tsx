@@ -10,6 +10,9 @@ import { CinematicHero } from "@/components/sections/CinematicHero";
 import { ProblemSolutionSection } from "@/components/problem-solution/ProblemSolutionSection";
 import { LiveAvailabilitySection } from "@/components/live-availability/LiveAvailabilitySection";
 import { TrustSection } from "@/components/trust/TrustSection";
+import { StatsSection } from "@/components/landing/StatsSection";
+import { FinalCtaSection } from "@/components/landing/FinalCtaSection";
+import { SiteFooter } from "@/components/landing/SiteFooter";
 import { BackToTopButton } from "@/components/ui/BackToTopButton";
 import { usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
 
@@ -125,7 +128,10 @@ export default function App() {
         <ProblemSolutionSection />
         <LiveAvailabilitySection />
         <TrustSection />
+        <StatsSection />
+        <FinalCtaSection />
       </main>
+      <SiteFooter />
       <BackToTopButton onScrollTop={scrollToTopFast} />
     </div>
   );
