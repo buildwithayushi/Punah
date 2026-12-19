@@ -54,7 +54,7 @@ export function RequestsPage() {
       category: reqCat,
       budget: Number(budget) || 500,
       daysTotal,
-      requesterName: user?.name ?? "Riya Deshmukh",
+      requesterName: user?.name ?? "Student",
       hostelId: user?.hostelId ?? "limbdi",
     });
     setItem("");

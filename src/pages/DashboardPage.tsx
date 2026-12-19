@@ -18,7 +18,7 @@ const TABS = ["Overview", "My Listings", "Saved", "Profile"] as const;
 type Tab = (typeof TABS)[number];
 
 export function DashboardPage() {
-  const { user, savedIds } = useAuth();
+  const { user, savedIds, needsOnboarding } = useAuth();
   const [tab, setTab] = useState<Tab>("Overview");
   const [listings, setListings] = useState<Listing[]>([]);
 
@@ -76,9 +76,24 @@ export function DashboardPage() {
                     Hey, {user?.name.split(" ")[0] ?? "Student"}
                   </h1>
                   <p className="mt-1 text-sm text-[#a1a1aa]">
-                    {user?.hostelName} · Verified campus member
+                    {[user?.hostelName, user?.departmentName, user?.year]
+                      .filter(Boolean)
+                      .join(" · ") || "Verified campus member"}
                   </p>
                 </div>
+
+                {needsOnboarding && (
+                  <div className="flex flex-col gap-3 rounded-2xl border border-[#ff7a18]/35 bg-[#ff7a18]/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm text-[#fed7aa]">
+                      Finish your profile so buyers can find and trust you.
+                    </p>
+                    <Link to="/onboarding" className="shrink-0">
+                      <Button variant="gradient" size="sm" className="rounded-full">
+                        Complete profile
+                      </Button>
+                    </Link>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   <div className="rounded-2xl border border-white/10 bg-[#12121a] p-5">
@@ -192,21 +207,51 @@ export function DashboardPage() {
             )}
 
             {tab === "Profile" && (
-              <div className="rounded-2xl border border-white/10 bg-[#12121a] p-6 space-y-3 max-w-lg">
-                <h2 className="font-display text-2xl font-bold text-[#f5f5f7]">
-                  Profile Settings
-                </h2>
-                <p className="text-sm text-[#d4d4d8]">
-                  <strong>Name:</strong> {user?.name}
-                </p>
-                <p className="text-sm text-[#d4d4d8]">
-                  <strong>Email:</strong> {user?.email}
-                </p>
-                <p className="text-sm text-[#d4d4d8]">
-                  <strong>Hostel:</strong> {user?.hostelName}
-                </p>
-                <p className="text-xs text-[#71717a] pt-2">
-                  Profile editing will connect to the backend in a future phase.
+              <div className="rounded-2xl border border-white/10 bg-[#12121a] p-6 space-y-4 max-w-lg">
+                <div className="flex items-center gap-4">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#7c3aed] to-[#ff7a18] font-display text-lg font-bold text-white">
+                    {user?.initials}
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="truncate font-display text-xl font-bold text-[#f5f5f7]">
+                      {user?.name}
+                    </h2>
+                    <p className="truncate text-xs text-[#a1a1aa]">{user?.email}</p>
+                  </div>
+                </div>
+
+                <dl className="grid grid-cols-1 gap-y-2 text-sm text-[#d4d4d8]">
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-[#a1a1aa]">Department</dt>
+                    <dd className="text-right">
+                      {user?.departmentName || "Not set"}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-[#a1a1aa]">Batch</dt>
+                    <dd className="text-right">
+                      {user?.batchYear ?? "Not set"}
+                      {user?.year ? ` · ${user.year}` : ""}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-[#a1a1aa]">Hostel</dt>
+                    <dd className="text-right">{user?.hostelName || "Not set"}</dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-[#a1a1aa]">Role</dt>
+                    <dd className="text-right capitalize">{user?.role}</dd>
+                  </div>
+                </dl>
+
+                <Link to="/onboarding">
+                  <Button variant="ghost" size="sm" className="w-full">
+                    Edit my details
+                  </Button>
+                </Link>
+                <p className="text-xs text-[#71717a]">
+                  This info comes from your IIT BHU student account and the
+                  details you confirmed at sign-up.
                 </p>
               </div>
             )}

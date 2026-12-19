@@ -25,7 +25,7 @@ interface AppLayoutProps {
 }
 
 export function AppLayout({ children, title }: AppLayoutProps) {
-  const { isLoggedIn, user, role, logout } = useAuth();
+  const { isLoggedIn, user, role, needsOnboarding, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -206,9 +206,18 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                       setNotifOpen(false);
                     }}
                     aria-label="Open profile menu"
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#7c3aed] to-[#ff7a18] text-xs font-bold text-white ring-1 ring-white/20"
+                    className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#7c3aed] to-[#ff7a18] text-xs font-bold text-white ring-1 ring-white/20"
                   >
-                    {user.initials}
+                    {user.avatarUrl ? (
+                      <img
+                        src={user.avatarUrl}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      user.initials
+                    )}
                   </button>
 
                   {profileOpen && (
@@ -218,9 +227,18 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                           {user.name}
                         </p>
                         <p className="truncate text-[11px] text-[#a1a1aa]">
-                          {user.hostelName}
+                          {user.hostelName || user.departmentName || user.email}
                         </p>
                       </div>
+                      {needsOnboarding && (
+                        <Link
+                          to="/onboarding"
+                          onClick={() => setProfileOpen(false)}
+                          className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2 text-xs text-[#fdba74] hover:bg-[#ff7a18]/10"
+                        >
+                          Complete your profile
+                        </Link>
+                      )}
                       <Link
                         to="/dashboard"
                         onClick={() => setProfileOpen(false)}
