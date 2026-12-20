@@ -20,12 +20,12 @@ export function ProductCardMini({
   return (
     <div
       className={cn(
-        "relative rounded-2xl border bg-[#12121A]/85 p-4 backdrop-blur-xl transition-colors duration-300 will-change-transform",
+        "inventory-slot relative rounded-xl p-4 transition-colors duration-300 will-change-transform",
         isSold
-          ? "border-[#FF4D4D]/25 bg-[#12121A]/55"
+          ? "border-[#ef4444]/30 bg-[#0b1326]/55"
           : effectiveStatus === "reserved"
-          ? "border-[#FFB020]/30 shadow-[0_12px_40px_-18px_rgba(255,176,32,0.3)]"
-          : "border-white/10 hover:border-white/20 shadow-[0_16px_44px_-22px_rgba(124,58,237,0.32)]",
+          ? "border-[#f59e0b]/40 shadow-[0_12px_36px_-18px_rgba(245,158,11,0.3)]"
+          : "border-[#7dd3fc]/22",
         className
       )}
     >

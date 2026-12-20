@@ -355,32 +355,32 @@ export function ProblemSolutionSection() {
       ref={sectionRef}
       className="relative h-[100svh] w-full overflow-hidden bg-[#0a0a0f]"
     >
-      {/* Background Layer A: Red-tinted chaos */}
+      {/* Background Layer A: Stormy dark-red night */}
       <div
         ref={chaosBgRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 will-change-transform"
+        className="pointer-events-none absolute inset-0 z-0 will-change-transform pixel-block-bg"
         style={{
           background:
-            "radial-gradient(ellipse 65% 58% at 28% 50%, rgba(255, 77, 77, 0.2), transparent 68%), radial-gradient(ellipse 50% 45% at 80% 70%, rgba(127, 29, 29, 0.24), transparent 70%), #0a0a0f",
+            "radial-gradient(ellipse 65% 58% at 28% 50%, rgba(220, 38, 38, 0.24), transparent 68%), radial-gradient(ellipse 50% 45% at 80% 70%, rgba(127, 29, 29, 0.28), transparent 70%), #04070f",
         }}
       />
 
-      {/* Background Layer B: Clean violet-orange calm glow */}
+      {/* Background Layer B: Calm icy-blue dawn glow */}
       <div
         ref={cleanBgRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 will-change-transform"
+        className="pointer-events-none absolute inset-0 z-0 will-change-transform pixel-block-bg"
         style={{
           background:
-            "radial-gradient(ellipse 68% 60% at 68% 35%, rgba(124, 58, 237, 0.26), transparent 68%), radial-gradient(ellipse 52% 48% at 26% 74%, rgba(255, 122, 24, 0.2), transparent 68%), #0a0a0f",
+            "radial-gradient(ellipse 68% 60% at 68% 35%, rgba(56, 189, 248, 0.24), transparent 68%), radial-gradient(ellipse 52% 48% at 26% 74%, rgba(37, 99, 235, 0.22), transparent 68%), #04070f",
         }}
       />
 
       {/* Top seam blend from Hero */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-24 bg-gradient-to-b from-[#0a0a0f] to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-24 bg-gradient-to-b from-[#04070f] to-transparent"
       />
 
       {/* --- SCENE 1: THE PROBLEM --- */}
