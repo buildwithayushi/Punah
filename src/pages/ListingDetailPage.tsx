@@ -567,10 +567,11 @@ export function ListingDetailPage() {
                 </div>
               )}
 
-              {/* Buyer actions */}
+              {/* Buyer actions. Use effectiveStatus (expired holds read as
+                  available) rather than the raw status column. */}
               {!isOwner && (
                 <div className="mt-5 space-y-2.5">
-                  {listing.status === "available" && !reservation && (
+                  {listing.effectiveStatus === "available" && !reservation && (
                     <Button
                       variant="gradient"
                       size="lg"
@@ -583,13 +584,13 @@ export function ListingDetailPage() {
                     </Button>
                   )}
 
-                  {listing.status === "reserved" && !reservation && (
+                  {listing.effectiveStatus === "reserved" && !reservation && (
                     <div className="rounded-xl border border-[#f59e0b]/35 bg-[#f59e0b]/10 p-3 text-xs text-[#fde68a]">
                       Reserved right now. It may open back up if the hold expires.
                     </div>
                   )}
 
-                  {listing.status === "sold" && (
+                  {listing.effectiveStatus === "sold" && (
                     <>
                       <Button
                         variant="outline"
