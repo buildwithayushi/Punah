@@ -107,9 +107,20 @@ function client() {
   return supabase!;
 }
 
+/**
+ * Dev-only escape hatch (VITE_DEV_ALLOW_ANY_GOOGLE). When "true" the client
+ * stops pre-filtering the Google account chooser and stops enforcing the
+ * college-domain check, so allowlisted personal accounts can sign in during
+ * two-account testing. Defaults to false; the DB trigger still gatekeeps.
+ */
+export function devAllowAnyGoogle(): boolean {
+  return import.meta.env.VITE_DEV_ALLOW_ANY_GOOGLE === "true";
+}
+
 /** Only @itbhu.ac.in (the seeded college domain) accounts are allowed. */
 export function isAllowedEmail(email: string | null | undefined): boolean {
   if (!email) return false;
+  if (devAllowAnyGoogle()) return true;
   const domain = COLLEGES[0]?.emailDomain ?? "itbhu.ac.in";
   return email.trim().toLowerCase().endsWith("@" + domain.toLowerCase());
 }
@@ -165,11 +176,16 @@ export function getOAuthRedirectUrl(): string {
 export async function signInWithGoogle(): Promise<void> {
   const sb = client();
   const domain = COLLEGES[0]?.emailDomain ?? "itbhu.ac.in";
+  // In dev (VITE_DEV_ALLOW_ANY_GOOGLE) drop the `hd` hint so the personal
+  // account shows up in the chooser; otherwise keep pre-filtering the college.
+  const queryParams: Record<string, string> = devAllowAnyGoogle()
+    ? { prompt: "select_account" }
+    : { hd: domain, prompt: "select_account" };
   const { error } = await sb.auth.signInWithOAuth({
     provider: "google",
     options: {
       redirectTo: getOAuthRedirectUrl(),
-      queryParams: { hd: domain, prompt: "select_account" },
+      queryParams,
     },
   });
   if (error) throw error;

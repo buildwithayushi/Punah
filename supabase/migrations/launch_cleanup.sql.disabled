@@ -1,0 +1,35 @@
+-- =============================================================================
+-- SpotDeal - PRE-LAUNCH CLEANUP (NOT a live migration; the .disabled suffix
+-- keeps the Supabase CLI from applying it).
+-- =============================================================================
+-- Run this ONCE, manually, before launch - after you are done with two-account
+-- testing - to remove every trace of the development login shortcut:
+--
+--   1. deletes the allowlist rows, so the signup trigger goes back to
+--      college-domain-only, and
+--   2. deletes the test auth users (cascades to their profiles / listings /
+--      reservations).
+--
+-- ALSO REQUIRED IN PRODUCTION:
+--   * remove public.email_allowlist entirely (or leave it empty), and
+--   * keep VITE_DEV_ALLOW_ANY_GOOGLE unset or set to "false" in the deployed
+--     environment, so the client never skips the college-domain check or drops
+--     the Google `hd` hint.
+--
+-- To run it: rename to launch_cleanup.sql, `supabase db push`, then delete the
+-- file again (or paste it into the SQL editor).  Verify both counts are 0.
+-- =============================================================================
+
+-- 1) Drop the allowlist rows ------------------------------------------------
+delete from public.email_allowlist
+where email in (
+  'loreallparis2000@gmail.com',
+  'aayushitiwari0503@gmail.com'
+);
+
+-- 2) Delete the test users (profiles and their data cascade) ----------------
+delete from auth.users
+where lower(email) in (
+  'loreallparis2000@gmail.com',
+  'aayushitiwari0503@gmail.com'
+);
