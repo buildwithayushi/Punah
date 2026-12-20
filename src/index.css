@@ -76,7 +76,7 @@
 
 @layer utilities {
   .text-gradient {
-    background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 45%, #3b82f6 100%);
+    background: linear-gradient(135deg, #ffbf3f 0%, #ff9e4f 48%, #ff7aa2 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

@@ -55,16 +55,16 @@ export function Wordmark({ className, size = "md" }: WordmarkProps) {
             y2="32"
             gradientUnits="userSpaceOnUse"
           >
-            <stop offset="0%" stopColor="#7DD3FC" />
-            <stop offset="100%" stopColor="#2563EB" />
+            <stop offset="0%" stopColor="#FF9E4F" />
+            <stop offset="100%" stopColor="#FF7AA2" />
           </linearGradient>
         </defs>
         <rect width="32" height="32" rx="8" fill={`url(#${gradId})`} />
         <path
           d="M16 7.5C12.41 7.5 9.5 10.41 9.5 14C9.5 18.88 16 24.5 16 24.5C16 24.5 22.5 18.88 22.5 14C22.5 10.41 19.59 7.5 16 7.5Z"
-          fill="#04070F"
+          fill="#0B1B2E"
         />
-        <circle cx="16" cy="13.8" r="2.6" fill="#E0F2FE" />
+        <circle cx="16" cy="13.8" r="2.6" fill="#F5F7FA" />
       </svg>
 
       {/* Clean tight wordmark */}
