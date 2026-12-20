@@ -1,19 +1,19 @@
-# SpotDeal — Design Direction (Frozeverse)
+# SpotDeal — Design Direction (Voxel Frozen World)
 
 ## Palette
-- Base background: `#04070f` (near-black midnight navy)
-- Frosted surface: `rgba(12, 22, 42, 0.58)` with `backdrop-filter: blur(20px)`
-- Primary ice accent: `#38bdf8` (icy cyan) → `#2563eb` (electric blue)
-- Specular highlight: `#e0f2fe` (frost white)
-- Semantic status: Available `#22c55e`, Reserved `#f59e0b`, Sold `#ef4444`
+- Sky & base: `#04070f` midnight navy fading into subtle `#10203a` dawn horizon
+- Snow & ice: `#e6f2ff` snow, `#7dd3fc` frozen pond, `#b8d4f0` shadow frost
+- Heritage campus: `#c25b6e` rose-pink wall, `#9e3b4f` deep red trim, `#e8c4a0` sandstone dome
+- Warm accent: `#ff9f43` emissive lanterns & market stall glow against cool blue snow
+- Nature & rock: `#2d6a4f` pine leaves, `#6b4c3b` dirt/trunk, `#64748b` stone underside
 
-## Materials & Lighting
-- Glossy crystalline shards, bevelled ice cubes, and a central floating loot box
-- Physically based `MeshPhysicalMaterial` (clearcoat, low roughness, metalness) + procedural `<Environment>`
-- Soft volumetric-style navy fog (`#04070f`), subtle selective bloom, drifting snow-like particles
+## Block Materials
+- Original procedural 16×16 pixel `CanvasTexture` maps using `NearestFilter`
+- Matte/flat voxel shading (`roughness: 0.92`, `metalness: 0`) so blocks read crisp, not glossy
+- Emissive-only selective bloom on orange lanterns
 
-## Motion Rules
-- Slow sin-wave floating and gentle orbital drift on 3D geometry
-- Smooth Lenis + GSAP ScrollTrigger camera dolly on scroll
-- Short (< 2.5s), skippable, once-per-session loot-box intro reveal
-- Respect `prefers-reduced-motion` and cap `dpr` at `1.75`
+## Lighting & Motion
+- Cool directional moonlight/sky key + warm lantern point lights
+- Staggered ripple-rise island build intro (< 3s, skippable, once per session)
+- Slow bobbing marketplace props, drifting blocky clouds, cube snowfall
+- Smooth Lenis + GSAP ScrollTrigger camera orbit & dolly; `dpr` capped at `1.5`
