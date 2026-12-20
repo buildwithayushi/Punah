@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -7,7 +7,6 @@ import {
   Heart,
   Loader2,
   MapPin,
-  MessageSquare,
   Pause,
   Pencil,
   Play,
@@ -20,6 +19,8 @@ import {
 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { CategoryIllustration } from "@/components/ui/CategoryIllustration";
+import { ReservationPanel } from "@/components/reservations/ReservationPanel";
+import { ReserveSheet } from "@/components/reservations/ReserveSheet";
 import { StatusBadge } from "@/components/live-availability/StatusBadge";
 import { ErrorState, ListingGridSkeleton } from "@/components/states/StateViews";
 import { Button } from "@/components/ui/button";
@@ -34,15 +35,19 @@ import {
   updateListing,
 } from "@/services/listingsService";
 import {
+  answerAvailabilityCheck,
   createReview,
-  getContact,
   getListingStats,
   markListingSold,
   reportListing,
   reserveListing,
-  type ContactResult,
   type ListingStats,
 } from "@/services/listingActionsService";
+import {
+  getActiveReservationForListing,
+  type ReservationRecord,
+} from "@/services/reservationService";
+import { hasPendingAvailabilityCheck } from "@/services/notificationsService";
 import { cn } from "@/lib/utils";
 
 const CONDITIONS: ItemCondition[] = ["New", "Like New", "Good", "Fair"];
@@ -63,8 +68,11 @@ export function ListingDetailPage() {
 
   // Owner-only: saved + enquiry counts.
   const [stats, setStats] = useState<ListingStats | null>(null);
-  // Buyer-only: revealed seller contact.
-  const [contact, setContact] = useState<ContactResult | null>(null);
+  // The active reservation on this listing (buyer or seller view).
+  const [reservation, setReservation] = useState<ReservationRecord | null>(null);
+  const [reserveSheetOpen, setReserveSheetOpen] = useState(false);
+  // Owner-only: an unanswered "Is this still available?" nudge.
+  const [staleCheck, setStaleCheck] = useState(false);
   // Buyer-only panels.
   const [reportOpen, setReportOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -122,48 +130,93 @@ export function ListingDetailPage() {
       .catch(() => setStats(null));
   }, [isOwner, listing]);
 
-  const handleReserve = async () => {
+  // The active reservation on this listing. RLS only returns rows where the
+  // current user is the buyer or the seller, so a null here means "not a party".
+  const loadReservation = useCallback(async () => {
+    if (!id || !user) {
+      setReservation(null);
+      return;
+    }
+    try {
+      setReservation(await getActiveReservationForListing(id));
+    } catch {
+      setReservation(null);
+    }
+  }, [id, user]);
+
+  useEffect(() => {
+    void loadReservation();
+  }, [loadReservation, listing]);
+
+  // Owner-only: was this listing nudged with "Is this still available?".
+  useEffect(() => {
+    if (!isOwner || !listing) {
+      setStaleCheck(false);
+      return;
+    }
+    let active = true;
+    hasPendingAvailabilityCheck(listing.id)
+      .then((v) => active && setStaleCheck(v))
+      .catch(() => active && setStaleCheck(false));
+    return () => {
+      active = false;
+    };
+  }, [isOwner, listing]);
+
+  const handleReserve = () => {
     if (!user) {
       navigate("/login");
       return;
     }
+    setFeedback(null);
+    setReserveSheetOpen(true);
+  };
+
+  const handleReserveSubmit = async (meetupPoint: string, meetupNote: string) => {
     if (!listing) return;
     setBusy(true);
     setFeedback(null);
     try {
-      const result = await reserveListing(listing.id, listing.pickupPoint);
+      const result = await reserveListing(
+        listing.id,
+        meetupPoint,
+        meetupNote.trim() || undefined
+      );
       if (result.ok) {
+        setReserveSheetOpen(false);
         await loadListing();
-        setFeedback("Reserved for 24 hours. Reach out to the seller to confirm pickup.");
+        await loadReservation();
+        setFeedback(
+          "Reserved for 24 hours. Reach out to the seller to confirm pickup."
+        );
       } else {
         setFeedback(result.message ?? "This item could not be reserved right now.");
       }
     } catch (err) {
-      setFeedback(
-        err instanceof Error ? err.message : "Could not reserve this item."
-      );
+      setFeedback(err instanceof Error ? err.message : "Could not reserve this item.");
     } finally {
       setBusy(false);
     }
   };
 
-  const handleContact = async () => {
-    if (!user) {
-      navigate("/login");
-      return;
-    }
+  const handleAvailabilityAnswer = async (stillAvailable: boolean) => {
     if (!listing) return;
     setBusy(true);
     try {
-      const result = await getContact(listing.id);
-      setContact(result);
+      const result = await answerAvailabilityCheck(listing.id, stillAvailable);
       if (!result.ok) {
-        setFeedback(result.message ?? "Could not load the seller's contact.");
+        setFeedback(result.message ?? "Could not save your answer.");
+      } else {
+        setStaleCheck(false);
+        setFeedback(
+          stillAvailable
+            ? "Thanks - your listing is confirmed and stays visible."
+            : "Listing paused. You can resume it any time."
+        );
+        await loadListing();
       }
     } catch (err) {
-      setFeedback(
-        err instanceof Error ? err.message : "Could not load contact details."
-      );
+      setFeedback(err instanceof Error ? err.message : "Could not save your answer.");
     } finally {
       setBusy(false);
     }
@@ -409,6 +462,53 @@ export function ListingDetailPage() {
                 </p>
               )}
 
+              {/* Active reservation: buyer and seller see the hold + actions. */}
+              {reservation && user && (
+                <div className="mt-5">
+                  <ReservationPanel
+                    listing={listing}
+                    reservation={reservation}
+                    role={user.id === reservation.buyerId ? "buyer" : "seller"}
+                    currentUserId={user.id}
+                    onChanged={() => {
+                      void loadListing();
+                      void loadReservation();
+                    }}
+                  />
+                </div>
+              )}
+
+              {/* Owner-only: stale listing nudge. */}
+              {isOwner && staleCheck && !reservation && (
+                <div className="mt-4 rounded-xl border border-[#f59e0b]/40 bg-[#f59e0b]/10 p-3.5">
+                  <p className="text-xs font-semibold text-[#fde68a]">
+                    Is this still available?
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-[#a1a1aa]">
+                    Buyers saw this listing a while ago. Confirm it is still on
+                    offer, or pause it.
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    <Button
+                      size="sm"
+                      variant="gradient"
+                      disabled={busy}
+                      onClick={() => handleAvailabilityAnswer(true)}
+                    >
+                      Yes, still available
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={busy}
+                      onClick={() => handleAvailabilityAnswer(false)}
+                    >
+                      No, pause it
+                    </Button>
+                  </div>
+                </div>
+              )}
+
               {/* Owner actions */}
               {isOwner && (
                 <div className="mt-5 space-y-2.5">
@@ -470,55 +570,20 @@ export function ListingDetailPage() {
               {/* Buyer actions */}
               {!isOwner && (
                 <div className="mt-5 space-y-2.5">
-                  {listing.status === "available" && (
-                    <>
-                      <Button
-                        variant="gradient"
-                        size="lg"
-                        className="w-full rounded-xl"
-                        onClick={handleReserve}
-                        disabled={busy}
-                      >
-                        {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-                        Reserve for 24h
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="lg"
-                        className="w-full rounded-xl"
-                        onClick={handleContact}
-                        disabled={busy}
-                      >
-                        <MessageSquare className="h-4 w-4" />
-                        Message seller
-                      </Button>
-                    </>
+                  {listing.status === "available" && !reservation && (
+                    <Button
+                      variant="gradient"
+                      size="lg"
+                      className="w-full rounded-xl"
+                      onClick={handleReserve}
+                      disabled={busy}
+                    >
+                      {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+                      Reserve for 24h
+                    </Button>
                   )}
 
-                  {contact?.ok && (
-                    <div className="rounded-xl border border-white/12 bg-[#0a0a0f]/80 p-3.5 text-xs text-[#d4d4d8] space-y-1.5">
-                      <p className="font-semibold text-[#f5f5f7]">
-                        {contact.name ?? listing.seller.name}
-                      </p>
-                      {contact.whatsapp_number ? (
-                        <a
-                          href={`https://wa.me/${contact.whatsapp_number.replace(/[^0-9]/g, "")}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#22c55e]/15 px-2.5 py-1.5 font-semibold text-[#4ade80] hover:bg-[#22c55e]/25"
-                        >
-                          <MessageSquare className="h-3.5 w-3.5" />
-                          WhatsApp {contact.whatsapp_number}
-                        </a>
-                      ) : (
-                        <p className="text-[#a1a1aa]">
-                          This seller has not shared a WhatsApp number yet.
-                        </p>
-                      )}
-                    </div>
-                  )}
-
-                  {listing.status === "reserved" && (
+                  {listing.status === "reserved" && !reservation && (
                     <div className="rounded-xl border border-[#f59e0b]/35 bg-[#f59e0b]/10 p-3 text-xs text-[#fde68a]">
                       Reserved right now. It may open back up if the hold expires.
                     </div>
@@ -794,6 +859,16 @@ export function ListingDetailPage() {
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
+                  {listing.sellerRatingCount > 0 && (
+                    <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-[#a1a1aa]">
+                      <Star className="h-3.5 w-3.5 fill-[#ffb020] text-[#ffb020]" />
+                      <span className="font-semibold text-[#f5f5f7]">
+                        {listing.sellerRatingAvg?.toFixed(1)}
+                      </span>
+                      ({listing.sellerRatingCount} review
+                      {listing.sellerRatingCount === 1 ? "" : "s"})
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -836,6 +911,17 @@ export function ListingDetailPage() {
           </div>
         )}
       </div>
+
+      {reserveSheetOpen && !isOwner && (
+        <ReserveSheet
+          itemTitle={listing.title}
+          pickupOptions={pickupOptions}
+          defaultPickup={listing.pickupPoint}
+          busy={busy}
+          onClose={() => setReserveSheetOpen(false)}
+          onSubmit={handleReserveSubmit}
+        />
+      )}
     </AppLayout>
   );
 }

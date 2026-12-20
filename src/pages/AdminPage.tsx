@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import {
   getAdminCounts,
   getOpenReports,
-  setReportStatus,
+  resolveReport,
   type AdminCounts,
   type AdminReport,
 } from "@/services/adminService";
@@ -37,12 +37,12 @@ export function AdminPage() {
     void load();
   }, [load]);
 
-  const resolve = async (id: string, status: "resolved" | "dismissed") => {
+  const resolve = async (id: string, action: "remove" | "dismiss") => {
     const previous = reports;
     setReports((prev) => prev.filter((r) => r.id !== id));
     setCounts((prev) => (prev ? { ...prev, openReports: Math.max(0, prev.openReports - 1) } : prev));
     try {
-      await setReportStatus(id, status);
+      await resolveReport(id, action);
     } catch (err) {
       setReports(previous);
       setError(err instanceof Error ? err.message : "Could not update the report.");
@@ -116,14 +116,14 @@ export function AdminPage() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => resolve(r.id, "dismissed")}
+                    onClick={() => resolve(r.id, "dismiss")}
                   >
                     Dismiss
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => resolve(r.id, "resolved")}
+                    onClick={() => resolve(r.id, "remove")}
                   >
                     Remove
                   </Button>

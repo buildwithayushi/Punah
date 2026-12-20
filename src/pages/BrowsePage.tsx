@@ -5,6 +5,7 @@ import {
   Heart,
   MapPin,
   SlidersHorizontal,
+  Star,
   X,
 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -340,7 +341,15 @@ export function BrowsePage() {
                               <MapPin className="h-3 w-3 shrink-0 text-[#ff7a18]" />
                               {item.pickupPoint}
                             </span>
-                            <span className="shrink-0">{item.postedLabel}</span>
+                            <span className="shrink-0 inline-flex items-center gap-2">
+                              {item.sellerRatingCount > 0 && (
+                                <span className="inline-flex items-center gap-0.5 text-[#ffb020]">
+                                  <Star className="h-3 w-3 fill-[#ffb020]" />
+                                  {item.sellerRatingAvg?.toFixed(1)}
+                                </span>
+                              )}
+                              <span>{item.postedLabel}</span>
+                            </span>
                           </div>
                         </div>
                       </article>

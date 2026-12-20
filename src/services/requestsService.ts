@@ -153,12 +153,6 @@ async function getRequestById(
   return data ? rowToRequest(data as RequestViewRow, userId) : null;
 }
 
-export async function markRequestMatched(id: string): Promise<void> {
-  const sb = client();
-  const { error } = await sb.from("requests").update({ status: "matched" }).eq("id", id);
-  if (error) throw error;
-}
-
 export async function closeRequest(id: string): Promise<void> {
   const sb = client();
   const { error } = await sb.from("requests").update({ status: "closed" }).eq("id", id);

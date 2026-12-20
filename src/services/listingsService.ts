@@ -84,6 +84,8 @@ interface ListingViewRow {
   seller_batch_year: number | null;
   thumb_images: string[] | null;
   full_images: string[] | null;
+  seller_rating_avg: number | null;
+  seller_rating_count: number | null;
 }
 
 function client() {
@@ -140,6 +142,9 @@ function rowToListing(row: ListingViewRow): Listing {
     postedAt: row.created_at,
     postedLabel: formatPostedLabel(row.created_at),
     seller,
+    sellerRatingAvg:
+      row.seller_rating_avg == null ? null : Number(row.seller_rating_avg),
+    sellerRatingCount: Number(row.seller_rating_count ?? 0),
   };
 }
 

@@ -26,6 +26,7 @@ export interface RpcResult {
 
 export interface ReserveResult extends RpcResult {
   code?: string;
+  reservation_id?: string;
 }
 
 export async function reserveListing(
@@ -47,6 +48,78 @@ export interface ContactResult extends RpcResult {
   party?: "seller" | "buyer";
   name?: string;
   whatsapp_number?: string | null;
+  reservation_id?: string;
+}
+
+/** Seller answers the "Is this still available?" nudge. Yes refreshes the
+ *  activity clock; No pauses the listing. */
+export async function answerAvailabilityCheck(
+  listingId: string,
+  stillAvailable: boolean
+): Promise<RpcResult> {
+  const sb = client();
+  const { data, error } = await sb.rpc("answer_availability_check", {
+    p_listing_id: listingId,
+    p_still_available: stillAvailable,
+  });
+  if (error) throw error;
+  return (data ?? { ok: false }) as RpcResult;
+}
+
+export interface MaintenanceSummary {
+  expiredReservations: number;
+  expiredRequests: number;
+  staleNotified: number;
+}
+
+/** Lazy upkeep: retire expired holds, expire stale requests, nudge stale
+ *  listings. Safe to call on app load; writes notifications server-side. */
+export async function runMaintenance(): Promise<MaintenanceSummary | null> {
+  const sb = client();
+  const { data, error } = await sb.rpc("run_maintenance");
+  if (error) throw error;
+  const payload = (data ?? {}) as {
+    skipped?: boolean;
+    expired_reservations?: number;
+    expired_requests?: number;
+    stale_notified?: number;
+  };
+  if (payload.skipped) return null;
+  return {
+    expiredReservations: Number(payload.expired_reservations ?? 0),
+    expiredRequests: Number(payload.expired_requests ?? 0),
+    staleNotified: Number(payload.stale_notified ?? 0),
+  };
+}
+
+/** "I have this" - a seller offers one of their listings to a request. The
+ *  database validates ownership and notifies the requester. */
+export async function iHaveThis(
+  requestId: string,
+  listingId: string
+): Promise<RpcResult> {
+  const sb = client();
+  const { data, error } = await sb.rpc("i_have_this", {
+    p_request_id: requestId,
+    p_listing_id: listingId,
+  });
+  if (error) throw error;
+  return (data ?? { ok: false }) as RpcResult;
+}
+
+/** Admin decision: remove (pause listing) or dismiss. Admin role is checked in
+ *  the database; the reporter is notified. */
+export async function adminResolveReport(
+  reportId: string,
+  action: "remove" | "dismiss"
+): Promise<RpcResult> {
+  const sb = client();
+  const { data, error } = await sb.rpc("admin_resolve_report", {
+    p_report_id: reportId,
+    p_action: action,
+  });
+  if (error) throw error;
+  return (data ?? { ok: false }) as RpcResult;
 }
 
 export async function getContact(listingId: string): Promise<ContactResult> {

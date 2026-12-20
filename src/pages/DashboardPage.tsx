@@ -8,12 +8,20 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import type { Listing } from "@/data/listings";
 import type { BuyerRequest } from "@/data/requests";
+import type { AppNotification } from "@/data/notifications";
 import {
   deleteListing,
   getListings,
   setListingPaused,
 } from "@/services/listingsService";
-import { markListingSold } from "@/services/listingActionsService";
+import {
+  answerAvailabilityCheck,
+  confirmReceived,
+  extendReservation,
+  markListingSold,
+  releaseReservation,
+} from "@/services/listingActionsService";
+import { getNotifications } from "@/services/notificationsService";
 import {
   getDashboardCounts,
   getMyReservations,
@@ -69,7 +77,10 @@ export function DashboardPage() {
   const [saved, setSaved] = useState<Listing[]>([]);
   const [requests, setRequests] = useState<BuyerRequest[]>([]);
   const [reservations, setReservations] = useState<ReservationItem[]>([]);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [loading, setLoading] = useState(true);
+  const [actionBusy, setActionBusy] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   // Every row here is a real query scoped to the signed-in user by RLS.
   const load = useCallback(async () => {
@@ -79,18 +90,20 @@ export function DashboardPage() {
     }
     setLoading(true);
     try {
-      const [c, mine, savedItems, myRequests, res] = await Promise.all([
+      const [c, mine, savedItems, myRequests, res, notifs] = await Promise.all([
         getDashboardCounts(),
         getListings({ sellerId: user.id, showSold: true }),
         getSavedListings(),
         getRequests({ onlyMine: true }),
         getMyReservations(),
+        getNotifications(),
       ]);
       setCounts(c);
       setListings(mine);
       setSaved(savedItems);
       setRequests(myRequests);
       setReservations(res);
+      setNotifications(notifs);
     } finally {
       setLoading(false);
     }
@@ -114,6 +127,35 @@ export function DashboardPage() {
     await deleteListing(id);
     await load();
   };
+
+  // Runs a server-validated action, surfaces any error, then refetches.
+  const runAction = async (
+    key: string,
+    fn: () => Promise<{ ok: boolean; message?: string } | void>
+  ) => {
+    setActionBusy(key);
+    setActionError(null);
+    try {
+      const result = await fn();
+      if (result && "ok" in result && !result.ok) {
+        setActionError(result.message ?? "That action could not be completed.");
+      }
+      await load();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "That action failed.");
+    } finally {
+      setActionBusy(null);
+    }
+  };
+
+  const nowMs = Date.now();
+  const activeReservations = reservations.filter(
+    (r) => r.status === "active" && new Date(r.expiresAt).getTime() > nowMs
+  );
+  const staleChecks = notifications.filter(
+    (n) => n.type === "listing_still_available_check" && !n.read && n.listingId
+  );
+  const hasActions = activeReservations.length > 0 || staleChecks.length > 0;
 
   return (
     <AppLayout title="Dashboard">
@@ -180,6 +222,170 @@ export function DashboardPage() {
                   />
                   <CountCard label="Open requests" value={counts.openRequests} />
                 </div>
+
+                {actionError && (
+                  <p className="rounded-xl border border-[#ef4444]/40 bg-[#ef4444]/10 px-4 py-2.5 text-xs text-[#fca5a5]">
+                    {actionError}
+                  </p>
+                )}
+
+                {hasActions && (
+                  <div className="rounded-2xl border border-[#ff7a18]/35 bg-[#ff7a18]/[0.07] p-5">
+                    <h2 className="font-display text-lg font-bold text-[#f5f5f7]">
+                      Action needed
+                    </h2>
+                    <div className="mt-3 space-y-3">
+                      {activeReservations.map((r) => (
+                        <div
+                          key={r.id}
+                          className="rounded-xl border border-white/10 bg-[#0a0a0f]/70 p-4"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <Link
+                              to={`/listing/${r.listingId}`}
+                              className="truncate font-display text-sm font-bold text-[#f5f5f7] hover:text-[#c4b5fd]"
+                            >
+                              {r.listing?.title ?? "Listing"}
+                            </Link>
+                            <span className="shrink-0 rounded-full border border-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#d4d4d8]">
+                              {r.role === "seller" ? "Buyer waiting" : "Reserved"}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-[11px] text-[#a1a1aa]">
+                            {r.role === "seller"
+                              ? "A buyer reserved your item."
+                              : "You reserved this item. Confirm once you have it."}
+                            {r.meetupPoint ? ` · Meet: ${r.meetupPoint}` : ""}
+                          </p>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            {r.role === "seller" ? (
+                              <>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  disabled={actionBusy !== null}
+                                  onClick={() =>
+                                    runAction(`rel-${r.id}`, () =>
+                                      releaseReservation(r.listingId)
+                                    )
+                                  }
+                                >
+                                  Release
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  disabled={actionBusy !== null}
+                                  onClick={() =>
+                                    runAction(`ext-${r.id}`, () =>
+                                      extendReservation(r.listingId)
+                                    )
+                                  }
+                                >
+                                  Extend 24h
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="gradient"
+                                  disabled={actionBusy !== null}
+                                  onClick={() =>
+                                    runAction(`sold-${r.id}`, () =>
+                                      markListingSold(r.listingId, r.buyerId)
+                                    )
+                                  }
+                                >
+                                  Mark sold to buyer
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={actionBusy !== null}
+                                  onClick={() =>
+                                    runAction(`soldout-${r.id}`, () =>
+                                      markListingSold(r.listingId, null)
+                                    )
+                                  }
+                                >
+                                  Sold elsewhere
+                                </Button>
+                              </>
+                            ) : (
+                              <>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  disabled={actionBusy !== null}
+                                  onClick={() =>
+                                    runAction(`can-${r.id}`, () =>
+                                      releaseReservation(r.listingId)
+                                    )
+                                  }
+                                >
+                                  Cancel reservation
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="gradient"
+                                  disabled={actionBusy !== null}
+                                  onClick={() =>
+                                    runAction(`rcv-${r.id}`, () =>
+                                      confirmReceived(r.listingId)
+                                    )
+                                  }
+                                >
+                                  Confirm received
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+
+                      {staleChecks.map((n) => (
+                        <div
+                          key={n.id}
+                          className="rounded-xl border border-white/10 bg-[#0a0a0f]/70 p-4"
+                        >
+                          <Link
+                            to={`/listing/${n.listingId}`}
+                            className="font-display text-sm font-bold text-[#f5f5f7] hover:text-[#c4b5fd]"
+                          >
+                            Is this still available?
+                          </Link>
+                          <p className="mt-1 text-[11px] text-[#a1a1aa]">
+                            {n.body || "Buyers saw this listing a while ago."}
+                          </p>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            <Button
+                              size="sm"
+                              variant="gradient"
+                              disabled={actionBusy !== null}
+                              onClick={() =>
+                                runAction(`yes-${n.id}`, () =>
+                                  answerAvailabilityCheck(n.listingId!, true)
+                                )
+                              }
+                            >
+                              Yes, still available
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              disabled={actionBusy !== null}
+                              onClick={() =>
+                                runAction(`no-${n.id}`, () =>
+                                  answerAvailabilityCheck(n.listingId!, false)
+                                )
+                              }
+                            >
+                              No, pause it
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <div className="flex flex-wrap gap-3">
                   <Link to="/sell">

@@ -59,4 +59,7 @@ export interface Listing {
   postedAt: string;
   postedLabel: string;
   seller: ListingSeller;
+  /** Aggregate of the reviews this seller has received (null when none yet). */
+  sellerRatingAvg: number | null;
+  sellerRatingCount: number;
 }

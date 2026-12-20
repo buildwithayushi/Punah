@@ -4,7 +4,7 @@
 // aggregate counters the landing page uses. No mock rows.
 // ---------------------------------------------------------------------------
 import { supabase } from "@/lib/supabase";
-import { getPublicStats } from "@/services/listingActionsService";
+import { adminResolveReport, getPublicStats } from "@/services/listingActionsService";
 import { getCategories } from "@/services/categoriesService";
 
 function client() {
@@ -46,14 +46,17 @@ export async function getOpenReports(): Promise<AdminReport[]> {
   });
 }
 
-/** Moves a report out of the open queue (resolve / dismiss). */
-export async function setReportStatus(
+/** Admin decision: "remove" pauses the listing, "dismiss" takes no action. The
+ *  admin role is checked inside the SECURITY DEFINER RPC and the reporter is
+ *  notified with a report_update message. */
+export async function resolveReport(
   id: string,
-  status: "reviewing" | "resolved" | "dismissed"
+  action: "remove" | "dismiss"
 ): Promise<void> {
-  const sb = client();
-  const { error } = await sb.from("reports").update({ status }).eq("id", id);
-  if (error) throw error;
+  const result = await adminResolveReport(id, action);
+  if (!result.ok) {
+    throw new Error(result.message ?? "Could not update the report.");
+  }
 }
 
 export interface AdminCounts {

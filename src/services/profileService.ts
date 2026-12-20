@@ -17,6 +17,7 @@ export interface DashboardCounts {
 export interface ReservationItem {
   id: string;
   listingId: string;
+  buyerId: string;
   status: string;
   role: "buyer" | "seller";
   meetupPoint: string | null;
@@ -116,6 +117,7 @@ export async function getMyReservations(): Promise<ReservationItem[]> {
   return rows.map((row) => ({
     id: row.id,
     listingId: row.listing_id,
+    buyerId: row.buyer_id,
     status: row.status,
     role: row.buyer_id === userId ? "buyer" : "seller",
     meetupPoint: row.meetup_point,
