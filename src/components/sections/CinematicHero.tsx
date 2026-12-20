@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, CheckCircle2, ChevronDown, Plus, Radio, MessageSquareOff } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronDown, Pause, Play, Plus, Radio, MessageSquareOff } from "lucide-react";
 import campusRefImg from "@/assets/campus-ref.jpg";
 import { BRAND } from "@/config/brand";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,26 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
   const isMobile = useIsMobile(768);
   const reduced = usePrefersReducedMotion();
   const [heroActive, setHeroActive] = useState(true);
+  const [scrollPct, setScrollPct] = useState(0);
+  const [paused, setPaused] = useState(() => {
+    try {
+      return window.sessionStorage.getItem("spotdeal_hero_paused") === "1";
+    } catch {
+      return false;
+    }
+  });
+
+  const togglePause = () => {
+    setPaused((prev) => {
+      const next = !prev;
+      try {
+        window.sessionStorage.setItem("spotdeal_hero_paused", next ? "1" : "0");
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   const heroSectionRef = useRef<HTMLElement>(null);
   const textLayerRef = useRef<HTMLDivElement>(null);
@@ -99,6 +119,7 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
         anticipatePin: 1,
         onUpdate: (self) => {
           scrollProgressRef.current = self.progress;
+          setScrollPct(self.progress);
         },
         onLeave: () => setHeroActive(false),
         onEnterBack: () => setHeroActive(true),
@@ -155,26 +176,26 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
       style={{ isolation: "isolate", transform: "translateZ(0)" }}
       className="relative flex h-[100svh] w-full items-center overflow-hidden bg-[#04070f]"
     >
-      {/* Frosted midnight-navy radial glow backdrop */}
+      {/* Golden-hour campfire sky gradient backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#04070f]"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#071521]"
       >
         <img
           src={campusRefImg}
           alt=""
-          className="h-full w-full object-cover object-right opacity-[0.08] scale-105"
-          style={{ filter: "blur(4px) grayscale(1) contrast(1.15)" }}
+          className="h-full w-full object-cover object-right opacity-[0.07] scale-105"
+          style={{ filter: "blur(4px) sepia(0.35) contrast(1.1)" }}
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 68% 62% at 72% 48%, rgba(56, 189, 248, 0.26), transparent 65%), radial-gradient(ellipse 46% 44% at 82% 72%, rgba(37, 99, 235, 0.24), transparent 65%), radial-gradient(ellipse 55% 55% at 15% 25%, rgba(14, 165, 233, 0.14), transparent 70%)",
+              "radial-gradient(ellipse 68% 62% at 78% 58%, rgba(251, 146, 60, 0.3), transparent 64%), radial-gradient(ellipse 52% 48% at 62% 76%, rgba(236, 72, 153, 0.22), transparent 64%), radial-gradient(ellipse 55% 55% at 15% 25%, rgba(14, 116, 144, 0.22), transparent 70%)",
           }}
         />
-        {/* Deep navy fade behind center-left copy for razor-sharp readability */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#04070f]/95 via-[#04070f]/60 to-transparent" />
+        {/* Deep fade behind center-left copy for razor-sharp readability */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#04070f]/95 via-[#071521]/62 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#04070f] via-transparent to-[#04070f]/55" />
       </div>
 
@@ -189,6 +210,7 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
               scrollProgressRef={scrollProgressRef}
               isMobile={isMobile}
               enableBloom={!isMobile && !reduced}
+              paused={paused || reduced}
             />
           </Suspense>
         )}
@@ -238,9 +260,8 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
             <MagneticButton>
               <a href="#browse">
                 <Button
-                  variant="gradient"
                   size="lg"
-                  className="px-7 rounded-full shadow-[0_0_28px_-4px_rgba(255,122,24,0.55)] hover:shadow-[0_0_40px_-2px_rgba(124,58,237,0.8)] transition-shadow"
+                  className="px-7 rounded-full border-2 border-[#86efac] bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052e16] font-bold shadow-[inset_0_-3px_0_rgba(20,83,45,0.35),0_0_28px_-4px_rgba(74,222,128,0.65)] hover:shadow-[0_0_40px_-2px_rgba(74,222,128,0.85)] hover:brightness-105 active:translate-y-[2px] transition-all"
                 >
                   Browse items
                   <ArrowRight className="h-4 w-4" />
@@ -290,13 +311,49 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
       <div
         ref={scrollIndicatorRef}
         style={reduced ? undefined : { opacity: 0 }}
-        className="pointer-events-none absolute bottom-7 left-1/2 z-10 -translate-x-1/2 flex flex-col items-center gap-1.5 text-[#a1a1aa]"
+        className="pointer-events-none absolute bottom-9 left-1/2 z-10 -translate-x-1/2 flex flex-col items-center gap-1.5 text-[#a1a1aa]"
       >
         <span className="text-[10px] font-semibold uppercase tracking-[0.35em]">
           Scroll
         </span>
         <div className="h-7 w-px bg-gradient-to-b from-white/55 to-transparent" />
-        <ChevronDown className="h-3.5 w-3.5 -mt-1.5 text-[#ff7a18] animate-bounce" />
+        <ChevronDown className="h-3.5 w-3.5 -mt-1.5 text-[#ff9f43] animate-bounce" />
+      </div>
+
+      {/* Round Pause / Play Button (session-persisted) */}
+      <button
+        type="button"
+        onClick={togglePause}
+        aria-label={paused ? "Play hero animation" : "Pause hero animation"}
+        title={paused ? "Play animation" : "Pause animation"}
+        className="absolute bottom-6 left-5 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#0a0a0f]/75 text-[#e2e8f0] backdrop-blur-md transition-colors hover:border-[#ff9f43]/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f43]"
+      >
+        {paused ? (
+          <Play className="h-3.5 w-3.5 ml-0.5" aria-hidden="true" />
+        ) : (
+          <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+        )}
+      </button>
+
+      {/* Thin Segmented Scroll Progress Bar (orange to pink) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex gap-1 px-4 pb-1.5"
+      >
+        {Array.from({ length: 12 }).map((_, i) => {
+          const filled = scrollPct >= (i + 1) / 12;
+          return (
+            <div
+              key={i}
+              className="h-1 flex-1 rounded-full transition-opacity duration-200"
+              style={{
+                background:
+                  "linear-gradient(90deg, #ff7a18 0%, #ec4899 100%)",
+                opacity: filled ? 0.92 : 0.18,
+              }}
+            />
+          );
+        })}
       </div>
     </section>
   );

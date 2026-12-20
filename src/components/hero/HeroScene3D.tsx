@@ -5,10 +5,17 @@ import * as THREE from "three";
 import { createVoxelTextures } from "./voxel/voxelTextures";
 import { VoxelPropsRing } from "./voxel/VoxelProps";
 
+export type TimeOfDay = "golden" | "night";
+
+/** Switch between the warm golden-hour campfire mood and the snowy night theme. */
+export const TIME_OF_DAY: TimeOfDay = "golden";
+
 interface HeroScene3DProps {
   scrollProgressRef: MutableRefObject<number>;
   isMobile: boolean;
   enableBloom: boolean;
+  paused?: boolean;
+  theme?: TimeOfDay;
 }
 
 type BlockType =
@@ -301,12 +308,78 @@ function BlockyClouds() {
   );
 }
 
+function VoxelCampfire({ paused }: { paused: boolean }) {
+  const flameRef = useRef<THREE.Mesh>(null);
+  const flame2Ref = useRef<THREE.Mesh>(null);
+  const lightRef = useRef<THREE.PointLight>(null);
+
+  useFrame((state) => {
+    if (paused) return;
+    const t = state.clock.getElapsedTime();
+    if (flameRef.current) {
+      flameRef.current.scale.y = 0.85 + Math.sin(t * 9.5) * 0.25;
+      flameRef.current.position.y = 0.42 + Math.sin(t * 11) * 0.04;
+    }
+    if (flame2Ref.current) {
+      flame2Ref.current.scale.y = 0.75 + Math.cos(t * 11.2) * 0.28;
+    }
+    if (lightRef.current) {
+      lightRef.current.intensity = 6.2 + Math.sin(t * 8.4) * 1.1;
+    }
+  });
+
+  return (
+    <group position={[0.4, 0.16, 1.15]}>
+      {/* Crossed voxel logs */}
+      <mesh position={[0, 0.08, 0]} rotation={[0, Math.PI / 4, 0]}>
+        <boxGeometry args={[0.56, 0.12, 0.14]} />
+        <meshStandardMaterial color="#5c3d2e" roughness={0.95} />
+      </mesh>
+      <mesh position={[0, 0.08, 0]} rotation={[0, -Math.PI / 4, 0]}>
+        <boxGeometry args={[0.56, 0.12, 0.14]} />
+        <meshStandardMaterial color="#4a3023" roughness={0.95} />
+      </mesh>
+      {/* Flickering emissive flame voxels */}
+      <mesh ref={flameRef} position={[0, 0.42, 0]}>
+        <boxGeometry args={[0.24, 0.42, 0.24]} />
+        <meshStandardMaterial
+          color="#ff9f43"
+          emissive="#ff7a18"
+          emissiveIntensity={2.2}
+          toneMapped={false}
+        />
+      </mesh>
+      <mesh ref={flame2Ref} position={[0.06, 0.34, 0.04]}>
+        <boxGeometry args={[0.14, 0.28, 0.14]} />
+        <meshStandardMaterial
+          color="#fde047"
+          emissive="#fbbf24"
+          emissiveIntensity={2.1}
+          toneMapped={false}
+        />
+      </mesh>
+      <pointLight
+        ref={lightRef}
+        position={[0, 0.75, 0]}
+        color="#ff9f43"
+        intensity={6.2}
+        distance={8}
+        decay={2}
+      />
+    </group>
+  );
+}
+
 function VoxelWorld({
   scrollProgressRef,
   isMobile,
+  paused = false,
+  theme = TIME_OF_DAY,
 }: {
   scrollProgressRef: MutableRefObject<number>;
   isMobile: boolean;
+  paused?: boolean;
+  theme?: TimeOfDay;
 }) {
   const islandGroupRef = useRef<THREE.Group>(null);
   const buildProgressRef = useRef(0);
@@ -332,15 +405,32 @@ function VoxelWorld({
 
   const materials = useMemo<Record<BlockType, THREE.Material>>(
     () => ({
-      snow: new THREE.MeshStandardMaterial({ map: textures.snow, roughness: 0.95, metalness: 0 }),
+      snow: new THREE.MeshStandardMaterial({
+        map: theme === "golden" ? undefined : textures.snow,
+        color: theme === "golden" ? "#34a853" : "#ffffff",
+        roughness: 0.92,
+        metalness: 0,
+      }),
       dirt: new THREE.MeshStandardMaterial({ map: textures.dirt, roughness: 0.96, metalness: 0 }),
       stone: new THREE.MeshStandardMaterial({ map: textures.stone, roughness: 0.95, metalness: 0 }),
-      ice: new THREE.MeshStandardMaterial({ map: textures.ice, roughness: 0.45, metalness: 0.08 }),
+      ice: new THREE.MeshStandardMaterial({
+        map: textures.ice,
+        color: theme === "golden" ? "#38bdf8" : "#ffffff",
+        emissive: theme === "golden" ? "#0284c7" : "#000000",
+        emissiveIntensity: theme === "golden" ? 0.55 : 0,
+        roughness: 0.38,
+        metalness: 0.1,
+      }),
       wallPink: new THREE.MeshStandardMaterial({ map: textures.wallPink, roughness: 0.9, metalness: 0 }),
       wallRed: new THREE.MeshStandardMaterial({ map: textures.wallRed, roughness: 0.9, metalness: 0 }),
       dome: new THREE.MeshStandardMaterial({ map: textures.dome, roughness: 0.86, metalness: 0.05 }),
       wood: new THREE.MeshStandardMaterial({ map: textures.wood, roughness: 0.95, metalness: 0 }),
-      leaf: new THREE.MeshStandardMaterial({ map: textures.leaf, roughness: 0.94, metalness: 0 }),
+      leaf: new THREE.MeshStandardMaterial({
+        map: theme === "golden" ? undefined : textures.leaf,
+        color: theme === "golden" ? "#1e7a44" : "#ffffff",
+        roughness: 0.92,
+        metalness: 0,
+      }),
       awningA: new THREE.MeshStandardMaterial({ map: textures.awningA, roughness: 0.88, metalness: 0 }),
       awningB: new THREE.MeshStandardMaterial({ map: textures.awningB, roughness: 0.88, metalness: 0 }),
       lantern: new THREE.MeshStandardMaterial({
@@ -350,7 +440,7 @@ function VoxelWorld({
         toneMapped: false,
       }),
     }),
-    [textures]
+    [textures, theme]
   );
 
   useEffect(() => {
@@ -377,8 +467,8 @@ function VoxelWorld({
     );
     const p = smoothedScroll.current;
 
-    // Gentle island rotation + mouse parallax tilt
-    if (islandGroupRef.current) {
+    // Gentle island rotation + mouse parallax tilt (frozen when paused)
+    if (islandGroupRef.current && !paused) {
       const targetRotY = -0.58 + Math.sin(t * 0.16) * 0.14 + pointer.x * 0.18 + p * 0.75;
       const targetRotX = 0.08 - pointer.y * 0.08;
       islandGroupRef.current.rotation.y = THREE.MathUtils.lerp(
@@ -421,9 +511,12 @@ function VoxelWorld({
           />
         ))}
 
-        {/* Warm lantern point lights against cool blue snow */}
+        {/* Warm lantern point lights */}
         <pointLight position={[-0.95, 0.95, 0.65]} color="#ff9f43" intensity={5.5} distance={7} decay={2} />
         <pointLight position={[-0.3, 2.9, -0.3]} color="#ffb86c" intensity={4.0} distance={6} decay={2} />
+
+        {/* Campfire in golden-hour mode */}
+        {theme === "golden" && <VoxelCampfire paused={paused} />}
 
         {/* Recognizable floating voxel marketplace props with readable status cards */}
         <VoxelPropsRing buildProgressRef={buildProgressRef} isMobile={isMobile} />
@@ -436,24 +529,40 @@ export default function HeroScene3D({
   scrollProgressRef,
   isMobile,
   enableBloom,
+  paused = false,
+  theme = TIME_OF_DAY,
 }: HeroScene3DProps) {
+  const isGolden = theme === "golden";
   return (
     <Canvas
-      camera={{ position: [0, 2.7, isMobile ? 10.6 : 8.8], fov: 42 }}
+      camera={{ position: [0, 2.7, isMobile ? 11.2 : 9.4], fov: 42 }}
       dpr={isMobile ? [1, 1.25] : [1, 1.5]}
       gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
       className="h-full w-full"
     >
-      <fog attach="fog" args={["#04070f", 9, 22]} />
-      <ambientLight intensity={0.55} color="#b8d4f0" />
-      <directionalLight position={[6, 8, 5]} intensity={1.35} color="#e0f2fe" />
-      <directionalLight position={[-6, 3, -4]} intensity={0.65} color="#38bdf8" />
+      <fog attach="fog" args={[isGolden ? "#0d1b26" : "#04070f", 9, 22]} />
+      <ambientLight intensity={isGolden ? 0.58 : 0.55} color={isGolden ? "#fde68a" : "#b8d4f0"} />
+      <directionalLight
+        position={[6, 5, 4]}
+        intensity={isGolden ? 1.65 : 1.35}
+        color={isGolden ? "#ffb86c" : "#e0f2fe"}
+      />
+      <directionalLight
+        position={[-6, 4, -4]}
+        intensity={isGolden ? 0.65 : 0.65}
+        color={isGolden ? "#f472b6" : "#38bdf8"}
+      />
 
-      <VoxelWorld scrollProgressRef={scrollProgressRef} isMobile={isMobile} />
+      <VoxelWorld
+        scrollProgressRef={scrollProgressRef}
+        isMobile={isMobile}
+        paused={paused}
+        theme={theme}
+      />
 
       {enableBloom && (
         <EffectComposer multisampling={0}>
-          <Bloom mipmapBlur luminanceThreshold={1.05} intensity={0.42} />
+          <Bloom mipmapBlur luminanceThreshold={1.05} intensity={0.45} />
         </EffectComposer>
       )}
     </Canvas>

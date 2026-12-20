@@ -1,19 +1,18 @@
-# SpotDeal — Design Direction (Voxel Frozen World)
+# SpotDeal — Design Direction (Voxel Golden-Hour Campfire)
 
-## Palette
-- Sky & base: `#04070f` midnight navy fading into subtle `#10203a` dawn horizon
-- Snow & ice: `#e6f2ff` snow, `#7dd3fc` frozen pond, `#b8d4f0` shadow frost
-- Heritage campus: `#c25b6e` rose-pink wall, `#9e3b4f` deep red trim, `#e8c4a0` sandstone dome
-- Warm accent: `#ff9f43` emissive lanterns & market stall glow against cool blue snow
-- Nature & rock: `#2d6a4f` pine leaves, `#6b4c3b` dirt/trunk, `#64748b` stone underside
+## Theme Switch
+- Controlled via `TIME_OF_DAY` in `HeroScene3D.tsx` (`"golden"` default, `"night"` preserved)
 
-## Block Materials
-- Original procedural 16×16 pixel `CanvasTexture` maps using `NearestFilter`
-- Matte/flat voxel shading (`roughness: 0.92`, `metalness: 0`) so blocks read crisp, not glossy
-- Emissive-only selective bloom on orange lanterns
+## Palette (Golden Hour)
+- Sky gradient: `#071521` deep teal-navy → `#d97706` amber → `#ec4899` rose-pink horizon
+- Island: `#4ade80` / `#22c55e` lush grass tops, `#6b4c3b` dirt, `#64748b` stone underside
+- Heritage campus: `#c86d7d` rose-pink walls, `#9e3b4f` deep red trim, `#e8c4a0` sandstone dome
+- Warm accent: `#ff9f43` flickering campfire & lanterns, `#fbbf24` rising sparks & fireflies
+- Cool magic accent: `#38bdf8` subtle glowing window/portal blocks
+- Primary CTA: grass-green pill `#4ade80` → `#22c55e` with bevel & hover glow
 
 ## Lighting & Motion
-- Cool directional moonlight/sky key + warm lantern point lights
-- Staggered ripple-rise island build intro (< 3s, skippable, once per session)
-- Slow bobbing marketplace props, drifting blocky clouds, cube snowfall
-- Smooth Lenis + GSAP ScrollTrigger camera orbit & dolly; `dpr` capped at `1.5`
+- Low warm directional sun key + flickering campfire point light + soft teal sky fill
+- Warm drifting fireflies, rising campfire sparks, animated flame voxels
+- Session-persisted Pause/Play toggle freezes 3D motion & particles for accessibility
+- Thin orange→pink segmented scroll progress bar along the hero bottom edge
