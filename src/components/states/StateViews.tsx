@@ -11,7 +11,7 @@ export function ListingGridSkeleton({ count = 6 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="rounded-2xl border border-white/[0.08] bg-[#12121a]/80 p-4 animate-pulse"
+          className="inventory-slot rounded-xl p-4 animate-pulse"
         >
           <div className="h-40 rounded-xl bg-white/[0.06]" />
           <div className="mt-4 h-4 w-3/4 rounded bg-white/[0.08]" />
@@ -38,8 +38,8 @@ export function EmptyState({
   onAction?: () => void;
 }) {
   return (
-    <div className="rounded-2xl border border-dashed border-white/15 bg-[#12121a]/60 px-6 py-14 text-center">
-      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#7c3aed]/15 text-[#c4b5fd]">
+    <div className="rounded-2xl border-2 border-dashed border-[#ff9f43]/30 bg-[#16181d]/75 px-6 py-14 text-center">
+      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-[#ff9f43]/35 bg-[#ff9f43]/15 text-[#fde68a]">
         <Inbox className="h-6 w-6" aria-hidden="true" />
       </div>
       <h3 className="font-display text-xl font-bold text-[#f5f5f7]">{title}</h3>

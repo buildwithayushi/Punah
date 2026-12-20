@@ -284,7 +284,7 @@ export function BrowsePage() {
                       <article
                         key={item.id}
                         className={cn(
-                          "group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#12121a]/85 backdrop-blur-xl transition-transform duration-200 hover:-translate-y-1 hover:border-white/20",
+                          "inventory-slot group relative flex flex-col overflow-hidden rounded-xl transition-transform duration-200 hover:-translate-y-1",
                           isSold && "opacity-60"
                         )}
                       >

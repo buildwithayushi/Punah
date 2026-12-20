@@ -112,8 +112,8 @@ export function AppLayout({ children, title }: AppLayoutProps) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0a0a0f] text-[#f5f5f7]">
-      <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0a0a0f]/85 backdrop-blur-xl">
+    <div className="flex min-h-screen flex-col bg-[#071521] text-[#f0f7ff] pixel-block-bg">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0d1219]/88 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <Link to="/" className="shrink-0">
             <Wordmark size="sm" />
