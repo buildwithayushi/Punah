@@ -22,7 +22,7 @@ export function ToastNotification({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.97 }}
             transition={{ duration: reduced ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-start gap-3 rounded-xl border border-[#22c55e]/40 bg-[#0b1f14]/90 px-4 py-3 text-left shadow-[0_14px_36px_-12px_rgba(34,197,94,0.45)] backdrop-blur-md will-change-transform"
+            className="achievement-toast flex items-start gap-3 rounded-xl px-4 py-3 text-left will-change-transform"
           >
             <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#22c55e]/20 text-[#4ade80]">
               <BellRing className="h-4 w-4" />

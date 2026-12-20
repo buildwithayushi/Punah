@@ -59,24 +59,24 @@ export function FinalCtaSection() {
       <div className="mx-auto max-w-5xl">
         <div
           ref={containerRef}
-          className="relative overflow-hidden rounded-[2rem] border border-white/12 bg-[#12121a] px-6 py-16 sm:px-14 sm:py-24 text-center"
+          className="relative overflow-hidden rounded-3xl border-2 border-white/15 bg-[#16181d] px-6 py-16 sm:px-14 sm:py-24 text-center shadow-[inset_0_2px_0_rgba(255,255,255,0.1),inset_0_-3px_0_rgba(0,0,0,0.55),0_28px_72px_-20px_rgba(0,0,0,0.85)]"
         >
-          {/* Animated CSS gradient orbs */}
+          {/* Animated CSS golden-hour gradient orbs */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute -top-28 left-[18%] h-72 w-72 rounded-full bg-[#7c3aed]/40 blur-[110px] ${
+            className={`pointer-events-none absolute -top-28 left-[18%] h-72 w-72 rounded-full bg-[#ff9f43]/35 blur-[110px] ${
               reduced ? "" : "animate-float-slow"
             }`}
           />
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute -bottom-24 right-[16%] h-72 w-72 rounded-full bg-[#ff7a18]/35 blur-[110px] ${
+            className={`pointer-events-none absolute -bottom-24 right-[16%] h-72 w-72 rounded-full bg-[#ec4899]/30 blur-[110px] ${
               reduced ? "" : "animate-pulse-slow"
             }`}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-48 w-96 rounded-full bg-gradient-to-r from-[#7c3aed]/20 to-[#ff7a18]/20 blur-[90px]"
+            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-48 w-96 rounded-full bg-gradient-to-r from-[#ff7a18]/20 to-[#ec4899]/20 blur-[90px]"
           />
 
           <div className="relative z-10 mx-auto max-w-3xl">

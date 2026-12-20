@@ -50,18 +50,18 @@ export function TrustSection() {
       id="trust-reputation"
       className="relative overflow-hidden bg-[#0a0a0f] pt-20 sm:pt-24 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8"
     >
-      {/* Subtle drifting violet & orange background glow blobs (HTML/CSS only) */}
+      {/* Subtle drifting golden-hour background glow blobs (HTML/CSS only) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none absolute inset-0 overflow-hidden pixel-block-bg"
       >
         <div
-          className={`absolute top-12 right-[10%] h-[360px] w-[360px] rounded-full bg-[#7c3aed]/16 blur-[120px] ${
+          className={`absolute top-12 right-[10%] h-[360px] w-[360px] rounded-full bg-[#ff9f43]/15 blur-[120px] ${
             reduced ? "" : "animate-float-slow"
           }`}
         />
         <div
-          className={`absolute bottom-16 left-[8%] h-[320px] w-[320px] rounded-full bg-[#ff7a18]/14 blur-[120px] ${
+          className={`absolute bottom-16 left-[8%] h-[320px] w-[320px] rounded-full bg-[#ec4899]/13 blur-[120px] ${
             reduced ? "" : "animate-pulse-slow"
           }`}
         />

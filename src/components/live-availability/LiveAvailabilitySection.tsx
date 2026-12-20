@@ -53,18 +53,18 @@ export function LiveAvailabilitySection() {
       ref={sectionRef}
       className="relative overflow-hidden bg-[#0a0a0f] pt-16 sm:pt-20 pb-20 sm:pb-24 px-4 sm:px-6 lg:px-8"
     >
-      {/* Soft drifting violet & orange background glow blobs (HTML/CSS only) */}
+      {/* Soft drifting golden-hour glow blobs (HTML/CSS only) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none absolute inset-0 overflow-hidden pixel-block-bg"
       >
         <div
-          className={`absolute -top-24 left-[12%] h-[380px] w-[380px] rounded-full bg-[#7c3aed]/20 blur-[120px] ${
+          className={`absolute -top-24 left-[12%] h-[380px] w-[380px] rounded-full bg-[#ff9f43]/16 blur-[120px] ${
             reduced ? "" : "animate-float-slow"
           }`}
         />
         <div
-          className={`absolute bottom-0 right-[10%] h-[340px] w-[340px] rounded-full bg-[#ff7a18]/16 blur-[120px] ${
+          className={`absolute bottom-0 right-[10%] h-[340px] w-[340px] rounded-full bg-[#ec4899]/14 blur-[120px] ${
             reduced ? "" : "animate-pulse-slow"
           }`}
         />
