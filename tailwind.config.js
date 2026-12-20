@@ -5,19 +5,22 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg: "#0A0A0F",
-        surface: "#12121A",
-        "surface-2": "#181824",
-        ink: "#F5F5F7",
-        muted: "#A1A1AA",
+        bg: "#04070f",
+        surface: "#0b1326",
+        "surface-2": "#101c36",
+        ink: "#f0f7ff",
+        muted: "#94a3b8",
         accent: {
-          violet: "#7C3AED",
-          orange: "#FF6B35",
+          cyan: "#38bdf8",
+          blue: "#2563eb",
+          frost: "#e0f2fe",
+          violet: "#38bdf8",
+          orange: "#2563eb",
         },
         status: {
-          available: "#B6FF3B",
-          reserved: "#FFB020",
-          sold: "#6B7280",
+          available: "#22c55e",
+          reserved: "#f59e0b",
+          sold: "#ef4444",
         },
       },
       fontFamily: {
@@ -25,13 +28,17 @@ export default {
         sans: ['"Inter"', "system-ui", "sans-serif"],
       },
       backgroundImage: {
-        "brand-gradient": "linear-gradient(135deg, #7C3AED 0%, #FF6B35 100%)",
-        "brand-gradient-r": "linear-gradient(90deg, #7C3AED 0%, #FF6B35 100%)",
+        "brand-gradient": "linear-gradient(135deg, #38bdf8 0%, #2563eb 100%)",
+        "brand-gradient-r": "linear-gradient(90deg, #38bdf8 0%, #2563eb 100%)",
+      },
+      boxShadow: {
+        "ice-glow": "0 0 40px -10px rgba(56, 189, 248, 0.55)",
+        "ice-card": "inset 0 1px 0 0 rgba(224, 242, 254, 0.14), 0 24px 64px -20px rgba(2, 6, 23, 0.85)",
       },
       animation: {
         marquee: "marquee 28s linear infinite",
         "border-spin": "border-spin 6s linear infinite",
-        "pulse-slow": "pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+        "pulse-slow": "pulse 4.5s cubic-bezier(0.4, 0, 0.6, 1) infinite",
         "float-slow": "float 7s ease-in-out infinite",
       },
       keyframes: {

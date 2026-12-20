@@ -54,7 +54,7 @@ const SOCIAL_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-white/[0.08] bg-[#0a0a0f] pt-14 pb-10 px-4 sm:px-6 lg:px-8">
+    <footer className="border-t border-[#bae6fd]/12 bg-[#04070f] pt-14 pb-10 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-10 md:grid-cols-12 items-start">
           {/* Brand Column (~40% width) */}

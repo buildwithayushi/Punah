@@ -53,13 +53,13 @@ export function CustomCursor() {
           if (isHovering) {
             ringRef.current.style.width = "36px";
             ringRef.current.style.height = "36px";
-            ringRef.current.style.borderColor = "rgba(255, 122, 24, 0.55)";
+            ringRef.current.style.borderColor = "rgba(56, 189, 248, 0.72)";
             ringRef.current.style.backgroundColor = "transparent";
           } else {
             ringRef.current.style.width = "28px";
             ringRef.current.style.height = "28px";
-            ringRef.current.style.borderColor = "rgba(167, 139, 250, 0.65)";
-            ringRef.current.style.backgroundColor = "rgba(124, 58, 237, 0.06)";
+            ringRef.current.style.borderColor = "rgba(125, 211, 252, 0.58)";
+            ringRef.current.style.backgroundColor = "rgba(56, 189, 248, 0.06)";
           }
         }
       }
@@ -133,15 +133,15 @@ export function CustomCursor() {
         visible ? "opacity-100" : "opacity-0"
       }`}
     >
-      {/* 28px trailing outline ring (thin 36px outline on hover, no fill) */}
+      {/* 28px trailing frosted outline ring */}
       <div
         ref={ringRef}
-        className="fixed left-0 top-0 h-[28px] w-[28px] rounded-full border border-[#a78bfa]/65 bg-[#7c3aed]/[0.06] transition-[width,height,border-color,background-color] duration-150 will-change-transform"
+        className="fixed left-0 top-0 h-[28px] w-[28px] rounded-full border border-[#7dd3fc]/60 bg-[#38bdf8]/[0.06] transition-[width,height,border-color,background-color] duration-150 will-change-transform"
       />
-      {/* 6px exact-position dot */}
+      {/* 6px exact-position ice dot */}
       <div
         ref={dotRef}
-        className="fixed left-0 top-0 h-[6px] w-[6px] rounded-full bg-[#ff7a18] shadow-[0_0_8px_#ff7a18] will-change-transform"
+        className="fixed left-0 top-0 h-[6px] w-[6px] rounded-full bg-[#e0f2fe] shadow-[0_0_10px_#38bdf8] will-change-transform"
       />
     </div>
   );

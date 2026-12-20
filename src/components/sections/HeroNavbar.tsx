@@ -115,7 +115,7 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
         "fixed inset-x-0 top-0 z-50 transition-all duration-300",
         hidden ? "-translate-y-full opacity-0" : "translate-y-0 opacity-100",
         scrolled
-          ? "bg-[#0a0a0f]/75 backdrop-blur-xl border-b border-white/[0.08] py-3.5"
+          ? "bg-[#04070f]/78 backdrop-blur-xl border-b border-[#bae6fd]/12 py-3.5"
           : "bg-transparent py-5"
       )}
     >
@@ -132,8 +132,8 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
           <Wordmark size="md" />
         </a>
 
-        {/* Center: Links with active scroll-spy highlight */}
-        <div className="hidden md:flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#12121a]/55 p-1.5 backdrop-blur-md">
+        {/* Center: Floating frosted pill links with active scroll-spy highlight */}
+        <div className="hidden md:flex items-center gap-2 rounded-full border border-[#bae6fd]/18 bg-[#0c162a]/60 p-1.5 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(224,242,254,0.12)]">
           {CENTER_LINKS.map((link) => {
             const isActive = activeId === link.sectionId;
             return (
@@ -144,8 +144,8 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
                 className={cn(
                   "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
                   isActive
-                    ? "bg-white/10 text-white"
-                    : "text-[#a1a1aa] hover:text-white"
+                    ? "bg-[#38bdf8]/18 text-[#e0f2fe] shadow-[inset_0_1px_0_rgba(224,242,254,0.18)]"
+                    : "text-[#94a3b8] hover:text-[#f0f7ff]"
                 )}
                 aria-current={isActive ? "true" : undefined}
               >

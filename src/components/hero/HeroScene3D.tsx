@@ -1,16 +1,8 @@
 import { useRef, useMemo, type MutableRefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Sparkles } from "@react-three/drei";
+import { Environment, Lightformer, Sparkles } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
-import {
-  BooksModel,
-  LaptopModel,
-  CalculatorModel,
-  CycleModel,
-  BackpackModel,
-  CardboardBoxModel,
-} from "@/components/hero/models/CampusModels";
 
 interface HeroScene3DProps {
   scrollProgressRef: MutableRefObject<number>;
@@ -18,179 +10,144 @@ interface HeroScene3DProps {
   enableBloom: boolean;
 }
 
-interface OrbitItemConfig {
-  id: string;
-  angle: number;
-  radius: number;
-  yOffset: number;
-  speed: number;
-  rotSpeed: number;
-  scatterScale: number;
-  node: React.ReactNode;
-}
-
-function CentralOrb({
+/**
+ * Central floating crystalline loot box with glowing cyan energy seam.
+ * Uses pure procedural geometry + MeshPhysicalMaterial (no paid assets).
+ */
+function CryoLootBox({
   scrollProgressRef,
 }: {
   scrollProgressRef: MutableRefObject<number>;
 }) {
-  const groupRef = useRef<THREE.Group>(null);
-  const ring1Ref = useRef<THREE.Mesh>(null);
-  const ring2Ref = useRef<THREE.Mesh>(null);
+  const boxRef = useRef<THREE.Group>(null);
+  const lidRef = useRef<THREE.Group>(null);
+  const coreRef = useRef<THREE.Mesh>(null);
+  const ringRef = useRef<THREE.Mesh>(null);
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
     const p = scrollProgressRef.current;
 
-    if (groupRef.current) {
-      const pulse = 1 + Math.sin(t * 2.1) * 0.05;
-      const s = pulse * (1 + p * 0.35);
-      groupRef.current.scale.setScalar(s);
+    if (boxRef.current) {
+      boxRef.current.position.y = Math.sin(t * 1.15) * 0.18;
+      boxRef.current.rotation.y = t * 0.24 + p * 0.9;
+      boxRef.current.rotation.x = Math.sin(t * 0.65) * 0.08;
     }
-    if (ring1Ref.current) {
-      ring1Ref.current.rotation.z = t * 0.35 + p * 1.4;
-      ring1Ref.current.rotation.x = Math.PI / 2.25 + Math.sin(t * 0.6) * 0.08;
+    if (lidRef.current) {
+      // Subtle hover breath on lid, lifts slightly further as user scrolls
+      lidRef.current.position.y = 0.56 + Math.sin(t * 1.8) * 0.05 + p * 0.45;
+      lidRef.current.rotation.x = -0.14 - p * 0.5;
     }
-    if (ring2Ref.current) {
-      ring2Ref.current.rotation.z = -t * 0.25 - p * 1.8;
-      ring2Ref.current.rotation.y = Math.cos(t * 0.5) * 0.14;
+    if (coreRef.current) {
+      coreRef.current.rotation.y = -t * 0.85;
+      coreRef.current.rotation.x = t * 0.4;
+      const pulse = 1 + Math.sin(t * 2.4) * 0.08;
+      coreRef.current.scale.setScalar(pulse * (1 + p * 0.35));
+    }
+    if (ringRef.current) {
+      ringRef.current.rotation.z = t * 0.32 + p * 1.2;
     }
   });
 
   return (
-    <group ref={groupRef}>
-      {/* Glowing central orb core */}
-      <mesh>
-        <icosahedronGeometry args={[0.62, 3]} />
-        <meshStandardMaterial
-          color="#ff7a18"
-          emissive="#ff7a18"
-          emissiveIntensity={1.65}
-          roughness={0.18}
+    <group ref={boxRef}>
+      {/* Base frosted crate */}
+      <mesh position={[0, -0.1, 0]}>
+        <boxGeometry args={[1.38, 1.05, 1.38]} />
+        <meshPhysicalMaterial
+          color="#0e2240"
           metalness={0.35}
+          roughness={0.18}
+          clearcoat={1}
+          clearcoatRoughness={0.1}
+          reflectivity={0.9}
+        />
+      </mesh>
+
+      {/* Glowing cyan energy rim between base and lid */}
+      <mesh position={[0, 0.42, 0]}>
+        <boxGeometry args={[1.44, 0.08, 1.44]} />
+        <meshBasicMaterial color="#38bdf8" toneMapped={false} />
+      </mesh>
+
+      {/* Inner glowing crystal core visible as lid lifts */}
+      <mesh ref={coreRef} position={[0, 0.42, 0]}>
+        <octahedronGeometry args={[0.38, 0]} />
+        <meshBasicMaterial color="#e0f2fe" toneMapped={false} />
+      </mesh>
+
+      {/* Floating top lid */}
+      <group ref={lidRef} position={[0, 0.56, 0]}>
+        <mesh>
+          <boxGeometry args={[1.46, 0.24, 1.46]} />
+          <meshPhysicalMaterial
+            color="#15325c"
+            metalness={0.4}
+            roughness={0.15}
+            clearcoat={1}
+            clearcoatRoughness={0.08}
+          />
+        </mesh>
+        {/* Top glowing emblem strip */}
+        <mesh position={[0, 0.13, 0]}>
+          <boxGeometry args={[0.62, 0.03, 0.62]} />
+          <meshBasicMaterial color="#7dd3fc" toneMapped={false} />
+        </mesh>
+      </group>
+
+      {/* Thin angled orbital ice halo */}
+      <mesh ref={ringRef} rotation={[Math.PI / 2.25, 0.22, 0]}>
+        <torusGeometry args={[1.85, 0.015, 12, 96]} />
+        <meshBasicMaterial
+          color="#38bdf8"
+          transparent
+          opacity={0.72}
           toneMapped={false}
         />
       </mesh>
 
-      {/* Outer translucent violet energy shell */}
-      <mesh>
-        <icosahedronGeometry args={[0.88, 2]} />
-        <meshBasicMaterial
-          color="#7c3aed"
-          wireframe
-          transparent
-          opacity={0.38}
-        />
-      </mesh>
-
-      {/* Primary tilted ring */}
-      <mesh ref={ring1Ref} rotation={[Math.PI / 2.25, 0.2, 0]}>
-        <torusGeometry args={[1.65, 0.018, 12, 96]} />
-        <meshBasicMaterial
-          color="#ff7a18"
-          transparent
-          opacity={0.75}
-          toneMapped={false}
-        />
-      </mesh>
-
-      {/* Secondary wide violet orbital ring */}
-      <mesh ref={ring2Ref} rotation={[Math.PI / 2.6, -0.35, 0]}>
-        <torusGeometry args={[2.55, 0.014, 12, 96]} />
-        <meshBasicMaterial
-          color="#a78bfa"
-          transparent
-          opacity={0.55}
-          toneMapped={false}
-        />
-      </mesh>
-
-      <pointLight color="#ff7a18" intensity={5.2} distance={10} decay={2} />
+      <pointLight color="#38bdf8" intensity={6.5} distance={11} decay={2} />
       <pointLight
-        position={[-1.4, 1.1, 1.2]}
-        color="#7c3aed"
-        intensity={4.5}
-        distance={10}
+        position={[0, 1.1, 0.8]}
+        color="#2563eb"
+        intensity={4.2}
+        distance={9}
         decay={2}
       />
     </group>
   );
 }
 
-function OrbitingItems({
+interface ShardSpec {
+  angle: number;
+  radius: number;
+  y: number;
+  scale: number;
+  speed: number;
+  kind: "shard" | "cube";
+  scatter: number;
+}
+
+function CrystallineCluster({
   scrollProgressRef,
   isMobile,
 }: {
   scrollProgressRef: MutableRefObject<number>;
   isMobile: boolean;
 }) {
-  const itemRefs = useRef<(THREE.Group | null)[]>([]);
-  const orbitGroupRef = useRef<THREE.Group>(null);
+  const groupRef = useRef<THREE.Group>(null);
+  const itemRefs = useRef<(THREE.Mesh | null)[]>([]);
   const { pointer } = useThree();
-  const smoothedScroll = useRef(0);
+  const smoothed = useRef(0);
 
-  const items: OrbitItemConfig[] = useMemo(
+  const specs: ShardSpec[] = useMemo(
     () => [
-      {
-        id: "books",
-        angle: 0.2,
-        radius: 2.35,
-        yOffset: 0.95,
-        speed: 1.2,
-        rotSpeed: 0.35,
-        scatterScale: 4.8,
-        node: <BooksModel />,
-      },
-      {
-        id: "laptop",
-        angle: 1.25,
-        radius: 2.6,
-        yOffset: -0.55,
-        speed: 1.05,
-        rotSpeed: 0.28,
-        scatterScale: 5.2,
-        node: <LaptopModel />,
-      },
-      {
-        id: "calculator",
-        angle: 2.35,
-        radius: 2.25,
-        yOffset: 1.15,
-        speed: 1.45,
-        rotSpeed: 0.42,
-        scatterScale: 4.6,
-        node: <CalculatorModel />,
-      },
-      {
-        id: "cycle",
-        angle: 3.4,
-        radius: 2.75,
-        yOffset: -0.35,
-        speed: 0.95,
-        rotSpeed: 0.24,
-        scatterScale: 5.6,
-        node: <CycleModel />,
-      },
-      {
-        id: "backpack",
-        angle: 4.45,
-        radius: 2.4,
-        yOffset: 0.72,
-        speed: 1.3,
-        rotSpeed: 0.32,
-        scatterScale: 4.9,
-        node: <BackpackModel />,
-      },
-      {
-        id: "box",
-        angle: 5.45,
-        radius: 2.5,
-        yOffset: -1.0,
-        speed: 1.15,
-        rotSpeed: 0.38,
-        scatterScale: 5.1,
-        node: <CardboardBoxModel />,
-      },
+      { angle: 0.2, radius: 2.35, y: 0.95, scale: 0.56, speed: 1.1, kind: "shard", scatter: 4.5 },
+      { angle: 1.1, radius: 2.75, y: -0.65, scale: 0.48, speed: 0.95, kind: "cube", scatter: 5.0 },
+      { angle: 2.05, radius: 2.2, y: 1.25, scale: 0.52, speed: 1.35, kind: "shard", scatter: 4.2 },
+      { angle: 3.1, radius: 2.85, y: -0.25, scale: 0.44, speed: 1.0, kind: "cube", scatter: 5.2 },
+      { angle: 4.2, radius: 2.4, y: 0.65, scale: 0.6, speed: 1.2, kind: "shard", scatter: 4.6 },
+      { angle: 5.2, radius: 2.65, y: -1.05, scale: 0.5, speed: 1.15, kind: "cube", scatter: 4.9 },
     ],
     []
   );
@@ -198,71 +155,73 @@ function OrbitingItems({
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const t = state.clock.getElapsedTime();
-
-    smoothedScroll.current = THREE.MathUtils.lerp(
-      smoothedScroll.current,
+    smoothed.current = THREE.MathUtils.lerp(
+      smoothed.current,
       scrollProgressRef.current,
-      dt * 4.8
+      dt * 4.5
     );
-    const p = smoothedScroll.current;
+    const p = smoothed.current;
 
-    // Gentle cursor parallax on the whole orbit cluster
-    if (orbitGroupRef.current) {
-      const targetRotY = pointer.x * (isMobile ? 0.12 : 0.38);
-      const targetRotX = -pointer.y * (isMobile ? 0.08 : 0.24);
-      orbitGroupRef.current.rotation.y = THREE.MathUtils.lerp(
-        orbitGroupRef.current.rotation.y,
+    if (groupRef.current) {
+      const targetRotY = pointer.x * (isMobile ? 0.1 : 0.34);
+      const targetRotX = -pointer.y * (isMobile ? 0.06 : 0.22);
+      groupRef.current.rotation.y = THREE.MathUtils.lerp(
+        groupRef.current.rotation.y,
         targetRotY,
         dt * 3.0
       );
-      orbitGroupRef.current.rotation.x = THREE.MathUtils.lerp(
-        orbitGroupRef.current.rotation.x,
+      groupRef.current.rotation.x = THREE.MathUtils.lerp(
+        groupRef.current.rotation.x,
         targetRotX,
         dt * 3.0
       );
     }
 
-    // Update each object's orbit, sin-wave bob, gentle spin, and scroll scatter
-    items.forEach((item, idx) => {
-      const g = itemRefs.current[idx];
-      if (!g) return;
-
-      const currentAngle = item.angle + t * 0.16;
-      const radialBase = item.radius + p * item.scatterScale;
-
-      const x = Math.cos(currentAngle) * radialBase;
-      const z = Math.sin(currentAngle) * (radialBase * 0.72);
-      const y =
-        item.yOffset +
-        Math.sin(t * item.speed + idx * 1.1) * 0.22 +
-        Math.sign(item.yOffset || 1) * p * 2.2;
-
-      g.position.set(x, y, z);
-      g.rotation.y = t * item.rotSpeed + p * 1.4;
-      g.rotation.x = Math.sin(t * 0.7 + idx) * 0.14;
-      g.rotation.z = Math.cos(t * 0.6 + idx) * 0.1;
+    specs.forEach((s, idx) => {
+      const mesh = itemRefs.current[idx];
+      if (!mesh) return;
+      const a = s.angle + t * 0.16;
+      const r = s.radius + p * s.scatter;
+      mesh.position.set(
+        Math.cos(a) * r,
+        s.y + Math.sin(t * s.speed + idx) * 0.2 + Math.sign(s.y || 1) * p * 1.8,
+        Math.sin(a) * (r * 0.72)
+      );
+      mesh.rotation.y = t * 0.32 + idx * 0.5;
+      mesh.rotation.x = Math.sin(t * 0.55 + idx) * 0.35;
     });
   });
 
-  // Shift focal center right (~8-10% further right) on desktop for clean headline breathing space.
-  // On mobile, keep it centered behind and slightly lower than the text.
-  const anchorX = isMobile ? 0 : 3.25;
-  const anchorY = isMobile ? -0.65 : 0.1;
+  const anchorX = isMobile ? 0 : 2.95;
+  const anchorY = isMobile ? -0.6 : 0.05;
 
   return (
-    <group ref={orbitGroupRef} position={[anchorX, anchorY, 0]}>
-      <CentralOrb scrollProgressRef={scrollProgressRef} />
+    <group ref={groupRef} position={[anchorX, anchorY, 0]} scale={isMobile ? 0.68 : 0.96}>
+      <CryoLootBox scrollProgressRef={scrollProgressRef} />
 
-      {items.map((item, idx) => (
-        <group
-          key={item.id}
+      {specs.map((s, idx) => (
+        <mesh
+          key={idx}
           ref={(el) => {
             itemRefs.current[idx] = el;
           }}
-          scale={isMobile ? 0.68 : 0.92}
+          scale={s.scale}
         >
-          {item.node}
-        </group>
+          {s.kind === "shard" ? (
+            <octahedronGeometry args={[0.9, 0]} />
+          ) : (
+            <boxGeometry args={[0.85, 0.85, 0.85]} />
+          )}
+          <meshPhysicalMaterial
+            color={s.kind === "shard" ? "#7dd3fc" : "#1d4ed8"}
+            metalness={0.28}
+            roughness={0.12}
+            clearcoat={1}
+            clearcoatRoughness={0.06}
+            emissive={s.kind === "shard" ? "#0ea5e9" : "#1e40af"}
+            emissiveIntensity={s.kind === "shard" ? 0.28 : 0.18}
+          />
+        </mesh>
       ))}
     </group>
   );
@@ -288,14 +247,14 @@ function ScrollCameraRig({
     const p = smoothed.current;
 
     const baseZ = isMobile ? 10.2 : 8.4;
-    const targetZ = THREE.MathUtils.lerp(baseZ, 3.6, p);
-    const targetX = pointer.x * (isMobile ? 0.18 : 0.55);
-    const targetY = 0.25 + pointer.y * (isMobile ? 0.12 : 0.35);
+    const targetZ = THREE.MathUtils.lerp(baseZ, 3.8, p);
+    const targetX = pointer.x * (isMobile ? 0.15 : 0.5);
+    const targetY = 0.2 + pointer.y * (isMobile ? 0.1 : 0.3);
 
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetX, dt * 3.2);
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, dt * 3.2);
+    camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetX, dt * 3.0);
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, dt * 3.0);
     camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetZ, dt * 3.8);
-    camera.lookAt(isMobile ? 0 : 1.05, isMobile ? -0.15 : 0.08, 0);
+    camera.lookAt(isMobile ? 0 : 1.0, isMobile ? -0.15 : 0.05, 0);
   });
 
   return null;
@@ -308,56 +267,70 @@ export default function HeroScene3D({
 }: HeroScene3DProps) {
   return (
     <Canvas
-      camera={{ position: [0, 0.25, isMobile ? 10.2 : 8.4], fov: 44 }}
-      dpr={isMobile ? [1, 1.25] : [1, 1.6]}
+      camera={{ position: [0, 0.2, isMobile ? 10.2 : 8.4], fov: 44 }}
+      dpr={isMobile ? [1, 1.25] : [1, 1.75]}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       className="h-full w-full"
     >
-      {/* Subtle depth fog matching dark hero background */}
-      <fog attach="fog" args={["#0a0a0f", 7, 19]} />
+      {/* Volumetric-style icy navy depth fog */}
+      <fog attach="fog" args={["#04070f", 7, 20]} />
 
-      {/* Soft violet + orange rim lighting */}
-      <ambientLight intensity={0.42} color="#ddd6fe" />
-      <directionalLight position={[6, 5, 4]} intensity={1.85} color="#ff7a18" />
-      <directionalLight position={[-6, 3, -3]} intensity={1.45} color="#7c3aed" />
-      <hemisphereLight args={["#7c3aed", "#0a0a0f", 0.5]} />
+      {/* Procedural environment map for glossy crystalline reflections */}
+      <Environment resolution={128} frames={1}>
+        <Lightformer
+          form="ring"
+          intensity={2.4}
+          color="#38bdf8"
+          position={[0, 6, 2]}
+          rotation={[Math.PI / 2, 0, 0]}
+          scale={12}
+        />
+        <Lightformer
+          form="rect"
+          intensity={2}
+          color="#2563eb"
+          position={[-6, 2, -2]}
+          rotation={[0, Math.PI / 2, 0]}
+          scale={[8, 6, 1]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.6}
+          color="#e0f2fe"
+          position={[6, 4, 4]}
+          rotation={[0, -Math.PI / 2, 0]}
+          scale={[6, 6, 1]}
+        />
+      </Environment>
 
-      <ScrollCameraRig
-        scrollProgressRef={scrollProgressRef}
-        isMobile={isMobile}
-      />
+      <ambientLight intensity={0.38} color="#bae6fd" />
+      <directionalLight position={[6, 5, 4]} intensity={1.8} color="#e0f2fe" />
+      <directionalLight position={[-6, 3, -4]} intensity={1.4} color="#38bdf8" />
 
-      <OrbitingItems
-        scrollProgressRef={scrollProgressRef}
-        isMobile={isMobile}
-      />
+      <ScrollCameraRig scrollProgressRef={scrollProgressRef} isMobile={isMobile} />
+      <CrystallineCluster scrollProgressRef={scrollProgressRef} isMobile={isMobile} />
 
-      {/* Glowing background particles */}
+      {/* Drifting snow-like ice particles */}
       <Sparkles
-        count={isMobile ? 28 : 84}
+        count={isMobile ? 28 : 96}
         scale={[14, 7, 9]}
         size={isMobile ? 1.4 : 1.9}
-        speed={0.28}
-        opacity={0.58}
-        color="#c4b5fd"
+        speed={0.22}
+        opacity={0.72}
+        color="#e0f2fe"
       />
       <Sparkles
-        count={isMobile ? 14 : 42}
+        count={isMobile ? 14 : 46}
         scale={[12, 6, 8]}
         size={isMobile ? 1.2 : 1.7}
-        speed={0.24}
-        opacity={0.52}
-        color="#ff9b54"
+        speed={0.18}
+        opacity={0.55}
+        color="#38bdf8"
       />
 
-      {/* Subtle selective bloom on desktop only */}
       {enableBloom && (
         <EffectComposer multisampling={0}>
-          <Bloom
-            mipmapBlur
-            luminanceThreshold={0.9}
-            intensity={0.48}
-          />
+          <Bloom mipmapBlur luminanceThreshold={0.92} intensity={0.42} />
         </EffectComposer>
       )}
     </Canvas>

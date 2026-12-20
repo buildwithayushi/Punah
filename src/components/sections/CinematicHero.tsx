@@ -153,29 +153,29 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
       id="hero"
       ref={heroSectionRef}
       style={{ isolation: "isolate", transform: "translateZ(0)" }}
-      className="relative flex h-[100svh] w-full items-center overflow-hidden bg-[#0a0a0f]"
+      className="relative flex h-[100svh] w-full items-center overflow-hidden bg-[#04070f]"
     >
-      {/* Subtle atmospheric blend of the uploaded iconic campus photo */}
+      {/* Frosted midnight-navy radial glow backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#0a0a0f]"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#04070f]"
       >
         <img
           src={campusRefImg}
           alt=""
-          className="h-full w-full object-cover object-right opacity-[0.12] scale-105"
-          style={{ filter: "blur(3px) grayscale(0.75) contrast(1.1)" }}
+          className="h-full w-full object-cover object-right opacity-[0.08] scale-105"
+          style={{ filter: "blur(4px) grayscale(1) contrast(1.15)" }}
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 68% 62% at 72% 48%, rgba(124, 58, 237, 0.28), transparent 65%), radial-gradient(ellipse 46% 44% at 82% 72%, rgba(255, 122, 24, 0.2), transparent 65%), radial-gradient(ellipse 55% 55% at 15% 25%, rgba(124, 58, 237, 0.14), transparent 70%)",
+              "radial-gradient(ellipse 68% 62% at 72% 48%, rgba(56, 189, 248, 0.26), transparent 65%), radial-gradient(ellipse 46% 44% at 82% 72%, rgba(37, 99, 235, 0.24), transparent 65%), radial-gradient(ellipse 55% 55% at 15% 25%, rgba(14, 165, 233, 0.14), transparent 70%)",
           }}
         />
-        {/* Deep dark fade behind center-left copy for razor-sharp readability */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0f]/95 via-[#0a0a0f]/60 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0f] via-transparent to-[#0a0a0f]/55" />
+        {/* Deep navy fade behind center-left copy for razor-sharp readability */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#04070f]/95 via-[#04070f]/60 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#04070f] via-transparent to-[#04070f]/55" />
       </div>
 
       {/* Interactive 3D Scene (fades out & unmounts when off-screen) */}

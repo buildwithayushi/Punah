@@ -7,82 +7,112 @@ interface PreloaderProps {
   onComplete: () => void;
 }
 
+const SESSION_KEY = "spotdeal_intro_seen";
+
+/**
+ * Short (< 2.2s), skippable, once-per-session loot-box opening intro.
+ * Uses a clean crystalline lid-lift animation to reveal the hero.
+ */
 export function Preloader({ onComplete }: PreloaderProps) {
   const reduced = usePrefersReducedMotion();
-  const [progress, setProgress] = useState(reduced ? 100 : 0);
-  const [visible, setVisible] = useState(!reduced);
+  const [phase, setPhase] = useState<"closed" | "opening" | "done">(() => {
+    if (reduced) return "done";
+    try {
+      return window.sessionStorage.getItem(SESSION_KEY) ? "done" : "closed";
+    } catch {
+      return "closed";
+    }
+  });
+
+  const finish = () => {
+    try {
+      window.sessionStorage.setItem(SESSION_KEY, "1");
+    } catch {
+      // ignore storage errors
+    }
+    setPhase("done");
+    onComplete();
+  };
 
   useEffect(() => {
-    if (reduced) {
+    if (phase === "done") {
       onComplete();
       return;
     }
 
-    const start = performance.now();
-    const duration = 1150;
-    let rafId = 0;
+    const t1 = window.setTimeout(() => setPhase("opening"), 650);
+    const t2 = window.setTimeout(() => finish(), 1850);
 
-    const tick = (now: number) => {
-      const elapsed = now - start;
-      const t = Math.min(elapsed / duration, 1);
-      // Smooth ease-out cubic progression
-      const eased = 1 - Math.pow(1 - t, 3);
-      setProgress(Math.round(eased * 100));
-
-      if (t < 1) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        window.setTimeout(() => {
-          setVisible(false);
-          onComplete();
-        }, 220);
-      }
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
     };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [reduced, onComplete]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <AnimatePresence>
-      {visible && (
+      {phase !== "done" && (
         <motion.div
-          key="preloader"
-          initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
+          key="cryo-intro"
+          initial={{ opacity: 1 }}
           exit={{
-            clipPath: "inset(0% 0% 100% 0%)",
-            transition: { duration: 0.72, ease: [0.76, 0, 0.24, 1] },
+            opacity: 0,
+            transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
           }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0a0a0f]"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#04070f]"
           aria-live="polite"
-          aria-label="Loading experience"
+          aria-label="Opening SpotDeal"
         >
-          {/* Ambient center glow */}
-          <div
+          {/* Ambient ice burst glow */}
+          <motion.div
             aria-hidden="true"
-            className="pointer-events-none absolute h-72 w-72 rounded-full bg-[#7c3aed]/20 blur-[100px]"
+            animate={
+              phase === "opening"
+                ? { scale: 1.9, opacity: 0.85 }
+                : { scale: 1, opacity: 0.35 }
+            }
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute h-64 w-64 rounded-full bg-[#38bdf8]/40 blur-[100px]"
           />
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex flex-col items-center gap-6"
-          >
+          {/* Minimal CSS Loot-Box Opening Motif */}
+          <div className="relative z-10 flex flex-col items-center gap-7">
+            <div className="relative h-24 w-24">
+              {/* Lid lifts open */}
+              <motion.div
+                animate={
+                  phase === "opening"
+                    ? { y: -26, rotateX: 55, opacity: 0.85 }
+                    : { y: 0, rotateX: 0, opacity: 1 }
+                }
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-x-0 top-1 h-7 rounded-t-xl border border-[#7dd3fc]/60 bg-gradient-to-b from-[#1e3a8a] to-[#0c1e3e] shadow-[0_0_24px_rgba(56,189,248,0.45)]"
+              />
+              {/* Glowing core seam */}
+              <motion.div
+                animate={
+                  phase === "opening"
+                    ? { scale: 1.25, opacity: 1 }
+                    : { scale: 0.9, opacity: 0.65 }
+                }
+                transition={{ duration: 0.55 }}
+                className="absolute inset-x-2 top-7 h-3 rounded-full bg-[#e0f2fe] blur-[3px]"
+              />
+              {/* Base box */}
+              <div className="absolute inset-x-0 bottom-0 h-16 rounded-b-xl border border-[#38bdf8]/45 bg-gradient-to-b from-[#0b1936] to-[#060d1f] shadow-[inset_0_1px_0_rgba(224,242,254,0.2)]" />
+            </div>
+
             <Wordmark size="lg" />
 
-            <div className="flex flex-col items-center gap-3 w-56">
-              <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/10">
-                <div
-                  className="h-full bg-gradient-to-r from-[#7c3aed] to-[#ff7a18] transition-all duration-75"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-              <span className="font-display text-sm font-semibold tabular-nums tracking-[0.2em] text-[#a1a1aa]">
-                {String(progress).padStart(3, "0")}%
-              </span>
-            </div>
-          </motion.div>
+            <button
+              type="button"
+              onClick={finish}
+              className="rounded-full border border-[#bae6fd]/20 bg-[#0c162a]/70 px-4 py-1.5 text-xs font-medium text-[#bae6fd] backdrop-blur-md transition-colors hover:border-[#38bdf8]/50 hover:text-white"
+            >
+              Skip intro
+            </button>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
