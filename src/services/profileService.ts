@@ -14,6 +14,12 @@ export interface DashboardCounts {
   openRequests: number;
 }
 
+export interface ReservationCounterpart {
+  id: string;
+  name: string;
+  hostel: string | null;
+}
+
 export interface ReservationItem {
   id: string;
   listingId: string;
@@ -25,6 +31,8 @@ export interface ReservationItem {
   expiresAt: string;
   createdAt: string;
   listing: Listing | null;
+  /** The other party (the buyer, seen from the seller's side). */
+  counterpart: ReservationCounterpart | null;
 }
 
 function client() {
@@ -114,6 +122,31 @@ export async function getMyReservations(): Promise<ReservationItem[]> {
   const listings = listingIds.length > 0 ? await getListings({ ids: listingIds, showSold: true }) : [];
   const byId = new Map(listings.map((l) => [l.id, l]));
 
+  // The buyer's name + hostel, so a seller can see WHO reserved their item.
+  const buyerIds = Array.from(
+    new Set(rows.filter((r) => r.buyer_id !== userId).map((r) => r.buyer_id))
+  );
+  const counterpartById = new Map<string, ReservationCounterpart>();
+  if (buyerIds.length > 0) {
+    const { data: profs, error: profErr } = await sb
+      .from("profiles")
+      .select("id, name, hostel:hostels(name)")
+      .in("id", buyerIds);
+    if (profErr) throw profErr;
+    for (const p of (profs ?? []) as unknown as {
+      id: string;
+      name: string | null;
+      hostel: { name: string } | { name: string }[] | null;
+    }[]) {
+      const hostel = Array.isArray(p.hostel) ? p.hostel[0] : p.hostel;
+      counterpartById.set(p.id, {
+        id: p.id,
+        name: p.name ?? "SpotDeal user",
+        hostel: hostel?.name ?? null,
+      });
+    }
+  }
+
   return rows.map((row) => ({
     id: row.id,
     listingId: row.listing_id,
@@ -125,5 +158,6 @@ export async function getMyReservations(): Promise<ReservationItem[]> {
     expiresAt: row.expires_at,
     createdAt: row.created_at,
     listing: byId.get(row.listing_id) ?? null,
+    counterpart: counterpartById.get(row.buyer_id) ?? null,
   }));
 }

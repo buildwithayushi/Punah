@@ -133,23 +133,33 @@ export interface ProfileSummary {
   id: string;
   name: string;
   avatarUrl: string | null;
+  hostelName: string | null;
 }
 
-/** Public-safe profile fields (name + avatar) for the counterpart in a deal. */
+/** Public-safe profile fields (name + hostel + avatar) for the counterpart in
+ *  a deal. */
 export async function getProfileSummary(
   userId: string
 ): Promise<ProfileSummary | null> {
   const sb = client();
   const { data, error } = await sb
     .from("profiles")
-    .select("id, name, avatar_url")
+    .select("id, name, avatar_url, hostel:hostels(name)")
     .eq("id", userId)
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
+  const row = data as unknown as {
+    id: string;
+    name: string | null;
+    avatar_url: string | null;
+    hostel: { name: string } | { name: string }[] | null;
+  };
+  const hostel = Array.isArray(row.hostel) ? row.hostel[0] : row.hostel;
   return {
-    id: data.id as string,
-    name: (data.name as string) ?? "SpotDeal user",
-    avatarUrl: (data.avatar_url as string) ?? null,
+    id: row.id,
+    name: row.name ?? "SpotDeal user",
+    avatarUrl: row.avatar_url ?? null,
+    hostelName: hostel?.name ?? null,
   };
 }

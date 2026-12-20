@@ -152,6 +152,8 @@ export function DashboardPage() {
   const activeReservations = reservations.filter(
     (r) => r.status === "active" && new Date(r.expiresAt).getTime() > nowMs
   );
+  // Latest live hold per listing, for the "reserved" rows in My Listings.
+  const activeResByListing = new Map(activeReservations.map((r) => [r.listingId, r]));
   const staleChecks = notifications.filter(
     (n) => n.type === "listing_still_available_check" && !n.read && n.listingId
   );
@@ -183,6 +185,11 @@ export function DashboardPage() {
           </aside>
 
           <div className="flex-1 min-w-0">
+            {actionError && (
+              <p className="mb-4 rounded-xl border border-[#ef4444]/40 bg-[#ef4444]/10 px-4 py-2.5 text-xs text-[#fca5a5]">
+                {actionError}
+              </p>
+            )}
             {tab === "Overview" && (
               <div className="space-y-6">
                 <div>
@@ -222,12 +229,6 @@ export function DashboardPage() {
                   />
                   <CountCard label="Open requests" value={counts.openRequests} />
                 </div>
-
-                {actionError && (
-                  <p className="rounded-xl border border-[#ef4444]/40 bg-[#ef4444]/10 px-4 py-2.5 text-xs text-[#fca5a5]">
-                    {actionError}
-                  </p>
-                )}
 
                 {hasActions && (
                   <div className="rounded-2xl border border-[#ff7a18]/35 bg-[#ff7a18]/[0.07] p-5">
@@ -413,71 +414,142 @@ export function DashboardPage() {
                     }}
                   />
                 ) : (
-                  listings.map((item) => (
+                  listings.map((item) => {
+                    const res = activeResByListing.get(item.id);
+                    return (
                     <div
                       key={item.id}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#12121a] p-4"
+                      className="rounded-2xl border border-white/10 bg-[#12121a] p-4"
                     >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <Link
-                            to={`/listing/${item.id}`}
-                            className="truncate font-display text-base font-bold text-[#f5f5f7] hover:text-[#c4b5fd]"
-                          >
-                            {item.title}
-                          </Link>
-                          <StatusBadge status={item.status} />
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <Link
+                              to={`/listing/${item.id}`}
+                              className="truncate font-display text-base font-bold text-[#f5f5f7] hover:text-[#c4b5fd]"
+                            >
+                              {item.title}
+                            </Link>
+                            <StatusBadge status={item.status} />
+                          </div>
+                          <p className="mt-1 text-xs text-[#a1a1aa] inline-flex items-center gap-1">
+                            ₹{item.price}
+                            <span aria-hidden="true">·</span>
+                            <MapPin className="h-3 w-3 text-[#ff7a18]" />
+                            {item.pickupPoint}
+                          </p>
                         </div>
-                        <p className="mt-1 text-xs text-[#a1a1aa] inline-flex items-center gap-1">
-                          ₹{item.price}
-                          <span aria-hidden="true">·</span>
-                          <MapPin className="h-3 w-3 text-[#ff7a18]" />
-                          {item.pickupPoint}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {item.status !== "sold" && (
+                            <>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() =>
+                                  handleTogglePause(item.id, item.status !== "paused")
+                                }
+                              >
+                                {item.status === "paused" ? (
+                                  <>
+                                    <Play className="h-3.5 w-3.5" />
+                                    Resume
+                                  </>
+                                ) : (
+                                  <>
+                                    <Pause className="h-3.5 w-3.5" />
+                                    Pause
+                                  </>
+                                )}
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleMarkSold(item.id)}
+                              >
+                                <Check className="h-3.5 w-3.5" />
+                                Mark sold
+                              </Button>
+                            </>
+                          )}
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            aria-label={`Delete ${item.title}`}
+                            onClick={() => handleDelete(item.id)}
+                          >
+                            <Trash2 className="h-3.5 w-3.5 text-[#f87171]" />
+                          </Button>
+                        </div>
                       </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        {item.status !== "sold" && (
-                          <>
+
+                      {/* Who reserved it + the seller's post-reservation actions. */}
+                      {item.status === "reserved" && res && (
+                        <div className="mt-3 rounded-xl border border-[#f59e0b]/35 bg-[#f59e0b]/10 p-3">
+                          <p className="text-xs text-[#fde68a]">
+                            Reserved by {res.counterpart?.name ?? "a buyer"}
+                            {res.counterpart?.hostel
+                              ? ` · ${res.counterpart.hostel}`
+                              : ""}
+                          </p>
+                          <p className="mt-1 text-[11px] text-[#d4d4d8]">
+                            Meet: {res.meetupPoint || item.pickupPoint || "to confirm"}
+                            {res.meetupTimeNote ? ` · ${res.meetupTimeNote}` : ""}
+                          </p>
+                          <div className="mt-2 flex flex-wrap gap-2">
                             <Button
-                              variant="ghost"
                               size="sm"
+                              variant="ghost"
+                              disabled={actionBusy !== null}
                               onClick={() =>
-                                handleTogglePause(item.id, item.status !== "paused")
+                                runAction(`rel-${res.id}`, () =>
+                                  releaseReservation(item.id)
+                                )
                               }
                             >
-                              {item.status === "paused" ? (
-                                <>
-                                  <Play className="h-3.5 w-3.5" />
-                                  Resume
-                                </>
-                              ) : (
-                                <>
-                                  <Pause className="h-3.5 w-3.5" />
-                                  Pause
-                                </>
-                              )}
+                              Release
                             </Button>
                             <Button
-                              variant="ghost"
                               size="sm"
-                              onClick={() => handleMarkSold(item.id)}
+                              variant="ghost"
+                              disabled={actionBusy !== null}
+                              onClick={() =>
+                                runAction(`ext-${res.id}`, () =>
+                                  extendReservation(item.id)
+                                )
+                              }
                             >
-                              <Check className="h-3.5 w-3.5" />
-                              Mark sold
+                              Extend 24h
                             </Button>
-                          </>
-                        )}
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          aria-label={`Delete ${item.title}`}
-                          onClick={() => handleDelete(item.id)}
-                        >
-                          <Trash2 className="h-3.5 w-3.5 text-[#f87171]" />
-                        </Button>
-                      </div>
+                            <Button
+                              size="sm"
+                              variant="gradient"
+                              disabled={actionBusy !== null}
+                              onClick={() =>
+                                runAction(`sold-${res.id}`, () =>
+                                  markListingSold(item.id, res.buyerId)
+                                )
+                              }
+                            >
+                              Mark sold to {res.counterpart?.name ?? "this buyer"}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={actionBusy !== null}
+                              onClick={() =>
+                                runAction(`soldout-${res.id}`, () =>
+                                  markListingSold(item.id, null)
+                                )
+                              }
+                            >
+                              Sold elsewhere
+                            </Button>
+                          </div>
+                        </div>
+                      )}
                     </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
             )}
@@ -566,24 +638,47 @@ export function DashboardPage() {
                 ) : (
                   <div className="space-y-3">
                     {reservations.map((r) => (
-                      <Link
+                      <div
                         key={r.id}
-                        to={`/listing/${r.listingId}`}
-                        className="block rounded-2xl border border-white/10 bg-[#12121a] p-4 hover:border-white/25 transition-colors"
+                        className="rounded-2xl border border-white/10 bg-[#12121a] p-4"
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="font-display text-base font-bold text-[#f5f5f7]">
-                            {r.listing?.title ?? "Listing"}
-                          </h3>
-                          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#d4d4d8]">
-                            {r.status}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-xs text-[#a1a1aa]">
-                          You are the {r.role} ·{" "}
-                          {r.meetupPoint ? `Meet: ${r.meetupPoint}` : "Meetup to confirm"}
-                        </p>
-                      </Link>
+                        <Link
+                          to={`/listing/${r.listingId}`}
+                          className="block hover:text-[#c4b5fd]"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="font-display text-base font-bold text-[#f5f5f7]">
+                              {r.listing?.title ?? "Listing"}
+                            </h3>
+                            <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#d4d4d8]">
+                              {r.status}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs text-[#a1a1aa]">
+                            You are the {r.role} ·{" "}
+                            {r.meetupPoint ? `Meet: ${r.meetupPoint}` : "Meetup to confirm"}
+                          </p>
+                        </Link>
+                        {/* Buyer confirms receipt after the seller marked it
+                            sold to them. */}
+                        {r.listing?.buyerConfirmPending && (
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            <Button
+                              size="sm"
+                              variant="gradient"
+                              disabled={actionBusy !== null}
+                              onClick={() =>
+                                runAction(`rcv-${r.id}`, () =>
+                                  confirmReceived(r.listingId)
+                                )
+                              }
+                            >
+                              <Check className="h-3.5 w-3.5" />
+                              Confirm received
+                            </Button>
+                          </div>
+                        )}
+                      </div>
                     ))}
                   </div>
                 )}

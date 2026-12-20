@@ -50,6 +50,9 @@ export interface Listing {
   status: ListingStatus;
   /** Buyer-facing status: an expired hold counts as available again. */
   effectiveStatus: string;
+  /** True when the signed-in viewer is the buyer this was sold to and the
+   *  seller is waiting for them to confirm they received it. */
+  buyerConfirmPending: boolean;
   reservedUntil?: string;
   pickupPoint: string;
   /** Public URLs of the ~400px thumbnails (used in feeds). */

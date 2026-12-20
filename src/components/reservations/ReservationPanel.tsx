@@ -92,6 +92,9 @@ export function ReservationPanel({
   const [counterpartName, setCounterpartName] = useState<string>(
     role === "buyer" ? listing.seller.name : "the buyer"
   );
+  const [counterpartHostel, setCounterpartHostel] = useState<string>(
+    role === "buyer" ? listing.seller.hostelName : ""
+  );
 
   const [chatOpen, setChatOpen] = useState(false);
   const [messages, setMessages] = useState<ReservationMessage[]>([]);
@@ -106,11 +109,15 @@ export function ReservationPanel({
   });
   const isExpired = remaining <= 0;
 
-  // Counterpart name (the seller already knows the buyer via profiles).
+  // Counterpart name + hostel (the seller already knows the buyer via profiles).
   useEffect(() => {
     if (role === "seller") {
       getProfileSummary(reservation.buyerId)
-        .then((p) => p && setCounterpartName(p.name))
+        .then((p) => {
+          if (!p) return;
+          setCounterpartName(p.name);
+          setCounterpartHostel(p.hostelName ?? "");
+        })
         .catch(() => {});
     }
   }, [role, reservation.buyerId]);
@@ -253,6 +260,7 @@ export function ReservationPanel({
         <p className="inline-flex items-center gap-1.5">
           <Store className="h-3.5 w-3.5 text-[#ff7a18]" />
           {role === "buyer" ? "Seller" : "Buyer"}: {counterpartName}
+          {counterpartHostel ? ` · ${counterpartHostel}` : ""}
         </p>
       </div>
 

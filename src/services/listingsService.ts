@@ -74,6 +74,7 @@ interface ListingViewRow {
   status: string;
   effective_status: string;
   reserved_until: string | null;
+  buyer_confirm_pending: boolean | null;
   created_at: string;
   seller_name: string | null;
   seller_avatar_url: string | null;
@@ -135,6 +136,7 @@ function rowToListing(row: ListingViewRow): Listing {
     condition: row.condition as ItemCondition,
     status: row.status as ListingStatus,
     effectiveStatus: row.effective_status,
+    buyerConfirmPending: row.buyer_confirm_pending === true,
     reservedUntil: row.reserved_until ?? undefined,
     pickupPoint: row.pickup_point ?? "",
     thumbImages: publicImageUrls(row.thumb_images),
