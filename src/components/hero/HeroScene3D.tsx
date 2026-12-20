@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { createVoxelTextures } from "./voxel/voxelTextures";
+import { VoxelPropsRing } from "./voxel/VoxelProps";
 
 interface HeroScene3DProps {
   scrollProgressRef: MutableRefObject<number>;
@@ -24,8 +24,6 @@ type BlockType =
   | "lantern"
   | "awningA"
   | "awningB";
-
-type VoxelCoord = [number, number, number, BlockType];
 
 const BLOCK_SIZE = 0.32;
 
@@ -241,137 +239,6 @@ function InstancedVoxelLayer({
   );
 }
 
-interface PropSpec {
-  id: string;
-  label: string;
-  tag: string;
-  pos: [number, number, number];
-  blocks: VoxelCoord[];
-}
-
-const VOXEL_PROPS: PropSpec[] = [
-  {
-    id: "books",
-    label: "Books",
-    tag: "₹200",
-    pos: [-3.1, 1.35, 1.4],
-    blocks: [
-      [0, 0, 0, "wallRed"],
-      [1, 0, 0, "wallRed"],
-      [0, 1, 0, "awningA"],
-      [1, 1, 0, "dome"],
-    ],
-  },
-  {
-    id: "calc",
-    label: "Calculator",
-    tag: "₹600",
-    pos: [3.2, 1.65, 1.1],
-    blocks: [
-      [0, 0, 0, "stone"],
-      [0, 1, 0, "stone"],
-      [0, 2, 0, "ice"],
-    ],
-  },
-  {
-    id: "kettle",
-    label: "Kettle",
-    tag: "Reserved",
-    pos: [2.95, 0.25, -1.9],
-    blocks: [
-      [0, 0, 0, "snow"],
-      [0, 1, 0, "snow"],
-      [1, 1, 0, "stone"],
-    ],
-  },
-  {
-    id: "laptop",
-    label: "Laptop",
-    tag: "Available",
-    pos: [-2.6, 0.45, -2.3],
-    blocks: [
-      [0, 0, 0, "stone"],
-      [1, 0, 0, "stone"],
-      [0, 1, -1, "ice"],
-      [1, 1, -1, "ice"],
-    ],
-  },
-  {
-    id: "backpack",
-    label: "Backpack",
-    tag: "₹450",
-    pos: [0.3, 2.55, 2.7],
-    blocks: [
-      [0, 0, 0, "wallPink"],
-      [0, 1, 0, "wallRed"],
-      [0, 0, 1, "awningA"],
-    ],
-  },
-];
-
-function FloatingVoxelProp({
-  spec,
-  index,
-  buildProgressRef,
-  materials,
-  geometry,
-  isMobile,
-}: {
-  spec: PropSpec;
-  index: number;
-  buildProgressRef: MutableRefObject<number>;
-  materials: Record<BlockType, THREE.Material>;
-  geometry: THREE.BoxGeometry;
-  isMobile: boolean;
-}) {
-  const ref = useRef<THREE.Group>(null);
-  const [hovered, setHovered] = useState(false);
-
-  useFrame((state) => {
-    if (!ref.current) return;
-    const t = state.clock.getElapsedTime();
-    const pop = THREE.MathUtils.clamp((buildProgressRef.current - 0.35 - index * 0.08) / 0.4, 0, 1);
-    const ease = 1 - Math.pow(1 - pop, 3);
-
-    ref.current.position.set(
-      spec.pos[0] * ease,
-      spec.pos[1] * ease + Math.sin(t * 1.4 + index * 1.2) * 0.14 + (hovered ? 0.22 : 0),
-      spec.pos[2] * ease
-    );
-    ref.current.rotation.y = t * 0.45 + index;
-    ref.current.scale.setScalar(0.01 + ease * (isMobile ? 0.72 : 0.92));
-  });
-
-  return (
-    <group
-      ref={ref}
-      onPointerOver={(e) => {
-        e.stopPropagation();
-        setHovered(true);
-      }}
-      onPointerOut={() => setHovered(false)}
-    >
-      {spec.blocks.map(([bx, by, bz, bt], i) => (
-        <mesh
-          key={i}
-          geometry={geometry}
-          material={materials[bt]}
-          position={[bx * 0.24, by * 0.24, bz * 0.24]}
-          scale={0.75}
-        />
-      ))}
-
-      {hovered && !isMobile && (
-        <Html center distanceFactor={9} position={[0.1, 0.75, 0]}>
-          <div className="pointer-events-none whitespace-nowrap rounded-full border border-[#38bdf8]/45 bg-[#04070f]/90 px-2.5 py-0.5 text-[11px] font-semibold text-[#e0f2fe] shadow-lg backdrop-blur-md">
-            {spec.label} · {spec.tag}
-          </div>
-        </Html>
-      )}
-    </group>
-  );
-}
-
 function CubeSnowfall({ count }: { count: number }) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
@@ -528,20 +395,22 @@ function VoxelWorld({
     }
 
     // Scroll-scrubbed camera dolly
-    const baseZ = isMobile ? 10.6 : 8.8;
-    camera.position.z = THREE.MathUtils.lerp(camera.position.z, THREE.MathUtils.lerp(baseZ, 4.9, p), dt * 3.5);
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, THREE.MathUtils.lerp(2.7, 1.4, p), dt * 3.5);
-    camera.lookAt(isMobile ? 0 : 1.05, isMobile ? -0.25 : 0.25, 0);
+    const baseZ = isMobile ? 11.2 : 9.4;
+    camera.position.z = THREE.MathUtils.lerp(camera.position.z, THREE.MathUtils.lerp(baseZ, 5.2, p), dt * 3.5);
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, THREE.MathUtils.lerp(2.8, 1.45, p), dt * 3.5);
+    camera.lookAt(isMobile ? 0 : 1.15, isMobile ? -0.35 : 0.25, 0);
   });
 
-  const anchorX = isMobile ? 0 : 2.35;
+  // Shifted cleanly right on desktop so the island never overlaps headline/subtitle/buttons
+  const anchorX = isMobile ? 0 : 3.35;
+  const islandScale = isMobile ? 0.78 : 0.88;
 
   return (
     <>
       <BlockyClouds />
       <CubeSnowfall count={isMobile ? 45 : 130} />
 
-      <group ref={islandGroupRef} position={[anchorX, -0.35, 0]}>
+      <group ref={islandGroupRef} position={[anchorX, -0.35, 0]} scale={islandScale}>
         {(Object.keys(grouped) as BlockType[]).map((type) => (
           <InstancedVoxelLayer
             key={type}
@@ -556,18 +425,8 @@ function VoxelWorld({
         <pointLight position={[-0.95, 0.95, 0.65]} color="#ff9f43" intensity={5.5} distance={7} decay={2} />
         <pointLight position={[-0.3, 2.9, -0.3]} color="#ffb86c" intensity={4.0} distance={6} decay={2} />
 
-        {/* Floating voxel marketplace props */}
-        {VOXEL_PROPS.map((spec, idx) => (
-          <FloatingVoxelProp
-            key={spec.id}
-            spec={spec}
-            index={idx}
-            buildProgressRef={buildProgressRef}
-            materials={materials}
-            geometry={geometry}
-            isMobile={isMobile}
-          />
-        ))}
+        {/* Recognizable floating voxel marketplace props with readable status cards */}
+        <VoxelPropsRing buildProgressRef={buildProgressRef} isMobile={isMobile} />
       </group>
     </>
   );
