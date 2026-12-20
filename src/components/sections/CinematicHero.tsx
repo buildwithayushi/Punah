@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, CheckCircle2, ChevronDown, Pause, Play, Plus, Radio, MessageSquareOff } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronDown, MoveHorizontal, Pause, Play, Plus, Radio, RotateCcw, MessageSquareOff } from "lucide-react";
 import campusRefImg from "@/assets/campus-ref.jpg";
 import { BRAND } from "@/config/brand";
 import { Button } from "@/components/ui/button";
@@ -58,6 +58,54 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
   const canvasLayerRef = useRef<HTMLDivElement>(null);
   const scrollIndicatorRef = useRef<HTMLDivElement>(null);
   const scrollProgressRef = useRef(0);
+  const userYawRef = useRef(0);
+  const dragStateRef = useRef<{ active: boolean; startX: number; startYaw: number }>({
+    active: false,
+    startX: 0,
+    startYaw: 0,
+  });
+  const [dragging, setDragging] = useState(false);
+  const [hasRotated, setHasRotated] = useState(false);
+
+  const resetView = () => {
+    userYawRef.current = 0;
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    dragStateRef.current = {
+      active: true,
+      startX: e.clientX,
+      startYaw: userYawRef.current,
+    };
+    setDragging(true);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.active || paused || reduced) return;
+    const dx = e.clientX - dragStateRef.current.startX;
+    if (Math.abs(dx) > 6 && !hasRotated) setHasRotated(true);
+    userYawRef.current = dragStateRef.current.startYaw + dx * 0.008;
+  };
+
+  const handlePointerUp = () => {
+    dragStateRef.current.active = false;
+    setDragging(false);
+  };
+
+  const handleCanvasKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      setHasRotated(true);
+      userYawRef.current -= 0.25;
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      setHasRotated(true);
+      userYawRef.current += 0.25;
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      resetView();
+    }
+  };
 
   // Split-text entrance animation once preloader finishes
   useEffect(() => {
@@ -199,10 +247,22 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
         <div className="absolute inset-0 bg-gradient-to-t from-[#04070f] via-transparent to-[#04070f]/55" />
       </div>
 
-      {/* Interactive 3D Scene (fades out & unmounts when off-screen) */}
+      {/* Interactive 3D Scene (drag horizontally to rotate, vertical scroll still works) */}
       <div
         ref={canvasLayerRef}
-        className="absolute inset-0 z-[2] pointer-events-auto will-change-transform"
+        tabIndex={0}
+        role="region"
+        aria-label="Interactive 3D campus island. Use the left and right arrow keys to rotate, Home to reset"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerLeave={handlePointerUp}
+        onDoubleClick={resetView}
+        onKeyDown={handleCanvasKeyDown}
+        style={{ touchAction: "pan-y" }}
+        className={`absolute inset-0 z-[2] pointer-events-auto will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4ade80] ${
+          dragging ? "cursor-grabbing" : "cursor-grab"
+        }`}
       >
         {heroActive && (
           <Suspense fallback={null}>
@@ -211,6 +271,7 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
               isMobile={isMobile}
               enableBloom={!isMobile && !reduced}
               paused={paused || reduced}
+              userYawRef={userYawRef}
             />
           </Suspense>
         )}
@@ -320,20 +381,39 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
         <ChevronDown className="h-3.5 w-3.5 -mt-1.5 text-[#ff9f43] animate-bounce" />
       </div>
 
-      {/* Round Pause / Play Button (session-persisted) */}
-      <button
-        type="button"
-        onClick={togglePause}
-        aria-label={paused ? "Play hero animation" : "Pause hero animation"}
-        title={paused ? "Play animation" : "Pause animation"}
-        className="absolute bottom-6 left-5 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#0a0a0f]/75 text-[#e2e8f0] backdrop-blur-md transition-colors hover:border-[#ff9f43]/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f43]"
-      >
-        {paused ? (
-          <Play className="h-3.5 w-3.5 ml-0.5" aria-hidden="true" />
-        ) : (
-          <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+      {/* Bottom-left controls: Pause/Play + Reset View + subtle Drag hint */}
+      <div className="absolute bottom-6 left-5 z-20 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={togglePause}
+          aria-label={paused ? "Play hero animation" : "Pause hero animation"}
+          title={paused ? "Play animation" : "Pause animation"}
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#16181d]/80 text-[#e2e8f0] backdrop-blur-md transition-colors hover:border-[#ff9f43]/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f43]"
+        >
+          {paused ? (
+            <Play className="h-3.5 w-3.5 ml-0.5" aria-hidden="true" />
+          ) : (
+            <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={resetView}
+          aria-label="Reset island view"
+          title="Reset view"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#16181d]/80 text-[#e2e8f0] backdrop-blur-md transition-colors hover:border-[#4ade80]/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ade80]"
+        >
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+
+        {!hasRotated && !reduced && (
+          <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#16181d]/70 px-3 py-1 font-pixel text-[10px] text-[#cbd5e1] backdrop-blur-md pointer-events-none">
+            <MoveHorizontal className="h-3 w-3 text-[#ff9f43]" aria-hidden="true" />
+            Drag to rotate
+          </span>
         )}
-      </button>
+      </div>
 
       {/* Thin Segmented Scroll Progress Bar (orange to pink) */}
       <div

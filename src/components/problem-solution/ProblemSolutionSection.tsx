@@ -366,14 +366,14 @@ export function ProblemSolutionSection() {
         }}
       />
 
-      {/* Background Layer B: Calm icy-blue dawn glow */}
+      {/* Background Layer B: Warm golden-hour sunset glow */}
       <div
         ref={cleanBgRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 will-change-transform pixel-block-bg"
         style={{
           background:
-            "radial-gradient(ellipse 68% 60% at 68% 35%, rgba(56, 189, 248, 0.24), transparent 68%), radial-gradient(ellipse 52% 48% at 26% 74%, rgba(37, 99, 235, 0.22), transparent 68%), #04070f",
+            "radial-gradient(ellipse 68% 60% at 68% 35%, rgba(251, 146, 60, 0.24), transparent 68%), radial-gradient(ellipse 52% 48% at 26% 74%, rgba(236, 72, 153, 0.2), transparent 68%), #071521",
         }}
       />
 

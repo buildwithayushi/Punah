@@ -16,6 +16,7 @@ interface HeroScene3DProps {
   enableBloom: boolean;
   paused?: boolean;
   theme?: TimeOfDay;
+  userYawRef?: MutableRefObject<number>;
 }
 
 type BlockType =
@@ -375,11 +376,13 @@ function VoxelWorld({
   isMobile,
   paused = false,
   theme = TIME_OF_DAY,
+  userYawRef,
 }: {
   scrollProgressRef: MutableRefObject<number>;
   isMobile: boolean;
   paused?: boolean;
   theme?: TimeOfDay;
+  userYawRef?: MutableRefObject<number>;
 }) {
   const islandGroupRef = useRef<THREE.Group>(null);
   const buildProgressRef = useRef(0);
@@ -467,21 +470,24 @@ function VoxelWorld({
     );
     const p = smoothedScroll.current;
 
-    // Gentle island rotation + mouse parallax tilt (frozen when paused)
+    // Gentle island rotation + mouse parallax tilt + user drag yaw (frozen when paused)
     if (islandGroupRef.current && !paused) {
-      const targetRotY = -0.58 + Math.sin(t * 0.16) * 0.14 + pointer.x * 0.18 + p * 0.75;
+      const dragYaw = userYawRef?.current ?? 0;
+      const targetRotY =
+        -0.58 + Math.sin(t * 0.16) * 0.12 + pointer.x * 0.16 + p * 0.72 + dragYaw;
       const targetRotX = 0.08 - pointer.y * 0.08;
       islandGroupRef.current.rotation.y = THREE.MathUtils.lerp(
         islandGroupRef.current.rotation.y,
         targetRotY,
-        dt * 2.6
+        dt * 3.8
       );
       islandGroupRef.current.rotation.x = THREE.MathUtils.lerp(
         islandGroupRef.current.rotation.x,
         targetRotX,
         dt * 2.6
       );
-      islandGroupRef.current.position.y = (isMobile ? -0.95 : -0.35) + Math.sin(t * 0.9) * 0.12;
+      islandGroupRef.current.position.y =
+        (isMobile ? -0.95 : -0.35) + Math.sin(t * 0.9) * 0.12;
     }
 
     // Scroll-scrubbed camera dolly
@@ -531,6 +537,7 @@ export default function HeroScene3D({
   enableBloom,
   paused = false,
   theme = TIME_OF_DAY,
+  userYawRef,
 }: HeroScene3DProps) {
   const isGolden = theme === "golden";
   return (
@@ -558,6 +565,7 @@ export default function HeroScene3D({
         isMobile={isMobile}
         paused={paused}
         theme={theme}
+        userYawRef={userYawRef}
       />
 
       {enableBloom && (

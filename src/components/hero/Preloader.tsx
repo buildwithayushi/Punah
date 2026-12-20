@@ -9,7 +9,7 @@ interface PreloaderProps {
 }
 
 const SESSION_KEY = "spotdeal_intro_seen";
-const TOTAL_BLOCKS = 10;
+const TOTAL_BLOCKS = 12;
 
 function shouldForceReplay(): boolean {
   if (typeof window === "undefined") return false;
@@ -20,11 +20,6 @@ function shouldForceReplay(): boolean {
   }
 }
 
-/**
- * Pixel-style voxel block loader synchronized with drei's `useProgress`
- * and a brief post-load hold so WebGL shaders finish compiling with no black flash.
- * Supports: Skip button, click/keypress skip, once-per-session, and `?intro=1` replay.
- */
 export function Preloader({ onComplete }: PreloaderProps) {
   const reduced = usePrefersReducedMotion();
   const { progress: dreiProgress, active } = useProgress();
@@ -50,19 +45,14 @@ export function Preloader({ onComplete }: PreloaderProps) {
     onComplete();
   }, [onComplete]);
 
-  // If skipped due to reduced-motion or returning session, notify immediately
   useEffect(() => {
-    if (phase === "done") {
-      onComplete();
-    }
+    if (phase === "done") onComplete();
   }, [phase, onComplete]);
 
-  // Smoothly advance pixel bar using real drei progress (with graceful fallback when no external textures load)
   useEffect(() => {
     if (phase !== "loading") return;
-
     const start = performance.now();
-    const minDuration = 850;
+    const minDuration = 950;
     let rafId = 0;
 
     const tick = (now: number) => {
@@ -82,14 +72,12 @@ export function Preloader({ onComplete }: PreloaderProps) {
     return () => cancelAnimationFrame(rafId);
   }, [phase, dreiProgress, active]);
 
-  // Beat timings: lid opens with glow -> fade smoothly into live hero
   useEffect(() => {
     if (phase !== "opening") return;
-    const t = window.setTimeout(finish, 1150);
+    const t = window.setTimeout(finish, 1100);
     return () => window.clearTimeout(t);
   }, [phase, finish]);
 
-  // Allow skipping via any key press
   useEffect(() => {
     if (phase === "done") return;
     const onKey = (e: KeyboardEvent) => {
@@ -102,70 +90,80 @@ export function Preloader({ onComplete }: PreloaderProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, finish]);
 
+  const pct = Math.round(displayProgress);
   const filledBlocks = Math.round((displayProgress / 100) * TOTAL_BLOCKS);
+  const statusLine =
+    phase === "opening"
+      ? "Opening the golden chest..."
+      : pct < 45
+      ? "Lighting the campfire..."
+      : pct < 85
+      ? "Warming up campus..."
+      : "Stacking the last blocks...";
 
   return (
     <AnimatePresence>
       {phase !== "done" && (
         <motion.div
-          key="voxel-preloader"
+          key="golden-preloader"
           initial={{ opacity: 1 }}
           exit={{
             opacity: 0,
             transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
           }}
           onClick={finish}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#04070f] cursor-pointer select-none"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden cursor-pointer select-none"
+          style={{
+            background:
+              "radial-gradient(ellipse 75% 60% at 50% 82%, rgba(236,72,153,0.34), transparent 65%), radial-gradient(ellipse 65% 55% at 50% 62%, rgba(251,146,60,0.32), transparent 65%), linear-gradient(180deg, #071521 0%, #151c2c 52%, #2b1826 100%)",
+          }}
           role="dialog"
           aria-live="polite"
-          aria-label="Loading SpotDeal voxel world"
+          aria-label="Loading SpotDeal golden-hour campfire"
         >
-          {/* Ambient cool-blue glow expanding when chest opens */}
+          {/* Warm flare wash when chest pops open */}
           <motion.div
             aria-hidden="true"
             animate={
               phase === "opening"
-                ? { scale: 2.1, opacity: 0.8 }
-                : { scale: 1, opacity: 0.3 }
+                ? { scale: 2.6, opacity: 0.72 }
+                : { scale: 1, opacity: 0.25 }
             }
-            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none absolute h-64 w-64 rounded-full bg-[#38bdf8]/40 blur-[100px]"
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute h-64 w-64 rounded-full bg-[#ff9f43] blur-[100px]"
           />
 
           <div className="relative z-10 flex flex-col items-center gap-6 px-4">
-            {/* Pixel-style Voxel Chest Icon */}
-            <div className="relative h-20 w-24">
+            {/* Pixel-art Campfire + Golden Chest motif */}
+            <div className="relative h-20 w-24 flex items-end justify-center">
               <motion.div
                 animate={
                   phase === "opening"
-                    ? { y: -22, rotate: -10, opacity: 0.9 }
+                    ? { y: -26, rotate: -12, opacity: 0.9 }
                     : { y: 0, rotate: 0, opacity: 1 }
                 }
                 transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-x-0 top-1 h-7 rounded-sm border-2 border-[#7dd3fc] bg-[#1e3a8a] shadow-[0_0_20px_rgba(56,189,248,0.45)]"
+                className="absolute inset-x-2 top-0 h-7 rounded-sm border-2 border-[#fde68a] bg-gradient-to-b from-[#d97706] to-[#92400e] shadow-[0_0_24px_rgba(255,159,67,0.55)]"
               />
-              <motion.div
-                animate={
-                  phase === "opening"
-                    ? { scale: 1.4, opacity: 1 }
-                    : { scale: 0.8, opacity: 0.45 }
-                }
-                transition={{ duration: 0.45 }}
-                className="absolute inset-x-3 top-7 h-2.5 rounded-sm bg-[#ff9f43] blur-[2px]"
+              {/* Flame glow grows brighter with real loading progress */}
+              <div
+                aria-hidden="true"
+                className="absolute top-6 h-5 w-8 rounded-sm bg-[#ff9f43] blur-[4px] transition-opacity duration-200"
+                style={{ opacity: 0.25 + (pct / 100) * 0.75 }}
               />
-              <div className="absolute inset-x-0 bottom-0 h-12 rounded-sm border-2 border-[#38bdf8]/70 bg-[#0b1936] flex items-start justify-center pt-1">
-                <span className="h-3 w-3 rounded-[2px] bg-[#ff9f43]" />
+              <div className="absolute inset-x-2 bottom-0 h-12 rounded-sm border-2 border-[#fbbf24]/80 bg-[#2a160c] flex items-start justify-center pt-1.5 shadow-[inset_0_2px_0_rgba(253,230,138,0.2)]">
+                <span className="h-3 w-3 rounded-[2px] bg-[#fde047]" />
               </div>
             </div>
 
             <Wordmark size="lg" />
 
-            {/* Voxel Block Progress Bar */}
-            <div className="flex flex-col items-center gap-2.5">
+            {/* Segmented Orange-to-Pink Pixel Progress Bar */}
+            <div className="flex flex-col items-center gap-2.5 w-64">
               <div
-                className="flex items-center gap-1.5"
+                className="flex w-full items-center gap-1"
                 role="progressbar"
-                aria-valuenow={Math.round(displayProgress)}
+                aria-valuenow={pct}
                 aria-valuemin={0}
                 aria-valuemax={100}
               >
@@ -174,19 +172,18 @@ export function Preloader({ onComplete }: PreloaderProps) {
                   return (
                     <span
                       key={i}
-                      className={`h-3.5 w-3.5 rounded-[2px] border transition-colors duration-150 ${
-                        filled
-                          ? "border-[#e0f2fe] bg-[#38bdf8] shadow-[0_0_8px_rgba(56,189,248,0.75)]"
-                          : "border-[#38bdf8]/25 bg-[#0b1326]"
-                      }`}
+                      className="h-3 flex-1 rounded-[2px] transition-opacity duration-150"
+                      style={{
+                        background:
+                          "linear-gradient(90deg, #ff7a18 0%, #ec4899 100%)",
+                        opacity: filled ? 1 : 0.2,
+                      }}
                     />
                   );
                 })}
               </div>
-              <p className="text-xs font-medium tracking-wide text-[#94a3b8]">
-                {phase === "opening"
-                  ? "Opening campus chest..."
-                  : `Stacking blocks... ${Math.round(displayProgress)}%`}
+              <p className="font-pixel text-[11px] tracking-wide text-[#fde68a]">
+                {statusLine} {pct}%
               </p>
             </div>
 
@@ -196,7 +193,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
                 e.stopPropagation();
                 finish();
               }}
-              className="rounded-md border border-[#bae6fd]/20 bg-[#0c162a]/70 px-3.5 py-1 text-[11px] font-medium text-[#bae6fd] backdrop-blur-md transition-colors hover:border-[#38bdf8]/60 hover:text-white"
+              className="rounded-full border border-white/20 bg-[#16181d]/80 px-4 py-1 text-xs font-medium text-[#e2e8f0] backdrop-blur-md transition-colors hover:border-[#ff9f43]/60 hover:text-white"
             >
               Skip
             </button>
