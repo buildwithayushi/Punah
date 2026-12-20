@@ -14,8 +14,11 @@ export default {
           cyan: "#38bdf8",
           blue: "#2563eb",
           frost: "#e0f2fe",
+          lantern: "#ff9f43",
+          grass: "#2d6a4f",
+          snow: "#e6f2ff",
           violet: "#38bdf8",
-          orange: "#2563eb",
+          orange: "#ff9f43",
         },
         status: {
           available: "#22c55e",
@@ -26,6 +29,7 @@ export default {
       fontFamily: {
         display: ['"Space Grotesk"', "system-ui", "sans-serif"],
         sans: ['"Inter"', "system-ui", "sans-serif"],
+        pixel: ['"Silkscreen"', "ui-monospace", "monospace"],
       },
       backgroundImage: {
         "brand-gradient": "linear-gradient(135deg, #38bdf8 0%, #2563eb 100%)",
