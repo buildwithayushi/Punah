@@ -8,7 +8,7 @@ export type NotificationType =
   | "reservation_expired"
   | "reservation_extended"
   | "marked_sold"
-  | "confirm_received_request"
+  | "received_confirmed"
   | "request_matched"
   | "i_have_this"
   | "listing_still_available_check"
