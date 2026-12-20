@@ -1,11 +1,12 @@
-import { INITIAL_REQUESTS, type BuyerRequest, type RequestStatus } from "@/data/requests";
-import { HOSTEL_BY_ID, type Hostel } from "@/data/hostels.js";
+// ---------------------------------------------------------------------------
+// Buyer requests ("I want to buy X"). Stored in public.requests and read back
+// through the requests_public view (adds the requester's name + hostel and the
+// category name).
+// ---------------------------------------------------------------------------
+import { supabase } from "@/lib/supabase";
 import { DEFAULT_COLLEGE_ID } from "@/data/colleges";
-import type { Category } from "@/data/listings";
-
-let requestsStore: BuyerRequest[] = [...INITIAL_REQUESTS];
-
-const delay = (ms = 260) => new Promise((resolve) => window.setTimeout(resolve, ms));
+import type { BuyerRequest, RequestStatus } from "@/data/requests";
+import { categoryIdByName } from "@/services/categoriesService";
 
 export interface RequestFilters {
   category?: string;
@@ -15,75 +16,145 @@ export interface RequestFilters {
   onlyMine?: boolean;
 }
 
-export async function getRequests(
-  filters: RequestFilters = {}
-): Promise<BuyerRequest[]> {
-  await delay(240);
-  let result = [...requestsStore];
+export interface CreateRequestInput {
+  title: string;
+  description: string;
+  category: string;
+  budget: number;
+  daysTotal: 7 | 14 | 30;
+}
+
+interface RequestViewRow {
+  id: string;
+  college_id: string;
+  requester_id: string;
+  title: string;
+  description: string | null;
+  category_name: string | null;
+  budget: number | null;
+  expires_at: string;
+  status: string;
+  created_at: string;
+  requester_name: string | null;
+  requester_hostel_id: string | null;
+  requester_hostel: string | null;
+}
+
+function client() {
+  if (!supabase) throw new Error("Supabase is not configured.");
+  return supabase;
+}
+
+export function daysUntil(iso: string): number {
+  const ms = new Date(iso).getTime() - Date.now();
+  if (Number.isNaN(ms)) return 0;
+  return Math.max(0, Math.ceil(ms / 86_400_000));
+}
+
+function rowToRequest(row: RequestViewRow, currentUserId: string | null): BuyerRequest {
+  return {
+    id: row.id,
+    collegeId: row.college_id,
+    title: row.title,
+    description: row.description ?? "",
+    category: row.category_name ?? "",
+    budget: Number(row.budget ?? 0),
+    requesterId: row.requester_id,
+    requesterName: row.requester_name ?? "SpotDeal user",
+    hostelId: row.requester_hostel_id,
+    hostelName: row.requester_hostel ?? "",
+    status: row.status as RequestStatus,
+    daysLeft: daysUntil(row.expires_at),
+    expiresAt: row.expires_at,
+    createdAt: row.created_at,
+    isMine: currentUserId ? row.requester_id === currentUserId : false,
+  };
+}
+
+export async function getRequests(filters: RequestFilters = {}): Promise<BuyerRequest[]> {
+  const sb = client();
+  const { data: auth } = await sb.auth.getUser();
+  const userId = auth.user?.id ?? null;
+
+  let query = sb.from("requests_public").select("*");
 
   if (filters.onlyMine) {
-    result = result.filter((r) => r.isMine);
+    if (!userId) return [];
+    query = query.eq("requester_id", userId);
   }
   if (filters.category && filters.category !== "All") {
-    result = result.filter((r) => r.category === filters.category);
+    query = query.eq("category_name", filters.category);
   }
   if (filters.status && filters.status !== "all") {
-    result = result.filter((r) => r.status === filters.status);
+    query = query.eq("status", filters.status);
   }
   if (typeof filters.maxBudget === "number") {
-    result = result.filter((r) => r.budget <= filters.maxBudget!);
+    query = query.lte("budget", filters.maxBudget);
   }
 
   switch (filters.sort) {
     case "budget_desc":
-      result.sort((a, b) => b.budget - a.budget);
+      query = query.order("budget", { ascending: false });
       break;
     case "expiring":
-      result.sort((a, b) => a.daysLeft - b.daysLeft);
+      query = query.order("expires_at", { ascending: true });
       break;
-    case "newest":
     default:
+      query = query.order("created_at", { ascending: false });
       break;
   }
 
-  return result;
+  const { data, error } = await query;
+  if (error) throw error;
+  return (data as RequestViewRow[]).map((row) => rowToRequest(row, userId));
 }
 
-export async function createRequest(data: {
-  item: string;
-  description: string;
-  category: Category;
-  budget: number;
-  daysTotal: 7 | 14 | 30;
-  requesterName: string;
-  hostelId: Hostel["id"];
-}): Promise<BuyerRequest> {
-  await delay(350);
-  const newReq: BuyerRequest = {
-    id: `req-${Date.now()}`,
-    collegeId: DEFAULT_COLLEGE_ID,
-    item: data.item,
-    description: data.description,
-    category: data.category,
-    budget: data.budget,
-    requesterName: data.requesterName,
-    requesterId: "u-me",
-    hostelId: data.hostelId,
-    hostelName: HOSTEL_BY_ID[data.hostelId].name,
-    status: "open",
-    daysTotal: data.daysTotal,
-    daysLeft: data.daysTotal,
-    createdAt: "Just now",
-    isMine: true,
-  };
-  requestsStore = [newReq, ...requestsStore];
-  return newReq;
+export async function createRequest(input: CreateRequestInput): Promise<BuyerRequest> {
+  const sb = client();
+  const { data: auth } = await sb.auth.getUser();
+  const userId = auth.user?.id;
+  if (!userId) throw new Error("You must be signed in to post a request.");
+
+  const categoryId = await categoryIdByName(input.category);
+  const expiresAt = new Date(Date.now() + input.daysTotal * 86_400_000).toISOString();
+
+  const { data, error } = await sb
+    .from("requests")
+    .insert({
+      college_id: DEFAULT_COLLEGE_ID,
+      requester_id: userId,
+      title: input.title,
+      description: input.description,
+      category_id: categoryId,
+      budget: input.budget,
+      expires_at: expiresAt,
+      status: "open",
+    })
+    .select("id")
+    .single();
+  if (error) throw error;
+
+  const created = await getRequestById(data.id as string, userId);
+  if (!created) throw new Error("Your request was created but could not be loaded.");
+  return created;
 }
 
-export async function markRequestMatched(id: string): Promise<BuyerRequest | null> {
-  await delay(200);
-  const idx = requestsStore.findIndex((r) => r.id === id);
-  if (idx === -1) return null;
-  requestsStore[idx] = { ...requestsStore[idx], status: "matched" };
-  return requestsStore[idx];
+async function getRequestById(
+  id: string,
+  userId: string | null
+): Promise<BuyerRequest | null> {
+  const sb = client();
+  const { data, error } = await sb
+    .from("requests_public")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? rowToRequest(data as RequestViewRow, userId) : null;
+}
+
+export async function closeRequest(id: string): Promise<void> {
+  const sb = client();
+  const { error } = await sb.from("requests").update({ status: "closed" }).eq("id", id);
+  if (error) throw error;
 }

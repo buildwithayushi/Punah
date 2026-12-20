@@ -1,11 +1,11 @@
-import { HOSTEL_BY_ID, type Hostel } from "./hostels.js";
+// Static marketing copy for the landing page (illustrative demo chat/feed).
 
 export type ListingStatus = "available" | "reserved" | "sold";
 
 export interface MockChatMessage {
   id: string;
   sender: string;
-  hostelId: Hostel["id"];
+  hostelId: string;
   senderColor: string;
   time: string;
   text: string;
@@ -19,8 +19,8 @@ export interface MockProduct {
   price: string;
   condition: string;
   sellerName: string;
-  hostelId: Hostel["id"];
-  /** Full formatted pickup string derived strictly from hostels.js */
+  hostelId: string;
+  /** Full formatted pickup string (illustrative). */
   hostel: string;
   category: string;
   initialStatus: ListingStatus;
@@ -28,12 +28,17 @@ export interface MockProduct {
   isFeaturedCycle?: boolean;
 }
 
-const nameOf = (id: Hostel["id"]) => HOSTEL_BY_ID[id].name;
+const HOSTEL_NAMES: Record<string, string> = {
+  limbdi: "Limbdi",
+  gsmc: "GSMC",
+  "pc-ray": "P.C. Ray",
+  rajputana: "Rajputana",
+};
+
+const nameOf = (id: keyof typeof HOSTEL_NAMES) => HOSTEL_NAMES[id];
 
 /**
- * Every sender strictly matches their hostel type:
- * - Girls hostels (Limbdi Hostel, GSMC Hostel) -> female student names
- * - Boys hostels (P.C. Ray Hostel, Rajputana Hostel) -> male student names
+ * Illustrative demo chat messages.
  */
 export const CHAOTIC_CHAT_MESSAGES: MockChatMessage[] = [
   {

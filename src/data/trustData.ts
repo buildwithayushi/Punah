@@ -1,6 +1,14 @@
-import { HOSTEL_BY_ID, type Hostel } from "./hostels.js";
+// Static marketing copy for the landing page. These are illustrative demo
+// names, not real users.
 
-const nameOf = (id: Hostel["id"]) => HOSTEL_BY_ID[id].name;
+const HOSTEL_NAMES: Record<string, string> = {
+  limbdi: "Limbdi",
+  gsmc: "GSMC",
+  "pc-ray": "P.C. Ray",
+  rajputana: "Rajputana",
+};
+
+const nameOf = (id: keyof typeof HOSTEL_NAMES) => HOSTEL_NAMES[id];
 
 export interface RatingBreakdownRow {
   stars: number;
@@ -12,7 +20,7 @@ export interface SellerProfile {
   name: string;
   initials: string;
   department: string;
-  hostelId: Hostel["id"];
+  hostelId: string;
   hostelName: string;
   rating: number;
   totalReviews: number;
@@ -32,7 +40,7 @@ export interface TrustStepItem {
 export interface ReviewItem {
   id: string;
   reviewer: string;
-  hostelId: Hostel["id"];
+  hostelId: string;
   hostelName: string;
   rating: number;
   item: string;
@@ -93,10 +101,8 @@ export const TRUST_STEPS: TrustStepItem[] = [
 
 /**
  * Row 1 & Row 2 reviews for the opposite-direction marquee.
- * Hostel types match names strictly:
- *  - Limbdi Hostel, GSMC Hostel (girls) -> female names
- *  - P.C. Ray Hostel, Rajputana Hostel (boys) -> male names
- * Pickup spots are neutral public campus locations.
+ * Illustrative demo reviews only. Pickup spots are neutral public campus
+ * locations.
  */
 export const REVIEWS_ROW_1: ReviewItem[] = [
   {
@@ -195,14 +201,13 @@ export const REVIEWS_ROW_2: ReviewItem[] = [
 ];
 
 /**
- * Sample listing used inside the Report Safety demo popover.
- * Rajputana Hostel is a boys hostel -> male student name (Aman).
+ * Sample listing used inside the Report Safety demo popover (illustrative).
  */
 export const REPORT_DEMO_LISTING = {
   title: "Bluetooth Speaker (Used)",
   price: "₹450",
   seller: "Aman",
-  hostelId: "rajputana" as Hostel["id"],
+  hostelId: "rajputana",
   hostelName: nameOf("rajputana"),
 };
 

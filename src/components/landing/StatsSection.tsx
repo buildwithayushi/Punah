@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BarChart3 } from "lucide-react";
 import { useInView } from "@/hooks/useSectionHooks";
 import { usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
+import { getPublicStats, type PublicStats } from "@/services/listingActionsService";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,36 +16,44 @@ interface StatItem {
   accent: string;
 }
 
-const DEMO_STATS: StatItem[] = [
-  {
-    id: "listings",
-    label: "Listings posted",
-    value: 420,
-    suffix: "+",
-    accent: "#7c3aed",
-  },
-  {
-    id: "students",
-    label: "Active students",
-    value: 850,
-    suffix: "+",
-    accent: "#ff7a18",
-  },
-  {
-    id: "matched",
-    label: "Requests matched",
-    value: 190,
-    suffix: "+",
-    accent: "#22c55e",
-  },
-  {
-    id: "reused",
-    label: "Items given a second life",
-    value: 310,
-    suffix: "+",
-    accent: "#a78bfa",
-  },
-];
+/**
+ * Below this many active students the section stays hidden, so early users see
+ * real content instead of "0+" counters.
+ */
+const MIN_STUDENTS_TO_SHOW = 20;
+
+function buildStatItems(stats: PublicStats): StatItem[] {
+  return [
+    {
+      id: "listings",
+      label: "Active listings",
+      value: stats.activeListings,
+      suffix: "+",
+      accent: "#7c3aed",
+    },
+    {
+      id: "students",
+      label: "Active students",
+      value: stats.students,
+      suffix: "+",
+      accent: "#ff7a18",
+    },
+    {
+      id: "matched",
+      label: "Requests matched",
+      value: stats.matchedRequests,
+      suffix: "+",
+      accent: "#22c55e",
+    },
+    {
+      id: "sold",
+      label: "Items given a second life",
+      value: stats.itemsSold,
+      suffix: "+",
+      accent: "#a78bfa",
+    },
+  ];
+}
 
 function AnimatedCounter({
   target,
@@ -100,6 +109,22 @@ export function StatsSection() {
   const inView = useInView(sectionRef, { threshold: 0.25 });
   const reduced = usePrefersReducedMotion();
   const [hasStarted, setHasStarted] = useState(false);
+  const [stats, setStats] = useState<PublicStats | null>(null);
+
+  // Real numbers come from the get_public_stats() RPC (counts only, safe for anon).
+  useEffect(() => {
+    let active = true;
+    getPublicStats()
+      .then((next) => {
+        if (active) setStats(next);
+      })
+      .catch(() => {
+        /* Leave the section hidden if the counts cannot be loaded. */
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Trigger count-up once when scrolled into view
   useEffect(() => {
@@ -132,11 +157,16 @@ export function StatsSection() {
     return () => ctx.revert();
   }, [reduced]);
 
+  // Hidden until the numbers are worth showing (see MIN_STUDENTS_TO_SHOW).
+  if (!stats || stats.students < MIN_STUDENTS_TO_SHOW) return null;
+
+  const items = buildStatItems(stats);
+
   return (
     <section
       id="stats"
       ref={sectionRef}
-      aria-label="Platform demo stats"
+      aria-label="SpotDeal by the numbers"
       className="relative overflow-hidden bg-[#0a0a0f] pt-16 sm:pt-20 pb-14 sm:pb-16 px-4 sm:px-6 lg:px-8"
     >
       {/* Subtle CSS-only glowing dot matrix & gradient wash */}
@@ -174,7 +204,7 @@ export function StatsSection() {
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          {DEMO_STATS.map((stat) => (
+          {items.map((stat) => (
             <div
               key={stat.id}
               className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#12121a]/78 p-5 sm:p-6 text-center backdrop-blur-xl transition-colors duration-300 hover:border-white/20"
@@ -198,10 +228,6 @@ export function StatsSection() {
             </div>
           ))}
         </div>
-
-        <p className="mt-5 text-center text-xs text-[#71717a]">
-          Demo numbers until launch.
-        </p>
       </div>
     </section>
   );

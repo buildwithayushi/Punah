@@ -2,14 +2,17 @@ import { motion } from "framer-motion";
 import type { LiveStatus } from "@/data/liveAvailabilityData";
 import { cn } from "@/lib/utils";
 
+/** The buyer-facing statuses plus the seller-only "paused" state. */
+export type BadgeStatus = LiveStatus | "paused";
+
 interface StatusBadgeProps {
-  status: LiveStatus;
+  status: BadgeStatus;
   size?: "sm" | "lg";
   className?: string;
 }
 
 const META: Record<
-  LiveStatus,
+  BadgeStatus,
   { label: string; dot: string; style: string }
 > = {
   available: {
@@ -26,6 +29,11 @@ const META: Record<
     label: "Sold",
     dot: "bg-[#ef4444]",
     style: "border-[#ef4444]/40 bg-[#ef4444]/15 text-[#f87171]",
+  },
+  paused: {
+    label: "Paused",
+    dot: "bg-[#a1a1aa]",
+    style: "border-white/20 bg-white/[0.06] text-[#d4d4d8]",
   },
 };
 

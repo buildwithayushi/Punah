@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Bell,
@@ -14,7 +14,9 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import {
   getNotifications,
+  getUnreadNotificationCount,
   markAllNotificationsRead,
+  markNotificationRead,
 } from "@/services/notificationsService";
 import type { AppNotification } from "@/data/notifications";
 import { cn } from "@/lib/utils";
@@ -25,7 +27,7 @@ interface AppLayoutProps {
 }
 
 export function AppLayout({ children, title }: AppLayoutProps) {
-  const { isLoggedIn, user, role, logout } = useAuth();
+  const { isLoggedIn, user, role, needsOnboarding, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -33,18 +35,53 @@ export function AppLayout({ children, title }: AppLayoutProps) {
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
 
-  useEffect(() => {
-    if (title) {
-      document.title = `${title} — SpotDeal`;
+  const refreshNotifications = useCallback(async () => {
+    try {
+      const rows = await getNotifications();
+      setNotifications(rows);
+      setUnreadCount(rows.filter((n) => !n.read).length);
+    } catch {
+      // Network hiccup: keep the last known list.
     }
-  }, [title]);
+  }, []);
 
+  const refreshUnreadCount = useCallback(async () => {
+    try {
+      setUnreadCount(await getUnreadNotificationCount());
+    } catch {
+      // Ignore; the next tick retries.
+    }
+  }, []);
+
+  // Refresh the list whenever the signed-in user or the page changes.
   useEffect(() => {
-    getNotifications().then(setNotifications).catch(() => {});
-  }, [location.pathname]);
+    if (isLoggedIn) void refreshNotifications();
+  }, [isLoggedIn, location.pathname, refreshNotifications]);
 
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  // Poll the unread count every 45s (no Realtime - free-tier friendly). Pause
+  // while the tab is hidden and refresh as soon as it comes back.
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refreshUnreadCount();
+    }, 45000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refreshUnreadCount();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [isLoggedIn, refreshUnreadCount]);
+
+  // Show the unread count in the tab title.
+  useEffect(() => {
+    const base = title ? `${title} — SpotDeal` : "SpotDeal";
+    document.title = unreadCount > 0 ? `(${unreadCount}) ${base}` : base;
+  }, [title, unreadCount]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,8 +90,19 @@ export function AppLayout({ children, title }: AppLayoutProps) {
   };
 
   const handleMarkAll = async () => {
-    const updated = await markAllNotificationsRead();
-    setNotifications(updated);
+    await markAllNotificationsRead();
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    setUnreadCount(0);
+  };
+
+  const handleOpenNotification = (n: AppNotification) => {
+    setNotifOpen(false);
+    if (n.read) return;
+    setNotifications((prev) =>
+      prev.map((x) => (x.id === n.id ? { ...x, read: true } : x))
+    );
+    setUnreadCount((c) => Math.max(0, c - 1));
+    void markNotificationRead(n.id).catch(() => {});
   };
 
   const handleLogout = async () => {
@@ -138,7 +186,11 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                   <button
                     type="button"
                     onClick={() => {
-                      setNotifOpen((v) => !v);
+                      setNotifOpen((v) => {
+                        const next = !v;
+                        if (next) void refreshNotifications();
+                        return next;
+                      });
                       setProfileOpen(false);
                     }}
                     aria-label="Notifications"
@@ -171,7 +223,7 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                           <Link
                             key={n.id}
                             to={n.link || "/notifications"}
-                            onClick={() => setNotifOpen(false)}
+                            onClick={() => handleOpenNotification(n)}
                             className={cn(
                               "block rounded-xl px-3 py-2 text-xs transition-colors",
                               n.read
@@ -206,9 +258,18 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                       setNotifOpen(false);
                     }}
                     aria-label="Open profile menu"
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#7c3aed] to-[#ff7a18] text-xs font-bold text-white ring-1 ring-white/20"
+                    className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#7c3aed] to-[#ff7a18] text-xs font-bold text-white ring-1 ring-white/20"
                   >
-                    {user.initials}
+                    {user.avatarUrl ? (
+                      <img
+                        src={user.avatarUrl}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      user.initials
+                    )}
                   </button>
 
                   {profileOpen && (
@@ -218,9 +279,18 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                           {user.name}
                         </p>
                         <p className="truncate text-[11px] text-[#a1a1aa]">
-                          {user.hostelName}
+                          {user.hostelName || user.departmentName || user.email}
                         </p>
                       </div>
+                      {needsOnboarding && (
+                        <Link
+                          to="/onboarding"
+                          onClick={() => setProfileOpen(false)}
+                          className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2 text-xs text-[#fdba74] hover:bg-[#ff7a18]/10"
+                        >
+                          Complete your profile
+                        </Link>
+                      )}
                       <Link
                         to="/dashboard"
                         onClick={() => setProfileOpen(false)}

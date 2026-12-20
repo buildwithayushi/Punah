@@ -7,8 +7,10 @@ import { ListingDetailPage } from "@/pages/ListingDetailPage";
 import { SellPage } from "@/pages/SellPage";
 import { RequestsPage } from "@/pages/RequestsPage";
 import {
+  AuthCallbackPage,
   ForgotPasswordPage,
   LoginPage,
+  OnboardingPage,
   SignupPage,
 } from "@/pages/AuthPages";
 import { DashboardPage } from "@/pages/DashboardPage";
@@ -69,9 +71,21 @@ export default function App() {
             }
           />
 
-          {/* Auth screens */}
+          {/* First-login details (needs a session, so it is guarded) */}
+          <Route
+            path="/onboarding"
+            element={
+              <ProtectedRoute>
+                <OnboardingPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Auth screens — Google-only, no passwords */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
+          <Route path="/auth/callback" element={<AuthCallbackPage />} />
+          {/* Password reset is gone; keep the URL working by redirecting. */}
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
           {/* Info & legal pages */}

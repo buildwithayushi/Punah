@@ -1,8 +1,20 @@
+// Type for in-app notifications. Rows are written ONLY by the SECURITY DEFINER
+// database functions / triggers and read via src/services/notificationsService.ts.
+// The client never inserts a notification.
+
 export type NotificationType =
+  | "reservation_created"
+  | "reservation_cancelled"
+  | "reservation_expired"
+  | "reservation_extended"
+  | "marked_sold"
+  | "confirm_received_request"
   | "request_matched"
-  | "new_enquiry"
-  | "reservation_update"
-  | "status_change";
+  | "i_have_this"
+  | "listing_still_available_check"
+  | "new_message"
+  | "report_update"
+  | string;
 
 export interface AppNotification {
   id: string;
@@ -11,44 +23,14 @@ export interface AppNotification {
   body: string;
   time: string;
   read: boolean;
+  /** Deep link to the listing / reservation / request this is about. */
   link?: string;
+  /** Listing / reservation / request / report ids, when present in payload. */
+  listingId?: string;
+  reservationId?: string;
+  requestId?: string;
+  reportId?: string;
+  /** Inline action buttons a notification offers, e.g. ["yes","no"]. */
+  actions?: string[];
+  createdAt: string;
 }
-
-export const INITIAL_NOTIFICATIONS: AppNotification[] = [
-  {
-    id: "n1",
-    type: "request_matched",
-    title: "Request matched!",
-    body: "Neha at GSMC Hostel just listed Casio fx-991EX (₹600) within your budget.",
-    time: "5m ago",
-    read: false,
-    link: "/listing/lst-2",
-  },
-  {
-    id: "n2",
-    type: "new_enquiry",
-    title: "New enquiry on your listing",
-    body: "Meera asked if BS Grewal Engineering Maths can be picked up at Limbdi Hostel Gate.",
-    time: "42m ago",
-    read: false,
-    link: "/listing/lst-1",
-  },
-  {
-    id: "n3",
-    type: "reservation_update",
-    title: "Reservation expiring soon",
-    body: "Prestige 1.5L Electric Kettle hold expires in 18 hours.",
-    time: "3h ago",
-    read: true,
-    link: "/listing/lst-4",
-  },
-  {
-    id: "n4",
-    type: "status_change",
-    title: "Listing marked sold",
-    body: "JBL Go 3 Portable Bluetooth Speaker was marked sold and removed from search.",
-    time: "1d ago",
-    read: true,
-    link: "/dashboard",
-  },
-];

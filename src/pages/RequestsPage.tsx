@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
-import { Clock, MapPin, Plus, Sparkles, X } from "lucide-react";
+import { Clock, Loader2, MapPin, Plus, Sparkles, X } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { EmptyState, ListingGridSkeleton } from "@/components/states/StateViews";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
-import { CATEGORIES, type Category } from "@/data/listings";
+import { CATEGORIES, type Category, type Listing } from "@/data/listings";
 import type { BuyerRequest } from "@/data/requests";
-import {
-  createRequest,
-  getRequests,
-  markRequestMatched,
-} from "@/services/requestsService";
+import { createRequest, getRequests } from "@/services/requestsService";
+import { getListings } from "@/services/listingsService";
+import { iHaveThis } from "@/services/listingActionsService";
 import { cn } from "@/lib/utils";
 
 export function RequestsPage() {
@@ -28,6 +26,12 @@ export function RequestsPage() {
   const [budget, setBudget] = useState("700");
   const [daysTotal, setDaysTotal] = useState<7 | 14 | 30>(14);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  // "I have this" picker: a seller chooses which of their listings to offer.
+  const [matchTarget, setMatchTarget] = useState<BuyerRequest | null>(null);
+  const [myListings, setMyListings] = useState<Listing[]>([]);
+  const [pickerLoading, setPickerLoading] = useState(false);
+  const [offeringId, setOfferingId] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -49,13 +53,11 @@ export function RequestsPage() {
     e.preventDefault();
     if (!item.trim()) return;
     await createRequest({
-      item: item.trim(),
+      title: item.trim(),
       description: description.trim(),
       category: reqCat,
       budget: Number(budget) || 500,
       daysTotal,
-      requesterName: user?.name ?? "Riya Deshmukh",
-      hostelId: user?.hostelId ?? "limbdi",
     });
     setItem("");
     setDescription("");
@@ -64,10 +66,44 @@ export function RequestsPage() {
     load();
   };
 
-  const handleMatch = async (id: string) => {
-    await markRequestMatched(id);
-    setFeedback("Matched! The requester has been notified (demo).");
-    load();
+  const openMatchPicker = async (req: BuyerRequest) => {
+    if (!user) return;
+    setMatchTarget(req);
+    setPickerLoading(true);
+    setMyListings([]);
+    try {
+      const mine = await getListings({
+        sellerId: user.id,
+        statuses: ["available"],
+      });
+      setMyListings(mine);
+    } catch {
+      setMyListings([]);
+    } finally {
+      setPickerLoading(false);
+    }
+  };
+
+  const offerListing = async (listingId: string) => {
+    if (!matchTarget) return;
+    setOfferingId(listingId);
+    setFeedback(null);
+    try {
+      const result = await iHaveThis(matchTarget.id, listingId);
+      if (!result.ok) {
+        setFeedback(result.message ?? "Could not offer that listing.");
+      } else {
+        setMatchTarget(null);
+        setFeedback("Offer sent. The requester has been notified.");
+        await load();
+      }
+    } catch (err) {
+      setFeedback(
+        err instanceof Error ? err.message : "Could not offer that listing."
+      );
+    } finally {
+      setOfferingId(null);
+    }
   };
 
   return (
@@ -185,7 +221,7 @@ export function RequestsPage() {
                     </div>
 
                     <h2 className="mt-3 font-display text-lg font-bold text-[#f5f5f7]">
-                      {req.item}
+                      {req.title}
                     </h2>
                     <p className="mt-1.5 text-xs sm:text-sm text-[#a1a1aa]">
                       {req.description}
@@ -209,14 +245,20 @@ export function RequestsPage() {
                     </span>
 
                     {req.status === "open" ? (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleMatch(req.id)}
-                      >
-                        <Sparkles className="h-3.5 w-3.5 text-[#ff7a18]" />
-                        I have this
-                      </Button>
+                      req.isMine ? (
+                        <span className="text-xs font-medium text-[#71717a]">
+                          Your request
+                        </span>
+                      ) : user ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => openMatchPicker(req)}
+                        >
+                          <Sparkles className="h-3.5 w-3.5 text-[#ff7a18]" />
+                          I have this
+                        </Button>
+                      ) : null
                     ) : (
                       <span className="text-xs font-medium text-[#4ade80]">
                         Matched with listing
@@ -337,6 +379,74 @@ export function RequestsPage() {
                 Post request
               </Button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* "I have this" listing picker */}
+      {matchTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div className="w-full max-w-md rounded-2xl border border-white/12 bg-[#12121a] p-6">
+            <div className="mb-1 flex items-center justify-between">
+              <h2 className="font-display text-lg font-bold text-[#f5f5f7]">
+                Offer a listing
+              </h2>
+              <button
+                type="button"
+                onClick={() => setMatchTarget(null)}
+                aria-label="Close listing picker"
+                className="rounded-lg p-1.5 text-[#a1a1aa] hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="mb-4 text-xs text-[#a1a1aa]">
+              Pick one of your available listings to offer for{" "}
+              <span className="text-[#e4e4e7]">{matchTarget.title}</span>. The
+              requester is notified instantly.
+            </p>
+
+            {pickerLoading ? (
+              <p className="flex items-center gap-2 text-xs text-[#a1a1aa]">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Loading your listings...
+              </p>
+            ) : myListings.length === 0 ? (
+              <p className="rounded-xl border border-white/10 bg-[#0a0a0f] p-3 text-xs text-[#a1a1aa]">
+                You have no available listings to offer. Post one first, then come
+                back.
+              </p>
+            ) : (
+              <div className="max-h-72 space-y-2 overflow-y-auto">
+                {myListings.map((l) => (
+                  <div
+                    key={l.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0a0a0f] p-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-[#f5f5f7]">
+                        {l.title}
+                      </p>
+                      <p className="text-[11px] text-[#a1a1aa]">
+                        ₹{l.price} · {l.pickupPoint}
+                      </p>
+                    </div>
+                    <Button
+                      variant="gradient"
+                      size="sm"
+                      disabled={offeringId !== null}
+                      onClick={() => offerListing(l.id)}
+                    >
+                      {offeringId === l.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        "Offer"
+                      )}
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

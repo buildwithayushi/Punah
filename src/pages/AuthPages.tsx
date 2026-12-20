@@ -1,12 +1,21 @@
-import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { CheckCircle2, MailCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Loader2, ShieldAlert } from "lucide-react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { Button } from "@/components/ui/button";
+import { HostelSelect } from "@/components/ui/HostelSelect";
 import { useAuth } from "@/context/AuthContext";
-import { COLLEGES, DEFAULT_COLLEGE_ID } from "@/data/colleges";
-import { HOSTELS, type Hostel } from "@/data/hostels.js";
-import { resendVerification, sendPasswordReset } from "@/services/authService";
+import { COLLEGES } from "@/data/colleges";
+import { getHostels, type Hostel } from "@/services/hostelsService";
+import {
+  computeYearOfStudy,
+  getDepartmentOptions,
+  type DepartmentOption,
+} from "@/services/authService";
+
+// ---------------------------------------------------------------------------
+// Shared chrome
+// ---------------------------------------------------------------------------
 
 function AuthShell({
   title,
@@ -19,7 +28,7 @@ function AuthShell({
 }) {
   return (
     <div className="grid min-h-screen bg-[#0a0a0f] text-[#f5f5f7] lg:grid-cols-2">
-      {/* Left Branded Panel (desktop only) */}
+      {/* Left branded panel (desktop only) */}
       <div className="relative hidden lg:flex flex-col justify-between overflow-hidden border-r border-white/[0.08] bg-[#12121a] p-12">
         <div
           aria-hidden="true"
@@ -42,11 +51,11 @@ function AuthShell({
           </p>
         </div>
         <p className="relative z-10 text-xs text-[#71717a]">
-          Made at IIT (BHU), Varanasi · UI-only auth preview
+          Made at IIT (BHU), Varanasi · Students only
         </p>
       </div>
 
-      {/* Right Form Panel */}
+      {/* Right panel */}
       <div className="flex flex-col items-center justify-center px-5 py-12 sm:px-8">
         <div className="w-full max-w-md">
           <div className="mb-8 lg:hidden">
@@ -63,353 +72,450 @@ function AuthShell({
   );
 }
 
-export function LoginPage() {
-  const { login } = useAuth();
+function FullPageSpinner({ label }: { label: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-3 py-16 text-[#a1a1aa]">
+      <Loader2 className="h-6 w-6 animate-spin text-[#c4b5fd]" aria-hidden="true" />
+      <p className="text-sm">{label}</p>
+    </div>
+  );
+}
+
+/** Google's "G" mark, drawn inline so no extra asset or network call is needed. */
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.87c2.27-2.09 3.55-5.17 3.55-8.87Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.87-3c-1.08.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.27 14.28a7.2 7.2 0 0 1 0-4.56v-3.1H1.27a12 12 0 0 0 0 10.76l4-3.1Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.62l4 3.1C6.22 6.86 8.87 4.75 12 4.75Z"
+      />
+    </svg>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Shared sign-in screen (used by /login and /signup)
+// ---------------------------------------------------------------------------
+
+function GoogleAuthScreen({
+  heading,
+  subheading,
+}: {
+  heading: string;
+  subheading: string;
+}) {
+  const {
+    status,
+    isLoggedIn,
+    needsOnboarding,
+    accessDenied,
+    configError,
+    signInWithGoogle,
+    clearAccessDenied,
+  } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from ?? "/browse";
+  const from =
+    (location.state as { from?: string } | null)?.from ?? "/browse";
 
-  const [email, setEmail] = useState("riya.deshmukh@itbhu.ac.in");
-  const [password, setPassword] = useState("••••••••");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
+  const domain = COLLEGES[0]?.emailDomain ?? "itbhu.ac.in";
+
+  // If a session already exists, skip the sign-in screen entirely.
+  useEffect(() => {
+    if (status !== "ready") return;
+    if (isLoggedIn) {
+      navigate(needsOnboarding ? "/onboarding" : from, { replace: true });
+    }
+  }, [status, isLoggedIn, needsOnboarding, from, navigate]);
+
+  // Google sends the user back with ?error=access_denied when they cancel.
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const oauthError = params.get("error");
+    if (!oauthError) return;
+    setError(
+      oauthError === "access_denied"
+        ? "Google sign-in was cancelled. You can try again whenever you're ready."
+        : params.get("error_description") ||
+            "Google sign-in could not be completed. Please try again."
+    );
+    params.delete("error");
+    params.delete("error_description");
+    const rest = params.toString();
+    navigate(
+      { pathname: location.pathname, search: rest ? `?${rest}` : "" },
+      { replace: true }
+    );
+  }, [location.search, location.pathname, navigate]);
+
+  const handleGoogle = async () => {
     setError(null);
+    clearAccessDenied();
+    setLoading(true);
     try {
-      await login(email, password);
-      navigate(from, { replace: true });
+      await signInWithGoogle();
+      // The browser is redirected to Google's consent screen. We deliberately
+      // keep the spinner on so nothing flashes before the redirect happens.
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed.");
-    } finally {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Could not reach Google. Check your connection and try again."
+      );
       setLoading(false);
     }
   };
 
+  if (status === "loading") {
+    return (
+      <AuthShell title="One moment" subtitle="Checking your session...">
+        <FullPageSpinner label="Checking your session..." />
+      </AuthShell>
+    );
+  }
+
+  // Friendly block for a wrong-domain account or a suspended profile.
+  if (accessDenied) {
+    return (
+      <AuthShell title="Access restricted" subtitle="This account can't use SpotDeal.">
+        <div className="rounded-2xl border border-[#ef4444]/35 bg-[#ef4444]/10 p-6 text-center space-y-4">
+          <ShieldAlert className="mx-auto h-10 w-10 text-[#f87171]" />
+          <p className="text-sm leading-relaxed text-[#fecaca]">{accessDenied}</p>
+          <Button
+            variant="gradient"
+            className="w-full"
+            onClick={handleGoogle}
+            disabled={loading}
+          >
+            {loading ? "Opening Google..." : "Try again"}
+          </Button>
+        </div>
+        <p className="mt-6 text-center text-xs text-[#a1a1aa]">
+          <Link to="/" className="hover:underline">
+            Back to home
+          </Link>
+        </p>
+      </AuthShell>
+    );
+  }
+
   return (
-    <AuthShell
-      title="Welcome back"
-      subtitle="Log in with your verified college email."
-    >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {error && (
-          <p role="alert" className="rounded-xl border border-[#ef4444]/35 bg-[#ef4444]/10 px-3 py-2 text-xs text-[#fca5a5]">
-            {error}
-          </p>
+    <AuthShell title={heading} subtitle={subheading}>
+      {(configError || error) && (
+        <p
+          role="alert"
+          className="mb-4 rounded-xl border border-[#ef4444]/35 bg-[#ef4444]/10 px-3 py-2 text-xs text-[#fca5a5]"
+        >
+          {error ?? configError}
+        </p>
+      )}
+
+      <Button
+        variant="default"
+        size="lg"
+        className="w-full bg-white text-[#0a0a0f] hover:bg-[#f0f0f2]"
+        onClick={handleGoogle}
+        disabled={loading || Boolean(configError)}
+      >
+        {loading ? (
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        ) : (
+          <GoogleMark />
         )}
-        <div>
-          <label htmlFor="login-email" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
-            College email
-          </label>
-          <input
-            id="login-email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="name@itbhu.ac.in"
-            className="h-11 w-full rounded-xl border border-white/12 bg-[#12121a] px-3.5 text-sm text-[#f5f5f7]"
-          />
-        </div>
-        <div>
-          <div className="mb-1 flex justify-between">
-            <label htmlFor="login-pass" className="text-xs font-medium text-[#d4d4d8]">
-              Password
-            </label>
-            <Link to="/forgot-password" className="text-xs text-[#c4b5fd] hover:underline">
-              Forgot password?
-            </Link>
-          </div>
-          <input
-            id="login-pass"
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="h-11 w-full rounded-xl border border-white/12 bg-[#12121a] px-3.5 text-sm text-[#f5f5f7]"
-          />
-        </div>
-        <Button type="submit" variant="gradient" size="lg" className="w-full" disabled={loading}>
-          {loading ? "Signing in..." : "Log in"}
-        </Button>
-      </form>
-      <p className="mt-6 text-center text-xs text-[#a1a1aa]">
-        New to SpotDeal?{" "}
-        <Link to="/signup" className="text-[#ff9b54] font-medium hover:underline">
-          Create student account
-        </Link>
+        Continue with your IIT BHU Google account
+      </Button>
+
+      <p className="mt-4 text-center text-xs leading-relaxed text-[#71717a]">
+        Use the Google account linked to your <strong>@{domain}</strong> email.
+        Only IIT (BHU) students can join, so other accounts are not accepted.
       </p>
     </AuthShell>
   );
 }
 
+export function LoginPage() {
+  return (
+    <GoogleAuthScreen
+      heading="Welcome back"
+      subheading="Log in with your IIT BHU Google account in one tap."
+    />
+  );
+}
+
 export function SignupPage() {
-  const { signup } = useAuth();
+  return (
+    <GoogleAuthScreen
+      heading="Join SpotDeal"
+      subheading="Student-only access with your institute Google account."
+    />
+  );
+}
+
+/** Password screens no longer exist: send anyone who lands here to sign-in. */
+export function ForgotPasswordPage() {
+  return <Navigate to="/login" replace />;
+}
+
+// ---------------------------------------------------------------------------
+// OAuth callback
+// ---------------------------------------------------------------------------
+
+/**
+ * Google sends the user here after consent. Supabase (with detectSessionInUrl)
+ * has already exchanged the code for a session by the time this renders, so we
+ * simply wait for the AuthProvider to settle and then route onwards.
+ */
+export function AuthCallbackPage() {
+  const { status, isLoggedIn, needsOnboarding, accessDenied } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (status !== "ready") return;
+    if (isLoggedIn) {
+      navigate(needsOnboarding ? "/onboarding" : "/browse", { replace: true });
+    } else {
+      // Either the sign-in failed or was rejected by our checks; /login shows
+      // the right message (including the friendly student-only notice).
+      navigate("/login", { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, isLoggedIn, needsOnboarding, accessDenied]);
+
+  return (
+    <AuthShell title="Signing you in" subtitle="Just a moment while we verify your account.">
+      <FullPageSpinner label="Verifying your IIT BHU account..." />
+    </AuthShell>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// First-login onboarding
+// ---------------------------------------------------------------------------
+
+export function OnboardingPage() {
+  const {
+    status,
+    isLoggedIn,
+    user,
+    needsOnboarding,
+    saveOnboarding,
+  } = useAuth();
+  const navigate = useNavigate();
+
+  const [departments, setDepartments] = useState<DepartmentOption[]>([]);
+  const [hostels, setHostels] = useState<Hostel[]>([]);
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [hostelId, setHostelId] = useState<Hostel["id"]>("limbdi");
-  const [department, setDepartment] = useState("Mechanical");
-  const [year, setYear] = useState("2nd year");
-  const [agreed, setAgreed] = useState(true);
-  const [loading, setLoading] = useState(false);
+  const [department, setDepartment] = useState("");
+  const [batchYear, setBatchYear] = useState("");
+  const [hostelId, setHostelId] = useState<string>("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
-  const [resent, setResent] = useState(false);
 
-  const isDomainValid = !email || email.endsWith("@itbhu.ac.in");
-  const strength = password.length >= 10 ? 3 : password.length >= 6 ? 2 : password.length > 0 ? 1 : 0;
+  // Load the department + hostel lists once (hostels come from the database).
+  useEffect(() => {
+    getDepartmentOptions().then(setDepartments).catch(() => setDepartments([]));
+    getHostels().then(setHostels).catch(() => setHostels([]));
+  }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Pre-fill every field from the profile the signup trigger already created.
+  useEffect(() => {
+    if (!user) return;
+    setName(user.name);
+    setDepartment(user.department || "");
+    setBatchYear(user.batchYear ? String(user.batchYear) : "");
+    setHostelId(user.hostelId ?? "");
+  }, [user]);
+
+  // Guard: must be signed in; anyone already onboarded can leave.
+  useEffect(() => {
+    if (status !== "ready") return;
+    if (!isLoggedIn) navigate("/login", { replace: true });
+  }, [status, isLoggedIn, navigate]);
+
+  // Batch years: this academic year and the previous few, newest first.
+  const now = new Date();
+  const academicYear =
+    now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
+  const batchYears = Array.from({ length: 7 }, (_, i) => academicYear + 1 - i);
+  const yearOfStudy = computeYearOfStudy(Number(batchYear) || null);
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.endsWith("@itbhu.ac.in")) {
-      setError("Please use your @itbhu.ac.in college email.");
-      return;
-    }
-    if (!agreed) {
-      setError("Please accept the terms to continue.");
-      return;
-    }
-    setLoading(true);
     setError(null);
+    if (!hostelId) {
+      setError("Please choose your hostel so buyers know where to meet you.");
+      return;
+    }
+    setSaving(true);
     try {
-      await signup({
-        name,
-        email,
-        department,
-        year,
-        hostelId,
-        collegeId: DEFAULT_COLLEGE_ID,
+      await saveOnboarding({
+        name: name.trim() || user?.name || "Student",
+        department: department || null,
+        batchYear: Number(batchYear) || null,
+        hostelId: hostelId || null,
+        whatsappNumber: whatsapp.trim() || null,
       });
-      setDone(true);
-    } catch {
-      setError("Could not create account.");
-    } finally {
-      setLoading(false);
+      navigate("/browse", { replace: true });
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not save your details."
+      );
+      setSaving(false);
     }
   };
 
-  if (done) {
+  if (status === "loading") {
     return (
-      <AuthShell
-        title="Verify your email"
-        subtitle={`We sent a verification link to ${email}`}
-      >
-        <div className="rounded-2xl border border-[#22c55e]/35 bg-[#22c55e]/10 p-6 text-center space-y-4">
-          <MailCheck className="mx-auto h-10 w-10 text-[#4ade80]" />
-          <p className="text-sm text-[#dcfce7]">
-            Preview mode: your mock account is ready to explore.
-          </p>
-          <div className="flex flex-col gap-2">
-            <Link to="/browse">
-              <Button variant="gradient" className="w-full">
-                Go to Browse
-              </Button>
-            </Link>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={async () => {
-                await resendVerification(email);
-                setResent(true);
-              }}
-            >
-              {resent ? "Verification resent!" : "Resend email"}
-            </Button>
-          </div>
-        </div>
+      <AuthShell title="One moment" subtitle="Loading your profile...">
+        <FullPageSpinner label="Loading your profile..." />
       </AuthShell>
     );
   }
 
   return (
     <AuthShell
-      title="Join SpotDeal"
-      subtitle="Student-only access with your institute email."
+      title="Almost there"
+      subtitle="Confirm a few details so campus can trust your listings."
     >
-      <form onSubmit={handleSubmit} className="space-y-3.5">
+      <form onSubmit={handleSave} className="space-y-4">
         {error && (
-          <p role="alert" className="rounded-xl border border-[#ef4444]/35 bg-[#ef4444]/10 px-3 py-2 text-xs text-[#fca5a5]">
+          <p
+            role="alert"
+            className="rounded-xl border border-[#ef4444]/35 bg-[#ef4444]/10 px-3 py-2 text-xs text-[#fca5a5]"
+          >
             {error}
           </p>
         )}
+
         <div>
-          <label htmlFor="su-name" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
+          <label htmlFor="ob-name" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
             Full name
           </label>
           <input
-            id="su-name"
-            required
+            id="ob-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Ananya Verma"
-            className="h-10 w-full rounded-xl border border-white/12 bg-[#12121a] px-3 text-sm text-[#f5f5f7]"
-          />
-        </div>
-        <div>
-          <label htmlFor="su-email" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
-            College email
-          </label>
-          <input
-            id="su-email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="name@itbhu.ac.in"
-            className="h-10 w-full rounded-xl border border-white/12 bg-[#12121a] px-3 text-sm text-[#f5f5f7]"
-          />
-          {!isDomainValid && (
-            <p className="mt-1 text-[11px] text-[#f87171]">
-              Must end with @itbhu.ac.in
-            </p>
-          )}
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label htmlFor="su-college" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
-              College
-            </label>
-            <select
-              id="su-college"
-              className="h-10 w-full rounded-xl border border-white/12 bg-[#12121a] px-2.5 text-xs text-[#f5f5f7]"
-            >
-              {COLLEGES.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.shortName}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="su-hostel" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
-              Hostel
-            </label>
-            <select
-              id="su-hostel"
-              value={hostelId}
-              onChange={(e) => setHostelId(e.target.value as Hostel["id"])}
-              className="h-10 w-full rounded-xl border border-white/12 bg-[#12121a] px-2.5 text-xs text-[#f5f5f7]"
-            >
-              {HOSTELS.map((h) => (
-                <option key={h.id} value={h.id}>
-                  {h.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <input
-            aria-label="Department"
-            value={department}
-            onChange={(e) => setDepartment(e.target.value)}
-            placeholder="Department"
-            className="h-10 w-full rounded-xl border border-white/12 bg-[#12121a] px-3 text-xs text-[#f5f5f7]"
-          />
-          <input
-            aria-label="Year"
-            value={year}
-            onChange={(e) => setYear(e.target.value)}
-            placeholder="Year"
-            className="h-10 w-full rounded-xl border border-white/12 bg-[#12121a] px-3 text-xs text-[#f5f5f7]"
-          />
-        </div>
-        <div>
-          <label htmlFor="su-pass" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
-            Password
-          </label>
-          <input
-            id="su-pass"
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="h-10 w-full rounded-xl border border-white/12 bg-[#12121a] px-3 text-sm text-[#f5f5f7]"
-          />
-          <div className="mt-1.5 flex gap-1">
-            {[1, 2, 3].map((lvl) => (
-              <div
-                key={lvl}
-                className={`h-1 flex-1 rounded-full ${
-                  strength >= lvl
-                    ? lvl === 1
-                      ? "bg-[#ef4444]"
-                      : lvl === 2
-                      ? "bg-[#f59e0b]"
-                      : "bg-[#22c55e]"
-                    : "bg-white/10"
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-        <label className="flex items-center gap-2 text-xs text-[#a1a1aa]">
-          <input
-            type="checkbox"
-            checked={agreed}
-            onChange={(e) => setAgreed(e.target.checked)}
-            className="accent-[#7c3aed]"
-          />
-          I agree to the campus Terms &amp; Safety guidelines
-        </label>
-        <Button type="submit" variant="gradient" size="lg" className="w-full" disabled={loading}>
-          {loading ? "Creating account..." : "Create account"}
-        </Button>
-      </form>
-      <p className="mt-5 text-center text-xs text-[#a1a1aa]">
-        Already have an account?{" "}
-        <Link to="/login" className="text-[#ff9b54] font-medium hover:underline">
-          Log in
-        </Link>
-      </p>
-    </AuthShell>
-  );
-}
-
-export function ForgotPasswordPage() {
-  const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await sendPasswordReset(email);
-    setSent(true);
-  };
-
-  return (
-    <AuthShell
-      title="Reset password"
-      subtitle="Enter your college email to receive a reset link."
-    >
-      {sent ? (
-        <div className="rounded-2xl border border-[#22c55e]/35 bg-[#22c55e]/10 p-5 text-center space-y-3">
-          <CheckCircle2 className="mx-auto h-8 w-8 text-[#4ade80]" />
-          <p className="text-sm text-[#dcfce7]">
-            Reset link sent to {email} (UI demo).
-          </p>
-          <Link to="/login">
-            <Button variant="ghost" size="sm">
-              Back to login
-            </Button>
-          </Link>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="name@itbhu.ac.in"
             className="h-11 w-full rounded-xl border border-white/12 bg-[#12121a] px-3.5 text-sm text-[#f5f5f7]"
           />
-          <Button type="submit" variant="gradient" className="w-full">
-            Send reset link
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="ob-dept" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
+              Department
+            </label>
+            <select
+              id="ob-dept"
+              value={department}
+              onChange={(e) => setDepartment(e.target.value)}
+              className="h-11 w-full rounded-xl border border-white/12 bg-[#12121a] px-2.5 text-xs text-[#f5f5f7]"
+            >
+              <option value="">Select department</option>
+              {departments.map((d) => (
+                <option key={d.code} value={d.code}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="ob-batch" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
+              Batch year (admission)
+            </label>
+            <select
+              id="ob-batch"
+              value={batchYear}
+              onChange={(e) => setBatchYear(e.target.value)}
+              className="h-11 w-full rounded-xl border border-white/12 bg-[#12121a] px-2.5 text-xs text-[#f5f5f7]"
+            >
+              <option value="">Select year</option>
+              {batchYears.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {yearOfStudy && (
+          <p className="-mt-2 text-[11px] text-[#a1a1aa]">
+            That makes you a <span className="text-[#c4b5fd]">{yearOfStudy}</span> student.
+          </p>
+        )}
+
+        <div>
+          <label htmlFor="ob-hostel" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
+            Hostel
+          </label>
+          <HostelSelect
+            hostels={hostels}
+            value={hostelId}
+            onChange={setHostelId}
+            inputId="ob-hostel"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="ob-whatsapp" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
+            WhatsApp number <span className="text-[#71717a]">(optional)</span>
+          </label>
+          <input
+            id="ob-whatsapp"
+            type="tel"
+            inputMode="tel"
+            value={whatsapp}
+            onChange={(e) => setWhatsapp(e.target.value)}
+            placeholder="+91 ..."
+            className="h-11 w-full rounded-xl border border-white/12 bg-[#12121a] px-3.5 text-sm text-[#f5f5f7]"
+          />
+          <p className="mt-1.5 text-[11px] leading-relaxed text-[#71717a]">
+            Shared only with the person you reserve or sell to. It is never shown
+            publicly on your listings.
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-2 pt-1">
+          <Button
+            type="submit"
+            variant="gradient"
+            size="lg"
+            className="w-full"
+            disabled={saving}
+          >
+            {saving ? "Saving..." : "Save and continue"}
           </Button>
-        </form>
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full"
+            onClick={() => navigate("/browse", { replace: true })}
+            disabled={saving}
+          >
+            Skip for now
+          </Button>
+        </div>
+      </form>
+      {needsOnboarding && (
+        <p className="mt-4 text-center text-[11px] text-[#71717a]">
+          You can add or change these later from your dashboard.
+        </p>
       )}
     </AuthShell>
   );

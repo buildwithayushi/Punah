@@ -3,39 +3,56 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CheckCircle2, Sparkles, Upload } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
-import { HOSTELS, type Hostel } from "@/data/hostels.js";
 import { CATEGORIES, type Category, type ItemCondition } from "@/data/listings";
-import { createListing, uploadImages } from "@/services/listingsService";
+import { createListing } from "@/services/listingsService";
+import { buildPickupPoints } from "@/data/pickupPoints";
+import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 
 const STEPS = ["Photos", "Details", "Price & Pickup", "Review"];
 const CONDITIONS: ItemCondition[] = ["New", "Like New", "Good", "Fair"];
+const MAX_IMAGES = 5;
 
 export function SellPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [step, setStep] = useState(0);
   const [publishing, setPublishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [images, setImages] = useState<string[]>([]);
+  // We keep the raw File objects (they are compressed + uploaded to Supabase on
+  // publish) and lightweight preview URLs purely for the form.
+  const [files, setFiles] = useState<File[]>([]);
+  const [previews, setPreviews] = useState<string[]>([]);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<Category>("Books");
   const [description, setDescription] = useState("");
   const [condition, setCondition] = useState<ItemCondition>("Good");
   const [price, setPrice] = useState("");
   const [originalPrice, setOriginalPrice] = useState("");
-  const [hostelId, setHostelId] = useState<Hostel["id"]>("limbdi");
-  const [pickupPoint, setPickupPoint] = useState("Main Gate");
 
-  const handleFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Pickup spots: the seller's own hostel gate / common area first, then the
+  // neutral public campus spots. We never ask for a room number.
+  const pickupOptions = buildPickupPoints(user?.hostelName);
+  const [pickupPoint, setPickupPoint] = useState(pickupOptions[0] ?? "Main Gate");
+
+  const handleFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileList = e.target.files;
     if (!fileList) return;
     const valid = Array.from(fileList)
-      .filter((f) => f.type.startsWith("image/") && f.size <= 5 * 1024 * 1024)
-      .slice(0, 5 - images.length);
+      .filter((f) => f.type.startsWith("image/") && f.size <= 10 * 1024 * 1024)
+      .slice(0, MAX_IMAGES - files.length);
+    e.target.value = "";
     if (valid.length === 0) return;
-    const urls = await uploadImages(valid);
-    setImages((prev) => [...prev, ...urls].slice(0, 5));
+    setFiles((prev) => [...prev, ...valid].slice(0, MAX_IMAGES));
+    setPreviews((prev) =>
+      [...prev, ...valid.map((f) => URL.createObjectURL(f))].slice(0, MAX_IMAGES)
+    );
+  };
+
+  const removeImage = (index: number) => {
+    setFiles((prev) => prev.filter((_, i) => i !== index));
+    setPreviews((prev) => prev.filter((_, i) => i !== index));
   };
 
   const nextStep = () => {
@@ -62,13 +79,16 @@ export function SellPage() {
         condition,
         price: Number(price),
         originalPrice: originalPrice ? Number(originalPrice) : undefined,
-        hostelId,
         pickupPoint: pickupPoint.trim() || "Main Gate",
-        images,
+        files,
       });
       navigate(`/listing/${created.id}`);
-    } catch {
-      setError("Could not publish listing. Please try again.");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Could not publish listing. Please try again."
+      );
       setPublishing(false);
     }
   };
@@ -122,10 +142,10 @@ export function SellPage() {
               <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-white/20 bg-[#0a0a0f]/60 p-10 text-center hover:border-[#7c3aed]/60 transition-colors">
                 <Upload className="h-7 w-7 text-[#c4b5fd]" />
                 <p className="mt-3 text-sm font-medium text-[#f5f5f7]">
-                  Upload up to 5 photos
+                  Upload up to {MAX_IMAGES} photos
                 </p>
                 <p className="mt-1 text-xs text-[#71717a]">
-                  PNG or JPG, max 5MB each (stored locally in preview)
+                  PNG or JPG. They are compressed and stored securely on publish.
                 </p>
                 <input
                   type="file"
@@ -136,18 +156,26 @@ export function SellPage() {
                 />
               </label>
 
-              {images.length > 0 && (
+              {previews.length > 0 && (
                 <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-                  {images.map((url, idx) => (
+                  {previews.map((url, idx) => (
                     <div
                       key={url}
-                      className="relative h-20 overflow-hidden rounded-xl border border-white/15"
+                      className="group relative h-20 overflow-hidden rounded-xl border border-white/15"
                     >
                       <img
                         src={url}
                         alt={`Upload preview ${idx + 1}`}
                         className="h-full w-full object-cover"
                       />
+                      <button
+                        type="button"
+                        onClick={() => removeImage(idx)}
+                        aria-label="Remove photo"
+                        className="absolute right-1 top-1 rounded-full bg-black/70 px-1.5 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100"
+                      >
+                        ×
+                      </button>
                     </div>
                   ))}
                 </div>
@@ -266,37 +294,25 @@ export function SellPage() {
                 </div>
               </div>
 
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="sell-hostel" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
-                    Your hostel
-                  </label>
-                  <select
-                    id="sell-hostel"
-                    value={hostelId}
-                    onChange={(e) => setHostelId(e.target.value as Hostel["id"])}
-                    className="h-11 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3 text-sm text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none"
-                  >
-                    {HOSTELS.map((h) => (
-                      <option key={h.id} value={h.id}>
-                        {h.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="sell-pickup" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
-                    Safe pickup point
-                  </label>
-                  <input
-                    id="sell-pickup"
-                    type="text"
-                    value={pickupPoint}
-                    onChange={(e) => setPickupPoint(e.target.value)}
-                    placeholder="Main Gate / Library / Canteen"
-                    className="h-11 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3.5 text-sm text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none"
-                  />
-                </div>
+              <div>
+                <label htmlFor="sell-pickup" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
+                  Safe pickup point
+                </label>
+                <select
+                  id="sell-pickup"
+                  value={pickupPoint}
+                  onChange={(e) => setPickupPoint(e.target.value)}
+                  className="h-11 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3 text-sm text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none"
+                >
+                  {pickupOptions.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1.5 text-[11px] text-[#71717a]">
+                  We never show or ask for room numbers - meet in public spots.
+                </p>
               </div>
             </div>
           )}
@@ -329,6 +345,9 @@ export function SellPage() {
                 </div>
                 <p className="mt-2 text-xs text-[#a1a1aa]">
                   Pickup: {pickupPoint}
+                </p>
+                <p className="mt-1 text-xs text-[#a1a1aa]">
+                  {files.length} photo{files.length === 1 ? "" : "s"} attached
                 </p>
               </div>
             </div>

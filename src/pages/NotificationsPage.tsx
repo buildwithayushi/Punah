@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Bell, CheckCheck } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { EmptyState } from "@/components/states/StateViews";
@@ -12,20 +13,32 @@ import {
 import { cn } from "@/lib/utils";
 
 export function NotificationsPage() {
+  const navigate = useNavigate();
   const [items, setItems] = useState<AppNotification[]>([]);
 
   useEffect(() => {
     getNotifications().then(setItems);
   }, []);
 
+  // Mark read, then follow the deep link (listing / request) if there is one.
+  const handleOpen = async (n: AppNotification) => {
+    if (!n.read) {
+      await markNotificationRead(n.id);
+      setItems((prev) =>
+        prev.map((x) => (x.id === n.id ? { ...x, read: true } : x))
+      );
+    }
+    if (n.link) navigate(n.link);
+  };
+
   const handleRead = async (id: string) => {
-    const updated = await markNotificationRead(id);
-    setItems(updated);
+    await markNotificationRead(id);
+    setItems((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
   };
 
   const handleReadAll = async () => {
-    const updated = await markAllNotificationsRead();
-    setItems(updated);
+    await markAllNotificationsRead();
+    setItems((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
   return (
@@ -56,7 +69,7 @@ export function NotificationsPage() {
             {items.map((n) => (
               <div
                 key={n.id}
-                onClick={() => handleRead(n.id)}
+                onClick={() => (n.link ? handleOpen(n) : handleRead(n.id))}
                 className={cn(
                   "cursor-pointer rounded-2xl border p-4 transition-colors",
                   n.read

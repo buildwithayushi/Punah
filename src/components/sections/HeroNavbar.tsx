@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 
 const CENTER_LINKS = [
@@ -21,6 +23,15 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const lastY = useRef(0);
+  const { isLoggedIn } = useAuth();
+  const navigate = useNavigate();
+
+  // Both CTAs funnel everyone to the single Google sign-in screen (/signup is
+  // the same screen). Signed-in visitors skip straight to the app instead.
+  const goToAuth = (target: "/login" | "/signup") => {
+    setMenuOpen(false);
+    navigate(isLoggedIn ? "/browse" : target);
+  };
 
   const handleTopClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!onScrollTop) return;
@@ -146,27 +157,21 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
 
         {/* Right: Login + Glowing Get Started */}
         <div className="hidden md:flex items-center gap-3">
-          <a
-            href="#hero"
-            onClick={handleTopClick}
+          <button
+            type="button"
+            onClick={() => goToAuth("/login")}
             className="px-3.5 py-2 text-sm font-medium text-[#d4d4d8] transition-colors hover:text-white"
           >
-            Login
-          </a>
-          <a
-            href="#trust-reputation"
-            onClick={(e) =>
-              handleNavClick(e, "#trust-reputation", "trust-reputation")
-            }
+            {isLoggedIn ? "Open app" : "Login"}
+          </button>
+          <Button
+            variant="gradient"
+            size="sm"
+            onClick={() => goToAuth("/signup")}
+            className="h-10 px-5 rounded-full shadow-[0_0_24px_-4px_rgba(255,122,24,0.65)] hover:shadow-[0_0_32px_-2px_rgba(124,58,237,0.85)]"
           >
-            <Button
-              variant="gradient"
-              size="sm"
-              className="h-10 px-5 rounded-full shadow-[0_0_24px_-4px_rgba(255,122,24,0.65)] hover:shadow-[0_0_32px_-2px_rgba(124,58,237,0.85)]"
-            >
-              Get Started
-            </Button>
-          </a>
+            Get Started
+          </Button>
         </div>
 
         {/* Mobile Menu Trigger */}
@@ -210,24 +215,20 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
                   </a>
                 );
               })}
-              <a
-                href="#hero"
-                onClick={handleTopClick}
-                className="rounded-xl px-4 py-3 text-sm font-medium text-[#d4d4d8] hover:bg-white/[0.06]"
+              <button
+                type="button"
+                onClick={() => goToAuth("/login")}
+                className="rounded-xl px-4 py-3 text-left text-sm font-medium text-[#d4d4d8] hover:bg-white/[0.06]"
               >
-                Login
-              </a>
-              <a
-                href="#trust-reputation"
-                onClick={(e) =>
-                  handleNavClick(e, "#trust-reputation", "trust-reputation")
-                }
-                className="mt-2 block"
+                {isLoggedIn ? "Open app" : "Login"}
+              </button>
+              <Button
+                variant="gradient"
+                onClick={() => goToAuth("/signup")}
+                className="mt-2 w-full rounded-xl"
               >
-                <Button variant="gradient" className="w-full rounded-xl">
-                  Get Started
-                </Button>
-              </a>
+                Get Started
+              </Button>
             </div>
           </motion.div>
         )}

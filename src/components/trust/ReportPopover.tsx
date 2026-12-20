@@ -140,7 +140,10 @@ export function ReportPopover({ reduced }: ReportPopoverProps) {
             {submitted ? (
               <div className="flex items-center gap-3 rounded-xl border border-[#22c55e]/35 bg-[#22c55e]/12 px-4 py-3 text-sm text-[#dcfce7]">
                 <CheckCircle2 className="h-5 w-5 shrink-0 text-[#4ade80]" />
-                <span>Thanks. Our moderators will review this.</span>
+                <span>
+                  Preview only — no report was sent. Open any real listing and use
+                  the flag button to report it.
+                </span>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-3">

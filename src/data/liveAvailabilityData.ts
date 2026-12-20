@@ -1,4 +1,4 @@
-import { HOSTEL_BY_ID, type Hostel } from "./hostels.js";
+// Static marketing copy for the landing page (illustrative demo feed).
 
 export type LiveStatus = "available" | "reserved" | "sold";
 
@@ -8,16 +8,22 @@ export interface DemoFeedItem {
   price: number;
   condition: string;
   seller: string;
-  hostelId: Hostel["id"];
+  hostelId: string;
   hostelName: string;
   initialStatus: LiveStatus;
 }
 
-const nameOf = (id: Hostel["id"]) => HOSTEL_BY_ID[id].name;
+const HOSTEL_NAMES: Record<string, string> = {
+  limbdi: "Limbdi",
+  gsmc: "GSMC",
+  "pc-ray": "P.C. Ray",
+  rajputana: "Rajputana",
+};
+
+const nameOf = (id: keyof typeof HOSTEL_NAMES) => HOSTEL_NAMES[id];
 
 /**
  * Featured product inside Card 1 (Live Availability toggle demo).
- * Girls hostel (Limbdi Hostel) -> female student name (Ananya).
  */
 export const FEATURED_DEMO_PRODUCT: DemoFeedItem = {
   id: "demo-main",
@@ -69,14 +75,13 @@ export const LIVE_FEED_ITEMS: DemoFeedItem[] = [
 
 /**
  * Sample match triggered inside Card 2 (Buyer Request Matching demo).
- * Boys hostel (Rajputana Hostel) -> male student name (Vikram).
  */
 export const MATCH_DEMO_LISTING = {
   title: "Casio fx-991EX",
   price: 600,
   condition: "Like New",
   seller: "Vikram",
-  hostelId: "rajputana" as Hostel["id"],
+  hostelId: "rajputana",
   hostelName: nameOf("rajputana"),
 };
 
