@@ -25,6 +25,9 @@ export function LandingPage() {
 
   const handlePreloaderComplete = useCallback(() => {
     setReady(true);
+    window.setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 120);
   }, []);
 
   const scrollToTopFast = useCallback(() => {

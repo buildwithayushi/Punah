@@ -444,11 +444,24 @@ function VoxelWorld({
   const islandGroupRef = useRef<THREE.Group>(null);
   const buildProgressRef = useRef(0);
   const smoothedScroll = useRef(0);
-  const { camera, pointer } = useThree();
+  const compiledRef = useRef(false);
+  const { camera, gl, scene, pointer } = useThree();
 
   const textures = useMemo(() => createVoxelTextures(), []);
   const geometry = useMemo(() => new THREE.BoxGeometry(BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE), []);
   const grouped = useMemo(() => buildCampusIsland(isMobile), [isMobile]);
+
+  // Precompile shaders once on mount so the island ripple-rise runs with zero first-frame stall
+  useEffect(() => {
+    if (!compiledRef.current) {
+      compiledRef.current = true;
+      try {
+        gl.compile(scene, camera);
+      } catch {
+        // ignore compile errors in limited WebGL contexts
+      }
+    }
+  }, [gl, scene, camera]);
 
   const materials = useMemo<Record<BlockType, THREE.Material>>(
     () => ({
