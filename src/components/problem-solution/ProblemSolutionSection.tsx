@@ -251,21 +251,74 @@ export function ProblemSolutionSection() {
                 </View>
               )}
               {isMobile && (
-                <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center">
-                  <div className="grid grid-cols-3 gap-2">
-                    {["#2ecc5f", "#ffd23f", "#ff8a2b", "#9b6a3a", "#ff7aa2", "#2ecc5f"].map(
-                      (c, i) => (
-                        <span
-                          key={i}
-                          className="h-10 w-10 rounded-md border-2 border-[#f4efe6]/20"
-                          style={{ backgroundColor: `${c}66` }}
-                        />
-                      )
+                <div className="relative h-full w-full overflow-hidden">
+                  {/* Real layered 2.5D SVG village scene synced to activeBeat */}
+                  <svg viewBox="0 0 400 225" className="h-full w-full" preserveAspectRatio="xMidYMax slice">
+                    {/* Distant hills */}
+                    <rect x="0" y="150" width="400" height="75" fill="#2a1d28" />
+                    <rect x="20" y="128" width="120" height="35" fill="#3a2630" />
+                    <rect x="250" y="122" width="140" height="40" fill="#3a2630" />
+                    {/* Sun rising during Shift / Solution */}
+                    {activeBeat >= 1 && (
+                      <circle
+                        cx="210"
+                        cy={activeBeat === 1 ? "128" : "76"}
+                        r="32"
+                        fill="#ffc58a"
+                        opacity={activeBeat === 1 ? "0.7" : "0.95"}
+                      />
                     )}
-                  </div>
-                  <p className="font-pixel text-xs font-semibold uppercase text-[#ffd23f]">
-                    {BEATS[activeBeat].label}
-                  </p>
+                    {/* Ground grass & cobbles */}
+                    <rect x="0" y="176" width="400" height="49" fill="#4f9a2b" />
+                    <rect x="155" y="176" width="90" height="49" fill="#8a8f98" />
+                    {/* Four hostel silhouettes */}
+                    {[35, 115, 240, 320].map((hx, idx) => (
+                      <g key={hx}>
+                        <rect x={hx} y="128" width="52" height="48" fill="#6a6e78" />
+                        <rect x={hx - 4} y="116" width="60" height="14" fill={idx % 2 === 0 ? "#7a3842" : "#9b6a3a"} />
+                        <rect x={hx + 18} y="140" width="16" height="12" fill="#ffd23f" />
+                      </g>
+                    ))}
+                    {/* Beat 1: Signpost + piling chat bubbles */}
+                    {activeBeat === 0 && (
+                      <g>
+                        <rect x="195" y="138" width="10" height="44" fill="#5a3720" />
+                        <rect x="152" y="118" width="96" height="34" fill="#f4efe6" stroke="#7a4a2b" strokeWidth="3" />
+                        <rect x="140" y="156" width="58" height="20" fill="#4a1f2b" stroke="#ff6f91" strokeWidth="2" />
+                        <rect x="202" y="152" width="62" height="22" fill="#2d2638" stroke="#9b6a3a" strokeWidth="2" />
+                        <rect x="168" y="138" width="64" height="20" fill="#4a1f2b" stroke="#ff6f91" strokeWidth="2" />
+                      </g>
+                    )}
+                    {/* Beat 2: Campfire + bursting cubes */}
+                    {activeBeat === 1 && (
+                      <g>
+                        <rect x="190" y="160" width="20" height="20" fill="#ff8a2b" />
+                        <rect x="195" y="164" width="10" height="12" fill="#ffd23f" />
+                        <rect x="115" y="110" width="12" height="12" fill="#ff9e4f" />
+                        <rect x="265" y="102" width="12" height="12" fill="#ffd23f" />
+                        <rect x="150" y="88" width="10" height="10" fill="#2ecc5f" />
+                        <rect x="238" y="92" width="10" height="10" fill="#ff7aa2" />
+                      </g>
+                    )}
+                    {/* Beat 3: Stalls + status flags */}
+                    {activeBeat === 2 && (
+                      <g>
+                        {[
+                          { x: 48, f: "#2ecc5f" },
+                          { x: 132, f: "#ffd23f" },
+                          { x: 216, f: "#2ecc5f" },
+                          { x: 300, f: "#d9534f" },
+                        ].map((s) => (
+                          <g key={s.x}>
+                            <rect x={s.x} y="152" width="54" height="28" fill="#9b6a3a" />
+                            <rect x={s.x - 4} y="128" width="62" height="10" fill="#a85258" />
+                            <rect x={s.x + 18} y="138" width="18" height="14" fill="#eef4f8" />
+                            <rect x={s.x + 42} y="116" width="14" height="10" fill={s.f} />
+                          </g>
+                        ))}
+                      </g>
+                    )}
+                  </svg>
                 </div>
               )}
             </div>
