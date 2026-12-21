@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { View } from "@react-three/drei";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ShieldCheck } from "lucide-react";
@@ -7,6 +8,7 @@ import { SnowParticles } from "@/components/ui/SnowParticles";
 import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
 import { SellerProfileCard } from "./SellerProfileCard";
 import { TrustSteps } from "./TrustSteps";
+import { TrustPathSceneContent } from "./TrustPathDiorama";
 import { ReviewMarquee } from "./ReviewMarquee";
 import { ReportPopover } from "./ReportPopover";
 
@@ -15,10 +17,30 @@ gsap.registerPlugin(ScrollTrigger);
 const HEADING_WORDS = ["Trade", "with", "people", "you", "can", "trust."];
 
 export function TrustSection() {
+  const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
+  const stepsWrapRef = useRef<HTMLDivElement>(null);
+  const pathProgressRef = useRef(0);
+  const [inView, setInView] = useState(false);
+
   const isMobile = useIsMobile(768);
   const reduced = usePrefersReducedMotion();
   const disableTilt = isMobile || reduced;
+
+  // Mount the shared <View> torch path only near viewport
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "240px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Reveal badge -> headline -> subtitle in order, visible by default in CSS
   useEffect(() => {
@@ -47,8 +69,30 @@ export function TrustSection() {
     return () => ctx.revert();
   }, [reduced]);
 
+  // Scrub the vertical voxel stone path as the user scrolls past the 4 steps
+  useEffect(() => {
+    if (reduced) {
+      pathProgressRef.current = 1;
+      return;
+    }
+    if (!stepsWrapRef.current) return;
+
+    const st = ScrollTrigger.create({
+      trigger: stepsWrapRef.current,
+      start: "top 80%",
+      end: "bottom 55%",
+      scrub: 0.6,
+      onUpdate: (self) => {
+        pathProgressRef.current = self.progress;
+      },
+    });
+
+    return () => st.kill();
+  }, [reduced]);
+
   return (
     <section
+      ref={sectionRef}
       id="trust-reputation"
       className="relative overflow-hidden bg-[#0b0a12] pt-20 sm:pt-24 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8"
     >
@@ -106,13 +150,29 @@ export function TrustSection() {
             cornerSlot="SpotDeal · Guild Hall"
             className="p-5 sm:p-8"
           >
-            <div className="grid gap-10 lg:grid-cols-12 lg:gap-12 items-start">
-              <div className="lg:col-span-6">
+            <div className="grid gap-10 lg:grid-cols-12 lg:gap-10 items-start">
+              <div className="lg:col-span-5">
                 <SellerProfileCard disableTilt={disableTilt} reduced={reduced} />
               </div>
 
-              <div className="lg:col-span-6">
-                <TrustSteps reduced={reduced} />
+              <div ref={stepsWrapRef} className="lg:col-span-7 flex items-stretch gap-3 sm:gap-4">
+                {!isMobile && (
+                  <div
+                    aria-hidden="true"
+                    className="hidden lg:block relative w-[124px] shrink-0 overflow-hidden rounded-xl border border-[#5b4630]/80 poster-golden"
+                  >
+                    {inView && !reduced && (
+                      <View className="absolute inset-0 h-full w-full pointer-events-none">
+                        <TrustPathSceneContent progressRef={pathProgressRef} />
+                      </View>
+                    )}
+                    {/* Subtle dusk glow overlay so the stone strip blends into Guild Hall */}
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0b0a12]/35 via-transparent to-[#0b0a12]/45" />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <TrustSteps reduced={reduced} />
+                </div>
               </div>
             </div>
           </VoxelPanel>

@@ -253,6 +253,41 @@
   }
 }
 
+@keyframes cardSwing {
+  0%,
+  100% {
+    transform: rotate(-0.8deg);
+  }
+  50% {
+    transform: rotate(0.8deg);
+  }
+}
+
+@keyframes signSway {
+  0%,
+  100% {
+    transform: rotate(-1.4deg);
+  }
+  50% {
+    transform: rotate(1.4deg);
+  }
+}
+
+.animate-card-swing {
+  transform-origin: top center;
+  animation: cardSwing 5.5s ease-in-out infinite;
+}
+
+.animate-sign-sway-a {
+  transform-origin: top center;
+  animation: signSway 4.6s ease-in-out infinite;
+}
+
+.animate-sign-sway-b {
+  transform-origin: top center;
+  animation: signSway 5.4s ease-in-out -1.8s infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -261,6 +296,9 @@
   .animate-marquee,
   .animate-marquee-left,
   .animate-marquee-right,
+  .animate-card-swing,
+  .animate-sign-sway-a,
+  .animate-sign-sway-b,
   .animate-border-spin,
   .animate-pulse-slow,
   .animate-float-slow,

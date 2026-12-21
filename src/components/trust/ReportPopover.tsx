@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, Flag, MapPin, Speaker, X } from "lucide-react";
+import { Bell, CheckCircle2, Flag, MapPin, Speaker, X } from "lucide-react";
 import { REPORT_DEMO_LISTING, REPORT_REASONS } from "@/data/trustData";
 import { Button } from "@/components/ui/button";
 
@@ -18,11 +18,9 @@ export function ReportPopover({ reduced }: ReportPopoverProps) {
 
   const closePopover = () => {
     setOpen(false);
-    // Restore keyboard focus cleanly back to the Report button
     window.setTimeout(() => triggerRef.current?.focus(), 0);
   };
 
-  // Focus trap + Escape key handling while popover is open
   useEffect(() => {
     if (!open) return;
 
@@ -38,7 +36,6 @@ export function ReportPopover({ reduced }: ReportPopoverProps) {
         closePopover();
         return;
       }
-
       if (e.key === "Tab" && focusables && focusables.length > 0) {
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
@@ -68,21 +65,21 @@ export function ReportPopover({ reduced }: ReportPopoverProps) {
 
   return (
     <div className="relative mx-auto max-w-xl">
-      {/* Mini Listing Card with Report Button */}
-      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#12121a]/82 p-4 sm:p-5 backdrop-blur-md">
+      {/* Mini Wooden Listing Notice Card */}
+      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border-2 border-[#7c5e3f] bg-gradient-to-b from-[#2b1f1a] to-[#17141d] p-4 sm:p-5 shadow-[inset_0_2px_0_rgba(255,224,182,0.16)]">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-[#ff9b54]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-[#9b6a3a] bg-[#0b0a12] text-[#ff8a2b]">
             <Speaker className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a1a1aa]">
+            <p className="font-pixel text-xs uppercase tracking-[0.06em] text-[#ffd23f]">
               Safety System Demo
             </p>
-            <h4 className="truncate font-display text-base font-bold text-[#f5f5f7]">
+            <h4 className="truncate font-display text-base font-bold text-[#f4efe6]">
               {REPORT_DEMO_LISTING.title} · {REPORT_DEMO_LISTING.price}
             </h4>
-            <p className="flex items-center gap-1 text-xs text-[#a1a1aa]">
-              <MapPin className="h-3 w-3 text-[#ff7a18]" aria-hidden="true" />
+            <p className="flex items-center gap-1 text-xs text-[#b9ad9f]">
+              <MapPin className="h-3 w-3 text-[#ff8a2b]" aria-hidden="true" />
               {REPORT_DEMO_LISTING.seller} · {REPORT_DEMO_LISTING.hostelName}
             </p>
           </div>
@@ -94,14 +91,14 @@ export function ReportPopover({ reduced }: ReportPopoverProps) {
           onClick={handleOpen}
           aria-expanded={open}
           aria-haspopup="dialog"
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#ef4444]/35 bg-[#ef4444]/10 px-4 py-2 text-xs font-semibold text-[#fca5a5] transition-colors hover:bg-[#ef4444]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef4444]"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border-2 border-[#d9534f]/60 bg-[#4a1f2b] px-4 py-2 font-pixel text-xs font-semibold text-[#f4efe6] transition-colors hover:border-[#ff6f91] hover:bg-[#5e2432] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd23f]"
         >
           <Flag className="h-3.5 w-3.5" aria-hidden="true" />
           Report
         </button>
       </div>
 
-      {/* Animated Accessible Report Popover (absolutely positioned — zero layout shift) */}
+      {/* Wooden Notice Popover (absolute on desktop, fixed bottom sheet on mobile) */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -109,42 +106,47 @@ export function ReportPopover({ reduced }: ReportPopoverProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="report-dialog-title"
-            initial={reduced ? false : { opacity: 0, y: 8, scale: 0.98 }}
+            initial={reduced ? false : { opacity: 0, y: 12, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduced ? undefined : { opacity: 0, y: 6, scale: 0.98 }}
+            exit={reduced ? undefined : { opacity: 0, y: 8, scale: 0.97 }}
             transition={{ duration: reduced ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-x-0 top-[calc(100%+12px)] z-30 rounded-2xl border border-white/14 bg-[#14141f]/96 p-5 shadow-[0_24px_70px_-16px_rgba(0,0,0,0.85)] backdrop-blur-xl will-change-transform"
+            className="fixed inset-x-3 bottom-4 z-50 sm:absolute sm:inset-x-0 sm:bottom-auto sm:top-[calc(100%+12px)] rounded-xl border-2 border-[#9b6a3a] bg-[#1b1518] p-5 shadow-[0_24px_70px_-16px_rgba(0,0,0,0.92)] will-change-transform"
           >
             <div className="flex items-start justify-between gap-3 mb-3">
-              <div>
-                <h5
-                  id="report-dialog-title"
-                  className="font-display text-base font-bold text-[#f5f5f7]"
-                >
-                  Report this listing
-                </h5>
-                <p className="text-xs text-[#a1a1aa]">
-                  UI demo only — press Esc to close
-                </p>
+              <div className="flex items-center gap-2.5">
+                <Bell className="h-4 w-4 text-[#ffd23f]" aria-hidden="true" />
+                <div>
+                  <h5
+                    id="report-dialog-title"
+                    className="font-display text-base font-bold text-[#f4efe6]"
+                  >
+                    Report this listing
+                  </h5>
+                  <p className="text-xs text-[#b9ad9f]">
+                    UI demo only — press Esc to close
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={closePopover}
                 aria-label="Close report dialog"
-                className="rounded-lg p-1 text-[#a1a1aa] hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed]"
+                className="rounded-lg p-1 text-[#b9ad9f] hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd23f]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {submitted ? (
-              <div className="flex items-center gap-3 rounded-xl border border-[#22c55e]/35 bg-[#22c55e]/12 px-4 py-3 text-sm text-[#dcfce7]">
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#4ade80]" />
-                <span>
-                  Preview only — no report was sent. Open any real listing and use
-                  the flag button to report it.
-                </span>
-              </div>
+              <motion.div
+                initial={reduced ? false : { scale: 0.92, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: "spring", stiffness: 320, damping: 20 }}
+                className="flex items-center gap-3 rounded-lg border-2 border-[#2ecc5f]/50 bg-[#13261b] px-4 py-3 text-sm text-[#eef4f8]"
+              >
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#2ecc5f]" />
+                <span>Thanks. Our moderators will review this.</span>
+              </motion.div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-3">
                 <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -154,10 +156,10 @@ export function ReportPopover({ reduced }: ReportPopoverProps) {
                     return (
                       <label
                         key={reason}
-                        className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition-colors ${
+                        className={`flex cursor-pointer items-center gap-2 rounded-lg border-2 px-3 py-2 text-xs font-medium transition-colors ${
                           active
-                            ? "border-[#7c3aed] bg-[#7c3aed]/15 text-[#f5f5f7]"
-                            : "border-white/10 bg-[#0a0a0f]/70 text-[#a1a1aa] hover:border-white/25"
+                            ? "border-[#ffd23f] bg-[#2a1d14] text-[#f4efe6]"
+                            : "border-[#5b4630] bg-[#0b0a12]/70 text-[#b9ad9f] hover:border-[#9b6a3a]"
                         }`}
                       >
                         <input
@@ -166,7 +168,7 @@ export function ReportPopover({ reduced }: ReportPopoverProps) {
                           value={reason}
                           checked={active}
                           onChange={() => setSelectedReason(reason)}
-                          className="accent-[#7c3aed]"
+                          className="accent-[#ffd23f]"
                         />
                         {reason}
                       </label>
