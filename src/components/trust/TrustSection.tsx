@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ShieldCheck } from "lucide-react";
+import { VoxelPanel } from "@/components/ui/VoxelPanel";
+import { SnowParticles } from "@/components/ui/SnowParticles";
 import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
 import { SellerProfileCard } from "./SellerProfileCard";
 import { TrustSteps } from "./TrustSteps";
@@ -68,15 +70,17 @@ export function TrustSection() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-6xl">
+        <SnowParticles className="opacity-30" />
+
         {/* Badge -> Heading -> Subtitle */}
         <div ref={headingRef} className="mx-auto max-w-3xl text-center">
-          <div className="trust-reveal mb-4 inline-flex items-center gap-2 rounded-full border border-[#22c55e]/35 bg-[#22c55e]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#4ade80]">
+          <div className="trust-reveal mb-4 inline-flex items-center gap-2 rounded-full border border-[#22c55e]/35 bg-[#22c55e]/10 px-3.5 py-1 font-pixel text-[11px] uppercase tracking-wider text-[#4ade80]">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             Trust &amp; Reputation
           </div>
 
           <h2
-            className="trust-reveal font-display font-bold leading-[1.18] tracking-tight text-[#f5f5f7] pb-2"
+            className="trust-reveal font-display font-bold leading-[1.18] tracking-tight text-[#f5f7fa] pb-2"
             style={{ fontSize: "clamp(2rem, 4.5vw, 3.65rem)" }}
           >
             {HEADING_WORDS.map((word, idx) => (
@@ -91,20 +95,27 @@ export function TrustSection() {
             ))}
           </h2>
 
-          <p className="trust-reveal mt-3 text-base sm:text-lg text-[#a1a1aa]">
+          <p className="trust-reveal mt-3 text-base sm:text-lg text-[#a3b1c2]">
             Verified students. Real ratings. Reviews only after real deals.
           </p>
         </div>
 
-        {/* Part 1 (Seller Profile Card) + Part 2 (How Trust Works) */}
-        <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-12 items-start">
-          <div className="lg:col-span-6">
-            <SellerProfileCard disableTilt={disableTilt} reduced={reduced} />
-          </div>
+        {/* Guild Hall Framed VoxelPanel: Seller ID Card + Torch Path Steps */}
+        <div className="mt-12">
+          <VoxelPanel
+            cornerSlot="SpotDeal · Guild Hall"
+            className="p-5 sm:p-8"
+          >
+            <div className="grid gap-10 lg:grid-cols-12 lg:gap-12 items-start">
+              <div className="lg:col-span-6">
+                <SellerProfileCard disableTilt={disableTilt} reduced={reduced} />
+              </div>
 
-          <div className="lg:col-span-6">
-            <TrustSteps reduced={reduced} />
-          </div>
+              <div className="lg:col-span-6">
+                <TrustSteps reduced={reduced} />
+              </div>
+            </div>
+          </VoxelPanel>
         </div>
       </div>
 
