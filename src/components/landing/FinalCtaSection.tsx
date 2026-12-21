@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { View } from "@react-three/drei";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Plus } from "lucide-react";
@@ -7,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { VoxelPanel } from "@/components/ui/VoxelPanel";
 import { SnowParticles } from "@/components/ui/SnowParticles";
 import { MagneticButton } from "@/components/motion/MagneticButton";
-import { usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
+import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
+import { PortalSceneContent } from "./PortalDiorama";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -23,8 +25,32 @@ const HEADLINE_WORDS = [
 ];
 
 export function FinalCtaSection() {
+  const sectionRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const boostRef = useRef(false);
+  const launchingRef = useRef(false);
+
+  const navigate = useNavigate();
+  const isMobile = useIsMobile(768);
   const reduced = usePrefersReducedMotion();
+
+  const [nearViewport, setNearViewport] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [flashing, setFlashing] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setNearViewport(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setNearViewport(entry.isIntersecting),
+      { rootMargin: "320px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (reduced || !containerRef.current) return;
@@ -52,62 +78,50 @@ export function FinalCtaSection() {
     return () => ctx.revert();
   }, [reduced]);
 
+  const handlePortalClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    // Allow modified clicks (new tab / middle-click) to use the normal Link fallback
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0 || reduced) {
+      return;
+    }
+    e.preventDefault();
+    if (launchingRef.current) return;
+    launchingRef.current = true;
+    boostRef.current = true;
+    setFlashing(true);
+
+    window.setTimeout(() => {
+      navigate("/browse");
+      launchingRef.current = false;
+      setFlashing(false);
+    }, 450);
+  };
+
   return (
     <section
       id="final-cta"
+      ref={sectionRef}
       className="relative overflow-hidden bg-[#0b0a12] pt-12 pb-20 sm:pt-16 sm:pb-24 px-4 sm:px-6 lg:px-8"
     >
+      {/* Warm white flash overlay on portal push-through click */}
+      {flashing && (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-[70] pointer-events-none bg-gradient-to-b from-[#fff5dc] via-[#ffc58a] to-[#ff9e4f] opacity-95 transition-opacity duration-300"
+        />
+      )}
+
       <div className="mx-auto max-w-5xl" ref={containerRef}>
         <VoxelPanel
           cornerSlot="SpotDeal · The Portal"
-          className="relative overflow-hidden px-6 py-16 sm:px-14 sm:py-20 text-center"
+          className="relative overflow-hidden px-5 py-10 sm:px-10 sm:py-12 text-center"
         >
-          <SnowParticles className="opacity-35" />
+          <SnowParticles className="opacity-30" />
 
-          {/* Glowing Voxel Stone Gate Arch SVG behind headline & CTA */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-50"
-          >
-            <svg viewBox="0 0 360 280" className="h-full max-h-[340px] w-auto">
-              <defs>
-                <radialGradient id="portalVortex" cx="50%" cy="55%" r="48%">
-                  <stop offset="0%" stopColor="#ff9e4f" stopOpacity="0.65" />
-                  <stop offset="55%" stopColor="#ff7aa2" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#4caf2a" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              {/* Swirling portal glow core */}
-              <ellipse cx="180" cy="155" rx="92" ry="98" fill="url(#portalVortex)" />
-              {/* Original Voxel Stone Arch Blocks */}
-              <g fill="#262c38" stroke="#3c4657" strokeWidth="2">
-                {/* Left pillar */}
-                <rect x="64" y="64" width="28" height="36" />
-                <rect x="64" y="102" width="28" height="36" />
-                <rect x="64" y="140" width="28" height="36" />
-                <rect x="64" y="178" width="28" height="36" />
-                <rect x="64" y="216" width="28" height="36" />
-                {/* Right pillar */}
-                <rect x="268" y="64" width="28" height="36" />
-                <rect x="268" y="102" width="28" height="36" />
-                <rect x="268" y="140" width="28" height="36" />
-                <rect x="268" y="178" width="28" height="36" />
-                <rect x="268" y="216" width="28" height="36" />
-                {/* Arch top lintel */}
-                <rect x="94" y="34" width="36" height="28" />
-                <rect x="132" y="26" width="36" height="28" />
-                <rect x="192" y="26" width="36" height="28" />
-                <rect x="230" y="34" width="36" height="28" />
-              </g>
-              {/* Keystone ember gem */}
-              <rect x="166" y="20" width="28" height="28" fill="#ff9e4f" stroke="#fde68a" strokeWidth="2" />
-            </svg>
-          </div>
-
-          <div className="relative z-10 mx-auto max-w-3xl">
+          {/* Headline sits cleanly ABOVE the portal arch (zero overlap) */}
+          <div className="relative z-10 mx-auto max-w-3xl mb-6">
             <h2
-              className="cta-reveal font-display font-bold leading-[1.18] tracking-tight text-[#f5f7fa] pb-2"
-              style={{ fontSize: "clamp(2rem, 5vw, 3.85rem)" }}
+              className="cta-reveal font-display font-bold leading-[1.18] tracking-tight text-[#f4efe6] pb-1"
+              style={{ fontSize: "clamp(1.9rem, 4.4vw, 3.35rem)" }}
             >
               {HEADLINE_WORDS.map((word, idx) => (
                 <span
@@ -120,34 +134,116 @@ export function FinalCtaSection() {
                 </span>
               ))}
             </h2>
+          </div>
 
-            <div className="cta-reveal mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <MagneticButton className="w-full sm:w-auto">
-                <Link to="/browse" className="block w-full">
-                  <Button
-                    variant="gradient"
-                    size="lg"
-                    className="w-full sm:w-auto px-8"
-                  >
-                    Browse items
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Button>
-                </Link>
-              </MagneticButton>
+          {/* Dedicated Portal Viewport: Desktop 3D <View> or Mobile 2.5D CSS Conic-Gradient Vortex */}
+          <div className="poster-golden relative mx-auto aspect-[16/9] min-h-[260px] max-h-[390px] w-full max-w-3xl overflow-hidden rounded-xl border border-[#5b4630]">
+            {!isMobile && !reduced && nearViewport && (
+              <View className="absolute inset-0 h-full w-full">
+                <PortalSceneContent
+                  boostRef={boostRef}
+                  launchingRef={launchingRef}
+                />
+              </View>
+            )}
 
-              <MagneticButton className="w-full sm:w-auto">
-                <Link to="/requests" className="block w-full">
-                  <Button
-                    variant="ghost"
-                    size="lg"
-                    className="w-full sm:w-auto px-8"
-                  >
-                    <Plus className="h-4 w-4" aria-hidden="true" />
-                    Post a request
-                  </Button>
-                </Link>
-              </MagneticButton>
-            </div>
+            {(isMobile || reduced) && (
+              <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
+                {/* CSS Conic-Gradient Swirling Vortex */}
+                <div
+                  aria-hidden="true"
+                  className={`h-[210px] w-[170px] rounded-[46%] opacity-90 blur-[2px] ${
+                    reduced
+                      ? ""
+                      : hovered
+                      ? "animate-portal-spin-fast"
+                      : "animate-portal-spin"
+                  }`}
+                  style={{
+                    background:
+                      "conic-gradient(from 0deg, #ff8a2b, #ff6f91, #ffd23f, #2ecc5f, #ff8a2b)",
+                  }}
+                />
+                {/* Voxel Stone Gate Arch SVG Frame */}
+                <svg
+                  viewBox="0 0 360 260"
+                  className="pointer-events-none absolute inset-0 h-full w-full"
+                  preserveAspectRatio="xMidYMid meet"
+                >
+                  <g fill="#5c626d" stroke="#2c3038" strokeWidth="3">
+                    {/* Left pillar */}
+                    <rect x="78" y="48" width="28" height="34" />
+                    <rect x="78" y="84" width="28" height="34" />
+                    <rect x="78" y="120" width="28" height="34" />
+                    <rect x="78" y="156" width="28" height="34" />
+                    <rect x="78" y="192" width="28" height="34" />
+                    {/* Right pillar */}
+                    <rect x="254" y="48" width="28" height="34" />
+                    <rect x="254" y="84" width="28" height="34" />
+                    <rect x="254" y="120" width="28" height="34" />
+                    <rect x="254" y="156" width="28" height="34" />
+                    <rect x="254" y="192" width="28" height="34" />
+                    {/* Arch lintel */}
+                    <rect x="108" y="24" width="34" height="26" />
+                    <rect x="144" y="18" width="24" height="26" />
+                    <rect x="192" y="18" width="24" height="26" />
+                    <rect x="218" y="24" width="34" height="26" />
+                  </g>
+                  {/* Keystone SpotDeal pin */}
+                  <rect x="166" y="12" width="28" height="28" fill="#ff8a2b" stroke="#ffd23f" strokeWidth="2" />
+                  <rect x="174" y="18" width="12" height="12" fill="#ffd23f" />
+                </svg>
+              </div>
+            )}
+          </div>
+
+          {/* CTAs sit cleanly BELOW the portal arch (zero overlap) */}
+          <div className="cta-reveal relative z-10 mt-7 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <MagneticButton className="w-full sm:w-auto">
+              <Link
+                to="/browse"
+                onClick={handlePortalClick}
+                onMouseEnter={() => {
+                  boostRef.current = true;
+                  setHovered(true);
+                }}
+                onMouseLeave={() => {
+                  boostRef.current = false;
+                  setHovered(false);
+                }}
+                onFocus={() => {
+                  boostRef.current = true;
+                  setHovered(true);
+                }}
+                onBlur={() => {
+                  boostRef.current = false;
+                  setHovered(false);
+                }}
+                className="block w-full"
+              >
+                <Button
+                  variant="gradient"
+                  size="lg"
+                  className="w-full sm:w-auto px-8"
+                >
+                  Browse items
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </Link>
+            </MagneticButton>
+
+            <MagneticButton className="w-full sm:w-auto">
+              <Link to="/requests" className="block w-full">
+                <Button
+                  variant="ghost"
+                  size="lg"
+                  className="w-full sm:w-auto px-8"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  Post a request
+                </Button>
+              </Link>
+            </MagneticButton>
           </div>
         </VoxelPanel>
       </div>

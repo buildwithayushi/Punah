@@ -100,19 +100,25 @@ export function SiteFooter() {
             </div>
           </div>
 
-          {/* Link Columns */}
-          <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
-            {LINK_COLUMNS.map((col) => (
-              <div key={col.title}>
-                <h3 className="font-display text-sm font-semibold text-[#f5f5f7]">
+          {/* Link Columns styled as swinging wooden signposts */}
+          <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-6">
+            {LINK_COLUMNS.map((col, idx) => (
+              <div
+                key={col.title}
+                className={`rounded-xl border border-[#5b4630]/75 bg-[#201918]/80 p-4 shadow-[inset_0_2px_0_rgba(255,224,182,0.12)] ${
+                  idx % 2 === 0 ? "hover:animate-sign-sway-a" : "hover:animate-sign-sway-b"
+                }`}
+              >
+                <div className="mb-2 h-1 w-10 rounded-full bg-[#9b6a3a]" aria-hidden="true" />
+                <h3 className="font-pixel text-xs uppercase tracking-[0.06em] font-semibold text-[#ffd23f]">
                   {col.title}
                 </h3>
-                <ul className="mt-3.5 space-y-2.5">
+                <ul className="mt-3 space-y-2.5">
                   {col.links.map((link) => (
                     <li key={link.label}>
                       <Link
                         to={link.href}
-                        className="text-sm text-[#a1a1aa] transition-colors hover:text-[#f5f5f7]"
+                        className="text-sm text-[#b9ad9f] transition-colors hover:text-[#f4efe6]"
                       >
                         {link.label}
                       </Link>

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
+import { View } from "@react-three/drei";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BarChart3 } from "lucide-react";
 import { VoxelPanel } from "@/components/ui/VoxelPanel";
 import { SnowParticles } from "@/components/ui/SnowParticles";
 import { useInView } from "@/hooks/useSectionHooks";
-import { usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
+import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
+import { StatsTowersSceneContent } from "./StatsTowersDiorama";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,8 +22,8 @@ interface StatItem {
 
 const DEMO_STATS: StatItem[] = [
   { id: "listings", label: "Listings posted", value: 420, suffix: "+", accent: "#ff8a2b", blocks: 6 },
-  { id: "students", label: "Active students", value: 850, suffix: "+", accent: "#ff6f91", blocks: 9 },
-  { id: "matched", label: "Requests matched", value: 190, suffix: "+", accent: "#4f9a2b", blocks: 4 },
+  { id: "students", label: "Active students", value: 850, suffix: "+", accent: "#ff6f91", blocks: 10 },
+  { id: "matched", label: "Requests matched", value: 190, suffix: "+", accent: "#2ecc5f", blocks: 4 },
   { id: "reused", label: "Items given a second life", value: 310, suffix: "+", accent: "#ffd23f", blocks: 5 },
 ];
 
@@ -45,7 +47,7 @@ function AnimatedCounter({
     }
     if (!start) return;
 
-    const duration = 1200;
+    const duration = 1250;
     const startTime = performance.now();
     let rafId = 0;
 
@@ -72,13 +74,35 @@ function AnimatedCounter({
 export function StatsSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(sectionRef, { threshold: 0.2 });
+  const startRef = useRef(false);
+
+  const inView = useInView(sectionRef, { threshold: 0.15 });
+  const isMobile = useIsMobile(768);
   const reduced = usePrefersReducedMotion();
+
+  const [nearViewport, setNearViewport] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
 
   useEffect(() => {
-    if (inView && !hasStarted) setHasStarted(true);
-  }, [inView, hasStarted]);
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setNearViewport(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setNearViewport(entry.isIntersecting),
+      { rootMargin: "320px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if ((inView || reduced) && !hasStarted) {
+      setHasStarted(true);
+      startRef.current = true;
+    }
+  }, [inView, reduced, hasStarted]);
 
   useEffect(() => {
     if (reduced || !headingRef.current) return;
@@ -120,7 +144,7 @@ export function StatsSection() {
             By the numbers
           </div>
           <h2
-            className="stats-reveal font-display font-bold leading-[1.18] tracking-tight text-[#f5f7fa]"
+            className="stats-reveal font-display font-bold leading-[1.18] tracking-tight text-[#f4efe6]"
             style={{ fontSize: "clamp(1.75rem, 3.8vw, 2.75rem)" }}
           >
             A campus marketplace in{" "}
@@ -129,14 +153,45 @@ export function StatsSection() {
         </div>
 
         <VoxelPanel cornerSlot="SpotDeal · The Block Towers" className="p-5 sm:p-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 items-end">
+          {/* Desktop: 3D Voxel Block Towers on shared canvas */}
+          {!isMobile && !reduced && (
+            <div className="poster-golden relative mb-5 hidden md:block aspect-[16/6] min-h-[260px] max-h-[340px] w-full overflow-hidden rounded-xl border border-[#5b4630]">
+              {nearViewport && (
+                <View className="absolute inset-0 h-full w-full">
+                  <StatsTowersSceneContent startRef={startRef} />
+                </View>
+              )}
+            </div>
+          )}
+
+          {/* Pixel Sign Counters (aligned beneath the 4 towers on desktop; 2.5D stacks on mobile/reduced) */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5 items-end">
             {DEMO_STATS.map((stat) => (
               <div
                 key={stat.id}
                 className="inventory-slot flex flex-col items-center justify-end rounded-xl p-4 sm:p-5 text-center"
               >
-                {/* Pixel Sign Counter */}
-                <p className="font-pixel text-2xl sm:text-3xl font-bold text-[#f5f7fa] mb-3">
+                {/* Mobile / reduced-motion proportional CSS block tower */}
+                {(isMobile || reduced) && (
+                  <div
+                    aria-hidden="true"
+                    className="flex flex-col-reverse items-center gap-1 min-h-[112px] justify-start mb-3"
+                  >
+                    {Array.from({ length: stat.blocks }).map((_, idx) => (
+                      <span
+                        key={idx}
+                        style={{
+                          backgroundColor: stat.accent,
+                          opacity: hasStarted || reduced ? 0.94 : 0.15,
+                          transitionDelay: reduced ? "0ms" : `${idx * 65}ms`,
+                        }}
+                        className="h-2.5 w-10 sm:w-12 rounded-[2px] border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-opacity duration-300"
+                      />
+                    ))}
+                  </div>
+                )}
+
+                <p className="font-pixel text-2xl sm:text-3xl font-bold text-[#f4efe6] mb-1">
                   <AnimatedCounter
                     target={stat.value}
                     suffix={stat.suffix}
@@ -145,25 +200,7 @@ export function StatsSection() {
                   />
                 </p>
 
-                {/* Growing Voxel Block Tower */}
-                <div
-                  aria-hidden="true"
-                  className="flex flex-col-reverse items-center gap-1 min-h-[112px] justify-start mb-3"
-                >
-                  {Array.from({ length: stat.blocks }).map((_, idx) => (
-                    <span
-                      key={idx}
-                      style={{
-                        backgroundColor: stat.accent,
-                        opacity: hasStarted || reduced ? 0.92 : 0.15,
-                        transitionDelay: reduced ? "0ms" : `${idx * 65}ms`,
-                      }}
-                      className="h-2.5 w-10 sm:w-12 rounded-[2px] border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-opacity duration-300"
-                    />
-                  ))}
-                </div>
-
-                <p className="text-xs sm:text-sm text-[#a3b1c2] leading-snug">
+                <p className="text-xs sm:text-sm text-[#b9ad9f] leading-snug">
                   {stat.label}
                 </p>
               </div>

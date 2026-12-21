@@ -288,6 +288,98 @@
   animation: signSway 5.4s ease-in-out -1.8s infinite;
 }
 
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes sparkRise {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-28px) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes smokeRise {
+  0% {
+    transform: translate(0, 0) scale(0.8);
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate(14px, -26px) scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes flameFlicker {
+  0%,
+  100% {
+    transform: scaleY(1) scaleX(1);
+  }
+  50% {
+    transform: scaleY(1.18) scaleX(0.92);
+  }
+}
+
+@keyframes portalVortexSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes skyShiftSlow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-twinkle {
+  animation: twinkle 2.8s ease-in-out infinite;
+}
+
+.animate-spark-rise {
+  animation: sparkRise 1.9s ease-out infinite;
+}
+
+.animate-smoke-rise {
+  animation: smokeRise 4.2s ease-out infinite;
+}
+
+.animate-flame-flicker {
+  transform-origin: center bottom;
+  animation: flameFlicker 0.65s ease-in-out infinite;
+}
+
+.animate-portal-spin {
+  animation: portalVortexSpin 9s linear infinite;
+}
+
+.animate-portal-spin-fast {
+  animation: portalVortexSpin 2.6s linear infinite;
+}
+
+.footer-sky-shift {
+  background: linear-gradient(120deg, #0b0a12 0%, #1d152a 38%, #2e1828 65%, #0b0a12 100%);
+  background-size: 220% 220%;
+  animation: skyShiftSlow 18s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -299,6 +391,13 @@
   .animate-card-swing,
   .animate-sign-sway-a,
   .animate-sign-sway-b,
+  .animate-twinkle,
+  .animate-spark-rise,
+  .animate-smoke-rise,
+  .animate-flame-flicker,
+  .animate-portal-spin,
+  .animate-portal-spin-fast,
+  .footer-sky-shift,
   .animate-border-spin,
   .animate-pulse-slow,
   .animate-float-slow,
