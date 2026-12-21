@@ -5,20 +5,31 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --bg: #04070f;
-    --surface: #0b1326;
-    --surface-frost: rgba(12, 22, 42, 0.62);
-    --ink: #f0f7ff;
-    --muted: #94a3b8;
-    --accent-cyan: #38bdf8;
-    --accent-blue: #2563eb;
-    --accent-frost: #e0f2fe;
-    --status-available: #22c55e;
-    --status-reserved: #f59e0b;
-    --status-sold: #ef4444;
+    --bg: #0b0a12;
+    --bg-warm: #170f1e;
+    --surface: #17141d;
+    --surface-frost: rgba(23, 20, 29, 0.86);
+    --border-wood: #5b4630;
+    --border-wood-light: #7c5e3f;
+    --ink: #f4efe6;
+    --muted: #b9ad9f;
+    --accent-amber: #ffd23f;
+    --accent-flame: #ff8a2b;
+    --accent-sunset: #ff9e4f;
+    --accent-rose: #ff7aa2;
+    --accent-green: #2ecc5f;
+    --accent-ice: #7ad7ff;
+    --storm-top: #14101f;
+    --storm-horizon: #3a1626;
+    --golden-top: #1d1b33;
+    --golden-mid: #ff9e4f;
+    --golden-horizon: #ffc58a;
+    --status-available: #2ecc5f;
+    --status-reserved: #ffd23f;
+    --status-sold: #d9534f;
     --radius-card: 1.25rem;
-    --blur-glass: 20px;
-    --shadow-glow: 0 0 40px -10px rgba(56, 189, 248, 0.55);
+    --blur-glass: 18px;
+    --shadow-glow: 0 0 38px -10px rgba(255, 158, 79, 0.42);
     --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     --duration-ui: 240ms;
   }
@@ -32,7 +43,7 @@
   }
 
   body {
-    background-color: var(--bg);
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg-warm) 55%, var(--bg) 100%);
     color: var(--ink);
     overflow-x: clip;
     min-height: 100vh;
@@ -68,15 +79,20 @@
   }
 
   :focus-visible {
-    outline: 2px solid #38bdf8;
+    outline: 2px solid #ffd23f;
     outline-offset: 2px;
     border-radius: 6px;
   }
 }
 
 @layer utilities {
+  .font-pixel {
+    font-family: "Pixelify Sans", "Space Grotesk", sans-serif;
+    letter-spacing: 0.04em;
+  }
+
   .text-gradient {
-    background: linear-gradient(135deg, #ffbf3f 0%, #ff9e4f 48%, #ff7aa2 100%);
+    background: linear-gradient(135deg, #ffd23f 0%, #ff9e4f 48%, #ff7aa2 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -86,71 +102,84 @@
     background: var(--surface-frost);
     backdrop-filter: blur(var(--blur-glass));
     -webkit-backdrop-filter: blur(var(--blur-glass));
-    border: 1px solid rgba(186, 230, 253, 0.14);
-    box-shadow: inset 0 1px 0 0 rgba(224, 242, 254, 0.1);
+    border: 1px solid rgba(155, 106, 58, 0.32);
+    box-shadow: inset 0 1px 0 0 rgba(255, 224, 182, 0.1);
   }
 
   .glass-strong {
-    background: rgba(9, 17, 34, 0.86);
-    backdrop-filter: blur(26px);
-    -webkit-backdrop-filter: blur(26px);
-    border: 1px solid rgba(186, 230, 253, 0.18);
-    box-shadow: inset 0 1px 0 0 rgba(224, 242, 254, 0.12),
-      0 24px 64px -20px rgba(2, 6, 23, 0.9);
+    background: rgba(23, 20, 29, 0.92);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(155, 106, 58, 0.42);
+    box-shadow: inset 0 1px 0 0 rgba(255, 224, 182, 0.14),
+      0 24px 64px -20px rgba(0, 0, 0, 0.88);
   }
 
-  .glow-ice {
+  .glow-warm {
     box-shadow: var(--shadow-glow);
   }
 
-  /* Subtle CSS-only pixel block background pattern */
+  /* Subtle warm plum voxel texture wash (no cold blue grid) */
   .pixel-block-bg {
-    background-image:
-      linear-gradient(rgba(186, 230, 253, 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(186, 230, 253, 0.04) 1px, transparent 1px);
-    background-size: 24px 24px;
+    background-image: radial-gradient(
+      rgba(255, 197, 138, 0.05) 1px,
+      transparent 1px
+    );
+    background-size: 28px 28px;
   }
 
-  /* Inventory-slot voxel panel with pixel border & inner bevel */
+  /* Framed warm charcoal inventory-slot panel with wood-amber bevel */
   .inventory-slot {
-    border: 2px solid rgba(125, 211, 252, 0.22);
-    background: rgba(11, 19, 38, 0.78);
+    border: 2px solid #5b4630;
+    background: rgba(23, 20, 29, 0.9);
     box-shadow:
-      inset 0 2px 0 rgba(224, 242, 254, 0.14),
-      inset 0 -2px 0 rgba(4, 7, 15, 0.65);
+      inset 0 2px 0 rgba(255, 224, 182, 0.12),
+      inset 0 -2px 0 rgba(11, 10, 18, 0.72);
   }
 
   .inventory-slot:hover {
-    border-color: rgba(56, 189, 248, 0.55);
+    border-color: #9b6a3a;
     box-shadow:
-      inset 0 2px 0 rgba(224, 242, 254, 0.2),
-      inset 0 -2px 0 rgba(4, 7, 15, 0.65),
-      0 0 24px -6px rgba(56, 189, 248, 0.35);
+      inset 0 2px 0 rgba(255, 224, 182, 0.2),
+      inset 0 -2px 0 rgba(11, 10, 18, 0.72),
+      0 0 26px -8px rgba(255, 158, 79, 0.32);
   }
 
   /* Achievement-style voxel popup toast */
   .achievement-toast {
-    border: 2px solid #7dd3fc;
-    background: rgba(6, 14, 32, 0.96);
+    border: 2px solid #ffd23f;
+    background: rgba(23, 20, 29, 0.96);
     box-shadow:
-      inset 0 2px 0 rgba(224, 242, 254, 0.22),
-      0 6px 0 rgba(4, 7, 15, 0.9),
+      inset 0 2px 0 rgba(255, 224, 182, 0.24),
+      0 6px 0 rgba(11, 10, 18, 0.92),
       0 14px 36px rgba(0, 0, 0, 0.65);
+  }
+
+  /* Poster silhouettes shown immediately before 3D Views render first frame */
+  .poster-storm {
+    background:
+      linear-gradient(180deg, #14101f 0%, #2a1426 58%, #3a1626 100%);
+  }
+
+  .poster-golden {
+    background:
+      radial-gradient(ellipse 70% 55% at 62% 72%, rgba(255, 197, 138, 0.42), transparent 65%),
+      linear-gradient(180deg, #1d1b33 0%, #5e3142 48%, #ff9e4f 92%, #ffc58a 100%);
   }
 }
 
-/* Subtle frost film grain overlay */
+/* Subtle film grain overlay */
 .film-grain {
   position: fixed;
   inset: 0;
   z-index: 60;
   pointer-events: none;
-  opacity: 0.026;
+  opacity: 0.024;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 180px 180px;
 }
 
-/* Animated frosted gradient border wrapper */
+/* Animated warm wood-amber gradient border wrapper */
 .gradient-border {
   position: relative;
   border-radius: var(--radius-card);
@@ -165,10 +194,10 @@
   padding: 1px;
   background: linear-gradient(
     130deg,
-    rgba(56, 189, 248, 0.7),
-    rgba(224, 242, 254, 0.12),
-    rgba(37, 99, 235, 0.75),
-    rgba(186, 230, 253, 0.08)
+    rgba(255, 158, 79, 0.65),
+    rgba(255, 224, 182, 0.14),
+    rgba(255, 122, 162, 0.65),
+    rgba(91, 70, 48, 0.35)
   );
   background-size: 240% 240%;
   animation: gradientShift 7s ease infinite;

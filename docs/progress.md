@@ -1,8 +1,8 @@
-# SpotDeal Visual Redesign Progress
+# SpotDeal Visual Foundation Progress
 
-- [x] **Hero & Loader**: Golden-hour voxel campus island (`HeroScene3D`), `TIME_OF_DAY` switch, recognizable voxel props with status cards, drag-to-rotate (`yaw`), golden-hour campfire loader (`Preloader`), Pause/Play & Reset buttons, scroll progress bar.
-- [x] **World System & Shared Kit**: Locked palette (`#0b1b2e`, `#16181d`, `#4caf2a`, `#ffbf3f`, `#ff9e4f → #ff7aa2`, `#3ec3ff`), `VoxelMiniMap` (wired in `LandingPage`), `VoxelCampFooterArt` (wired in `SiteFooter`), `VoxelPanel`, `SegmentedProgressBar`, `SnowParticles` (all wired into `ProblemSolutionSection`).
-- [x] **Problem → Solution Diorama**: Replaced in place with framed `VoxelPanel`, `SegmentedProgressBar` + labeled dots (`Problem`, `Shift`, `Solution`), `SnowParticles`, crossfading storm→golden-hour sky, and lazy-loaded demand-rendered `ProblemSolutionDiorama` R3F village (cobbled path, 4 hostel houses, signpost buried by falling bubbles, campfire, 6 stalls with flags).
-- [x] **Live Availability & Quest Board Diorama**: Replaced inside `LiveAvailabilitySection` with `VoxelPanel`, lazy single-context `LiveAvailabilityDiorama` (Shelf + Quest Board with Rajputana hostel & courier), and mobile carousel using `RoundArrowButton` + `SegmentedProgressBar`.
-- [x] **Stats Block Towers, Portal CTA & Footer Camp**: `StatsSection` framed in `VoxelPanel` with growing proportional voxel block towers & `SnowParticles`; `FinalCtaSection` framed in `VoxelPanel` with original glowing voxel stone gate arch SVG & green pill CTA; `SiteFooter` with live campfire skyline SVG & orange→pink `BackToTopButton`.
-- [x] **App Pages**: `AppLayout`, `StateViews`, and `BrowsePage` restyled with `.inventory-slot` cards and `.pixel-block-bg` (zero WebGL on app pages).
+- [x] **Palette Lock (`src/world/palette.ts`)**: Replaced cold navy/cyan grid & borders with warm plum-black (`#0b0a12 → #170f1e`), charcoal panels (`#17141d`), wood-amber bevels (`#5b4630`), and warm sunset/grass/lantern/wood block palette.
+- [x] **Pixel Font Fix (`index.html`, `tailwind.config.js`, `index.css`)**: Replaced `Silkscreen` with **`Pixelify Sans`** (`min 12px`, `tracking-[0.04em]`) so `"SPOTDEAL"`, `"NUMBERS"`, and `"TOWERS"` render legibly.
+- [x] **One Shared World Canvas (`src/world/SharedWorldCanvas.tsx`, `src/world/voxelCache.ts`, `src/world/WorldLightingRig.tsx`)**: All below-hero dioramas share **one WebGL context** via drei `<View>`, reusing hero `createVoxelTextures()`, `RECOGNIZABLE_PROPS`, baked per-face vertex shading, warm hemisphere + sun lighting, and `requestIdleCallback` shader prewarming.
+- [x] **Instant Poster Layers**: Every `<View>` renders over an immediate CSS gradient poster (`.poster-storm` / `.poster-golden`) so there is never an empty black canvas flash.
+- [x] **Expanded Layouts**: Diorama viewports fill their panels (`aspect-[16/9]` / `aspect-[21/6]`, slim `VoxelPanel` headers, zero dead margins).
+- [x] **Hero Untouched**: Hero canvas, golden-hour campfire, drag-to-rotate, and loader remain completely intact.

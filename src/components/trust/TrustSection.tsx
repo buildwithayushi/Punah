@@ -50,7 +50,7 @@ export function TrustSection() {
   return (
     <section
       id="trust-reputation"
-      className="relative overflow-hidden bg-[#0a0a0f] pt-20 sm:pt-24 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8"
+      className="relative overflow-hidden bg-[#0b0a12] pt-20 sm:pt-24 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8"
     >
       {/* Subtle drifting golden-hour background glow blobs (HTML/CSS only) */}
       <div
@@ -74,7 +74,7 @@ export function TrustSection() {
 
         {/* Badge -> Heading -> Subtitle */}
         <div ref={headingRef} className="mx-auto max-w-3xl text-center">
-          <div className="trust-reveal mb-4 inline-flex items-center gap-2 rounded-full border border-[#22c55e]/35 bg-[#22c55e]/10 px-3.5 py-1 font-pixel text-[11px] uppercase tracking-wider text-[#4ade80]">
+          <div className="trust-reveal mb-4 inline-flex items-center gap-2 rounded-full border border-[#2ecc5f]/40 bg-[#2ecc5f]/12 px-3.5 py-1 font-pixel text-xs font-semibold uppercase tracking-[0.06em] text-[#2ecc5f]">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             Trust &amp; Reputation
           </div>

@@ -15,13 +15,16 @@ import { FinalCtaSection } from "@/components/landing/FinalCtaSection";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { BackToTopButton } from "@/components/ui/BackToTopButton";
 import { VoxelMiniMap } from "@/components/world/VoxelMiniMap";
-import { usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
+import { SharedWorldCanvas } from "@/world/SharedWorldCanvas";
+import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function LandingPage() {
   const [ready, setReady] = useState(false);
+  const pageRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
+  const isMobile = useIsMobile(768);
   const reduced = usePrefersReducedMotion();
 
   const handlePreloaderComplete = useCallback(() => {
@@ -109,7 +112,10 @@ export function LandingPage() {
   }, [scrollToTopFast]);
 
   return (
-    <div className="relative min-h-screen bg-[#0a0a0f] text-[#f5f5f7] overflow-x-clip">
+    <div
+      ref={pageRef}
+      className="relative min-h-screen bg-[#0b0a12] text-[#f4efe6] overflow-x-clip"
+    >
       <div className="film-grain" aria-hidden="true" />
       <CustomCursor />
       <Preloader onComplete={handlePreloaderComplete} />
@@ -125,6 +131,11 @@ export function LandingPage() {
       <SiteFooter />
       <VoxelMiniMap />
       <BackToTopButton onScrollTop={scrollToTopFast} />
+
+      {/* ONE shared R3F Canvas for all below-hero Views (desktop only, prewarms after hero intro) */}
+      {ready && !isMobile && !reduced && (
+        <SharedWorldCanvas eventSource={pageRef} />
+      )}
     </div>
   );
 }

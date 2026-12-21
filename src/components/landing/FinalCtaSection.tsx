@@ -55,7 +55,7 @@ export function FinalCtaSection() {
   return (
     <section
       id="final-cta"
-      className="relative overflow-hidden bg-[#0b1b2e] pt-12 pb-20 sm:pt-16 sm:pb-24 px-4 sm:px-6 lg:px-8"
+      className="relative overflow-hidden bg-[#0b0a12] pt-12 pb-20 sm:pt-16 sm:pb-24 px-4 sm:px-6 lg:px-8"
     >
       <div className="mx-auto max-w-5xl" ref={containerRef}>
         <VoxelPanel

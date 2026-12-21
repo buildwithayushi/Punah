@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { View } from "@react-three/drei";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Filter, MessageSquareOff, Radio, Search, Sparkles } from "lucide-react";
@@ -7,10 +8,9 @@ import { VoxelPanel } from "@/components/ui/VoxelPanel";
 import { SegmentedProgressBar } from "@/components/ui/SegmentedProgressBar";
 import { SnowParticles } from "@/components/ui/SnowParticles";
 import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
+import { ProblemSolutionSceneContent } from "./ProblemSolutionDiorama";
 
 gsap.registerPlugin(ScrollTrigger);
-
-const ProblemSolutionDiorama = lazy(() => import("./ProblemSolutionDiorama"));
 
 const PROBLEM_LINES = [
   "Your listing got buried.",
@@ -143,16 +143,16 @@ export function ProblemSolutionSection() {
     <section
       id="problem-solution"
       ref={sectionRef}
-      className="relative flex h-[100svh] w-full items-center justify-center overflow-hidden bg-[#0b1b2e] px-4 sm:px-6 lg:px-8"
+      className="relative flex h-[100svh] w-full items-center justify-center overflow-hidden bg-[#0b0a12] px-4 sm:px-6 lg:px-8"
     >
-      {/* Background Layer A: Cold stormy dusk */}
+      {/* Background Layer A: Cold stormy plum-maroon dusk */}
       <div
         ref={stormBgRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 pixel-block-bg"
         style={{
           background:
-            "radial-gradient(ellipse 65% 58% at 65% 48%, rgba(220,38,38,0.22), transparent 68%), #07121e",
+            "radial-gradient(ellipse 65% 58% at 65% 48%, rgba(58,22,38,0.65), transparent 68%), linear-gradient(180deg, #14101f 0%, #2a1426 65%, #0b0a12 100%)",
         }}
       />
 
@@ -163,7 +163,7 @@ export function ProblemSolutionSection() {
         className="pointer-events-none absolute inset-0 pixel-block-bg"
         style={{
           background:
-            "radial-gradient(ellipse 68% 60% at 72% 45%, rgba(255,158,79,0.28), transparent 68%), radial-gradient(ellipse 52% 48% at 28% 72%, rgba(255,122,162,0.2), transparent 68%), #0b1b2e",
+            "radial-gradient(ellipse 68% 60% at 72% 45%, rgba(255,158,79,0.28), transparent 68%), radial-gradient(ellipse 52% 48% at 28% 72%, rgba(255,122,162,0.22), transparent 68%), linear-gradient(180deg, #1d1b33 0%, #170f1e 65%, #0b0a12 100%)",
         }}
       />
 
@@ -176,9 +176,9 @@ export function ProblemSolutionSection() {
           cornerSlot={`SpotDeal · ${BEATS[activeBeat].label}`}
           className="p-4 sm:p-6 overflow-hidden"
         >
-          <div className="grid gap-6 lg:grid-cols-12 items-center min-h-[380px] sm:min-h-[440px]">
+          <div className="grid gap-5 lg:grid-cols-12 items-center min-h-[380px] sm:min-h-[440px]">
             {/* Left Copy Column (always readable, visible by default) */}
-            <div className="lg:col-span-5 space-y-4">
+            <div className="lg:col-span-4 space-y-4">
               {activeBeat === 0 && (
                 <div>
                   <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#ef4444]/40 bg-[#ef4444]/15 px-3 py-1 font-pixel text-[10px] uppercase tracking-wider text-[#fca5a5]">
@@ -239,32 +239,31 @@ export function ProblemSolutionSection() {
               )}
             </div>
 
-            {/* Right 60%: Lazy-loaded R3F Voxel Diorama (desktop) or 2.5D poster fallback (mobile) */}
-            <div className="lg:col-span-7 relative h-[240px] sm:h-[340px] lg:h-[400px] overflow-hidden rounded-2xl border border-white/10 bg-[#07121e]/80">
-              {!isMobile && inView ? (
-                <Suspense
-                  fallback={
-                    <div className="flex h-full w-full items-center justify-center font-pixel text-xs text-[#a3b1c2]">
-                      Loading diorama...
-                    </div>
-                  }
-                >
-                  <ProblemSolutionDiorama progressRef={progressRef} />
-                </Suspense>
-              ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center pixel-block-bg">
+            {/* Right 65%: Shared-Canvas R3F Voxel View with instant poster behind */}
+            <div
+              className={`lg:col-span-8 relative aspect-[16/9] min-h-[260px] max-h-[460px] w-full overflow-hidden rounded-xl border border-[#5b4630] transition-colors duration-500 ${
+                activeBeat === 0 ? "poster-storm" : "poster-golden"
+              }`}
+            >
+              {!isMobile && inView && (
+                <View className="absolute inset-0 h-full w-full">
+                  <ProblemSolutionSceneContent progressRef={progressRef} />
+                </View>
+              )}
+              {isMobile && (
+                <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center">
                   <div className="grid grid-cols-3 gap-2">
-                    {["#22c55e", "#f59e0b", "#ff7a18", "#38bdf8", "#ec4899", "#22c55e"].map(
+                    {["#2ecc5f", "#ffd23f", "#ff8a2b", "#9b6a3a", "#ff7aa2", "#2ecc5f"].map(
                       (c, i) => (
                         <span
                           key={i}
-                          className="h-10 w-10 rounded-md border-2 border-white/20"
-                          style={{ backgroundColor: `${c}55` }}
+                          className="h-10 w-10 rounded-md border-2 border-[#f4efe6]/20"
+                          style={{ backgroundColor: `${c}66` }}
                         />
                       )
                     )}
                   </div>
-                  <p className="font-pixel text-[11px] text-[#fde68a]">
+                  <p className="font-pixel text-xs font-semibold uppercase text-[#ffd23f]">
                     {BEATS[activeBeat].label}
                   </p>
                 </div>
@@ -273,14 +272,14 @@ export function ProblemSolutionSection() {
           </div>
 
           {/* Segmented Orange-to-Pink Progress Bar + 3 Labeled Dots */}
-          <div className="mt-5 pt-4 border-t border-white/[0.08] space-y-2.5">
+          <div className="mt-4 pt-3 border-t border-[#5b4630]/55 space-y-2">
             <SegmentedProgressBar progress={scrollPct} segments={12} />
-            <div className="flex items-center justify-between text-[11px] font-pixel uppercase tracking-wider">
+            <div className="flex items-center justify-between text-xs font-pixel uppercase tracking-[0.06em]">
               {BEATS.map((beat, idx) => (
                 <span
                   key={beat.id}
                   className={
-                    idx === activeBeat ? "text-[#ffbf3f]" : "text-[#64748b]"
+                    idx === activeBeat ? "text-[#ffd23f]" : "text-[#b9ad9f]/70"
                   }
                 >
                   ● {beat.label}

@@ -19,10 +19,10 @@ interface StatItem {
 }
 
 const DEMO_STATS: StatItem[] = [
-  { id: "listings", label: "Listings posted", value: 420, suffix: "+", accent: "#ff9e4f", blocks: 6 },
-  { id: "students", label: "Active students", value: 850, suffix: "+", accent: "#ff7aa2", blocks: 9 },
-  { id: "matched", label: "Requests matched", value: 190, suffix: "+", accent: "#4caf2a", blocks: 4 },
-  { id: "reused", label: "Items given a second life", value: 310, suffix: "+", accent: "#3ec3ff", blocks: 5 },
+  { id: "listings", label: "Listings posted", value: 420, suffix: "+", accent: "#ff8a2b", blocks: 6 },
+  { id: "students", label: "Active students", value: 850, suffix: "+", accent: "#ff6f91", blocks: 9 },
+  { id: "matched", label: "Requests matched", value: 190, suffix: "+", accent: "#4f9a2b", blocks: 4 },
+  { id: "reused", label: "Items given a second life", value: 310, suffix: "+", accent: "#ffd23f", blocks: 5 },
 ];
 
 function AnimatedCounter({
@@ -109,13 +109,13 @@ export function StatsSection() {
       id="stats"
       ref={sectionRef}
       aria-label="Platform demo stats"
-      className="relative overflow-hidden bg-[#0b1b2e] pt-16 sm:pt-20 pb-14 sm:pb-16 px-4 sm:px-6 lg:px-8 pixel-block-bg"
+      className="relative overflow-hidden bg-[#0b0a12] pt-16 sm:pt-20 pb-14 sm:pb-16 px-4 sm:px-6 lg:px-8 pixel-block-bg"
     >
       <SnowParticles className="opacity-35" />
 
       <div className="relative z-10 mx-auto max-w-6xl">
         <div ref={headingRef} className="mx-auto max-w-2xl text-center mb-10">
-          <div className="stats-reveal mb-3 inline-flex items-center gap-2 rounded-full border border-[#ff9e4f]/40 bg-[#ff9e4f]/12 px-3.5 py-1 font-pixel text-[11px] uppercase tracking-wider text-[#fde68a]">
+          <div className="stats-reveal mb-3 inline-flex items-center gap-2 rounded-full border border-[#5b4630] bg-[#17141d] px-3.5 py-1 font-pixel text-xs font-semibold uppercase tracking-[0.06em] text-[#ffd23f]">
             <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
             By the numbers
           </div>
@@ -170,7 +170,7 @@ export function StatsSection() {
             ))}
           </div>
 
-          <p className="mt-5 text-center font-pixel text-[10px] uppercase tracking-wider text-[#64748b]">
+          <p className="mt-5 text-center font-pixel text-xs uppercase tracking-[0.06em] text-[#b9ad9f]">
             Demo numbers until launch.
           </p>
         </VoxelPanel>

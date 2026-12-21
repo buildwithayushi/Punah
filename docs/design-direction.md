@@ -1,16 +1,18 @@
-# SpotDeal — Design Direction (Golden-Hour Voxel)
+# SpotDeal — Design Direction (Unified Golden-Hour Voxel World)
 
-## Locked Palette
-- Background (deep teal-navy): `#0b1b2e`
-- Panel surface (warm charcoal): `#16181d`
-- Ink / Snow white: `#f5f7fa` | Muted: `#a3b1c2`
-- Primary CTA (grass green): `#4caf2a` (brighter hover)
-- Lantern amber: `#ffbf3f`
-- Gradient / Progress (sunset orange → rose-pink): `#ff9e4f` → `#ff7aa2`
-- Cool magic accent (highlights only): `#3ec3ff`
-- Status: Available `#22c55e` · Reserved `#f59e0b` · Sold `#ef4444`
+## Locked Palette (`src/world/palette.ts`)
+- World background: warm plum-black `#0b0a12` → `#170f1e` (no cold blue grid or cyan borders)
+- Panel surface: warm charcoal `#17141d` with wood-amber bevel border `#5b4630`
+- Text: `#f4efe6` · Muted: `#b9ad9f`
+- Storm sky: `#14101f` → `#3a1626` (lavender lightning `#c4b5fd`)
+- Golden-hour sky: `#1d1b33` → `#ff9e4f` → `#ffc58a` / rose `#ff7aa2`
+- Voxel blocks: grass `#4f9a2b`/`#6cb33d`, dirt `#7a4a2b`/`#5a3720`, stone `#8a8f98`, wood `#9b6a3a`, snow `#eef4f8`, lantern `#ffd23f`, flame `#ff8a2b`, rose `#ff6f91`, CTA green `#2ecc5f`, ice `#7ad7ff` (<5% highlights only)
 
-## Typography & Components
-- Headings: **Space Grotesk** · Body: **Inter** · Pixel labels/badges/numbers: **Silkscreen**
-- Framed `VoxelPanel` with bezel + corner logo slot, beveled grass-green pill `Button`, `RoundArrowButton`, orange→pink `SegmentedProgressBar`, `.inventory-slot` cards, `.achievement-toast` popups
-- CSS `.pixel-block-bg` utility + lightweight `SnowParticles` canvas (paused off-screen)
+## Shared Rendering (`src/world/`)
+- **One shared R3F `<Canvas>`** (`SharedWorldCanvas.tsx`) renders all below-hero sections via drei `<View>` (2 WebGL contexts total: Hero + Shared World)
+- `voxelCache.ts` shares baked per-face vertex-shaded box geometry + hero `16×16` pixel textures (`NearestFilter`)
+- `WorldLightingRig.tsx`: warm hemisphere + low directional sun + minimum ambient so no scene goes murky
+- `frameloop="demand"`, `dpr` capped at `1.5`, shader prewarm inside `requestIdleCallback`
+
+## Typography
+- Headings: **Space Grotesk** · Body: **Inter** · Small labels/numbers: **Pixelify Sans** (`min 12px`, `letter-spacing >= 0.04em`)

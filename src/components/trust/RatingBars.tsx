@@ -17,13 +17,13 @@ export function RatingBars({ breakdown, inView, reduced }: RatingBarsProps) {
     <div className="space-y-2.5" aria-label="Rating breakdown from 5 stars to 1 star">
       {breakdown.map((row, idx) => (
         <div key={row.stars} className="flex items-center gap-2.5 text-xs">
-          <span className="inline-flex w-9 shrink-0 items-center gap-1 font-pixel text-[11px] text-[#f5f7fa]">
+          <span className="inline-flex w-9 shrink-0 items-center gap-1 font-pixel text-xs text-[#f4efe6]">
             {row.stars}
-            <Star className="h-3 w-3 fill-[#ffbf3f] text-[#ffbf3f]" aria-hidden="true" />
+            <Star className="h-3 w-3 fill-[#ffd23f] text-[#ffd23f]" aria-hidden="true" />
           </span>
 
           {/* Pixel-bordered XP track */}
-          <div className="h-3 flex-1 overflow-hidden rounded-[3px] border border-white/15 bg-[#0b1b2e]/90 p-[1px]">
+          <div className="h-3 flex-1 overflow-hidden rounded-[3px] border border-[#5b4630] bg-[#0b0a12]/90 p-[1px]">
             <motion.div
               initial={false}
               animate={{ scaleX: inView || reduced ? row.percent / 100 : 0 }}
@@ -35,13 +35,13 @@ export function RatingBars({ breakdown, inView, reduced }: RatingBarsProps) {
               style={{
                 transformOrigin: "left center",
                 background:
-                  "linear-gradient(90deg, #ffbf3f 0%, #ff9e4f 52%, #ff7aa2 100%)",
+                  "linear-gradient(90deg, #ffd23f 0%, #ff8a2b 55%, #ff6f91 100%)",
               }}
               className="h-full w-full rounded-[2px] will-change-transform"
             />
           </div>
 
-          <span className="w-10 shrink-0 text-right font-pixel text-[11px] tabular-nums text-[#a3b1c2]">
+          <span className="w-10 shrink-0 text-right font-pixel text-xs tabular-nums text-[#b9ad9f]">
             {row.percent}%
           </span>
         </div>

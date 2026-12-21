@@ -56,10 +56,10 @@ const SOCIAL_LINKS = [
 export function SiteFooter() {
   return (
     <footer
-      className="relative border-t border-white/10 pb-10 overflow-hidden"
+      className="relative border-t border-[#5b4630]/60 pb-10 overflow-hidden"
       style={{
         background:
-          "linear-gradient(180deg, #0b1b2e 0%, #101622 40%, #16141d 100%)",
+          "linear-gradient(180deg, #0b0a12 0%, #140f1c 50%, #17141d 100%)",
       }}
     >
       <VoxelCampFooterArt />

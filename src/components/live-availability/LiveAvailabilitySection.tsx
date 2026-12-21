@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { View } from "@react-three/drei";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { TiltCard } from "@/components/motion/TiltCard";
@@ -9,10 +10,9 @@ import { useInView } from "@/hooks/useSectionHooks";
 import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
 import { AvailabilityDemoCard } from "./AvailabilityDemoCard";
 import { RequestMatchDemoCard } from "./RequestMatchDemoCard";
+import { LiveAvailabilitySceneContent } from "./LiveAvailabilityDiorama";
 
 gsap.registerPlugin(ScrollTrigger);
-
-const LiveAvailabilityDiorama = lazy(() => import("./LiveAvailabilityDiorama"));
 
 const HEADING_WORDS = ["Know", "what's", "available.", "Instantly."];
 
@@ -57,20 +57,20 @@ export function LiveAvailabilitySection() {
     <section
       id="live-availability"
       ref={sectionRef}
-      className="relative overflow-hidden bg-[#0b1b2e] pt-16 sm:pt-20 pb-20 sm:pb-24 px-4 sm:px-6 lg:px-8"
+      className="relative overflow-hidden bg-[#0b0a12] pt-16 sm:pt-20 pb-20 sm:pb-24 px-4 sm:px-6 lg:px-8"
     >
-      {/* Soft drifting golden-hour glow blobs (HTML/CSS only) */}
+      {/* Soft warm plum-amber glow backdrop (no cold blue grid) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden pixel-block-bg"
       >
         <div
-          className={`absolute -top-24 left-[12%] h-[380px] w-[380px] rounded-full bg-[#ff9f43]/16 blur-[120px] ${
+          className={`absolute -top-24 left-[12%] h-[380px] w-[380px] rounded-full bg-[#ff9e4f]/16 blur-[120px] ${
             reduced ? "" : "animate-float-slow"
           }`}
         />
         <div
-          className={`absolute bottom-0 right-[10%] h-[340px] w-[340px] rounded-full bg-[#ec4899]/14 blur-[120px] ${
+          className={`absolute bottom-0 right-[10%] h-[340px] w-[340px] rounded-full bg-[#ff7aa2]/14 blur-[120px] ${
             reduced ? "" : "animate-pulse-slow"
           }`}
         />
@@ -106,18 +106,12 @@ export function LiveAvailabilitySection() {
             cornerSlot="SpotDeal · The Shelf & Quest Board"
             className="p-4 sm:p-6"
           >
-            {/* Single lazy-loaded WebGL diorama mounted only when near viewport (desktop) */}
+            {/* Single shared-canvas WebGL View with instant golden poster behind */}
             {!isMobile && !reduced && isInView && (
-              <div className="mb-6 h-[210px] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#07121e]/85">
-                <Suspense
-                  fallback={
-                    <div className="flex h-full items-center justify-center font-pixel text-xs text-[#a3b1c2]">
-                      Loading shelf &amp; quest board...
-                    </div>
-                  }
-                >
-                  <LiveAvailabilityDiorama mode="both" />
-                </Suspense>
+              <div className="poster-golden relative mb-5 aspect-[21/6] min-h-[220px] w-full overflow-hidden rounded-xl border border-[#5b4630]">
+                <View className="absolute inset-0 h-full w-full">
+                  <LiveAvailabilitySceneContent />
+                </View>
               </div>
             )}
 
