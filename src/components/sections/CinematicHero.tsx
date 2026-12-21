@@ -29,10 +29,12 @@ const BADGES = [
 ];
 
 export function CinematicHero({ ready }: CinematicHeroProps) {
+  const isStacked = useIsMobile(900);
   const isMobile = useIsMobile(768);
   const reduced = usePrefersReducedMotion();
   const [heroActive, setHeroActive] = useState(true);
   const [scrollPct, setScrollPct] = useState(0);
+  const hasPlayedEntranceRef = useRef(false);
   const [paused, setPaused] = useState(() => {
     try {
       return window.sessionStorage.getItem("spotdeal_hero_paused") === "1";
@@ -107,9 +109,10 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
     }
   };
 
-  // Split-text entrance animation once preloader finishes
+  // Split-text entrance animation runs once after preloader finishes (never replays on resize/rotate)
   useEffect(() => {
-    if (!ready || reduced) return;
+    if (!ready || reduced || hasPlayedEntranceRef.current) return;
+    hasPlayedEntranceRef.current = true;
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
@@ -222,7 +225,11 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
       id="hero"
       ref={heroSectionRef}
       style={{ isolation: "isolate", transform: "translateZ(0)" }}
-      className="relative flex h-[100svh] w-full items-center overflow-hidden bg-[#04070f]"
+      className={`relative flex w-full overflow-hidden bg-[#04070f] ${
+        isStacked
+          ? "min-h-[100svh] flex-col justify-between pt-20 pb-10"
+          : "h-[100svh] items-center"
+      }`}
     >
       {/* Golden-hour campfire sky gradient backdrop */}
       <div
@@ -247,51 +254,29 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
         <div className="absolute inset-0 bg-gradient-to-t from-[#04070f] via-transparent to-[#04070f]/55" />
       </div>
 
-      {/* Interactive 3D Scene (drag horizontally to rotate, vertical scroll still works) */}
-      <div
-        ref={canvasLayerRef}
-        tabIndex={0}
-        role="region"
-        aria-label="Interactive 3D campus island. Use the left and right arrow keys to rotate, Home to reset"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerLeave={handlePointerUp}
-        onDoubleClick={resetView}
-        onKeyDown={handleCanvasKeyDown}
-        style={{ touchAction: "pan-y" }}
-        className={`absolute inset-0 z-[2] pointer-events-auto will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4ade80] ${
-          dragging ? "cursor-grabbing" : "cursor-grab"
-        }`}
-      >
-        {heroActive && (
-          <Suspense fallback={null}>
-            <HeroScene3D
-              scrollProgressRef={scrollProgressRef}
-              isMobile={isMobile}
-              enableBloom={!isMobile && !reduced}
-              paused={paused || reduced}
-              userYawRef={userYawRef}
-            />
-          </Suspense>
-        )}
-      </div>
-
-      {/* Foreground Center-Left Hero Content */}
+      {/* Foreground Text Content (sits cleanly ABOVE scene on <900px, left half on >=900px) */}
       <div
         ref={textLayerRef}
-        className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 pt-16 pointer-events-none"
+        className={`relative z-10 w-full pointer-events-none ${
+          isStacked
+            ? "px-5 sm:px-8 pt-2 pb-4"
+            : "mx-auto max-w-7xl px-6 lg:px-8 pt-16"
+        }`}
       >
-        <div className="max-w-2xl">
+        <div className={isStacked ? "mx-auto max-w-xl text-center" : "max-w-[44%] lg:max-w-[46%] xl:max-w-xl"}>
           {/* Headline with split-text word reveal from mask */}
           <h1
             className="font-display font-bold leading-[1.15] tracking-tight text-[#f5f5f7]"
-            style={{ fontSize: "clamp(2.6rem, 6.2vw, 5.2rem)" }}
+            style={{
+              fontSize: isStacked
+                ? "clamp(2.1rem, 8vw, 3.25rem)"
+                : "clamp(2.5rem, 4.5vw, 4.75rem)",
+            }}
           >
             {HEADLINE_WORDS.map((word, idx) => (
               <span
                 key={word}
-                className="inline-block overflow-hidden align-bottom mr-[0.24em] pb-2"
+                className="inline-block overflow-hidden align-bottom mr-[0.22em] pb-1.5"
               >
                 <span
                   className={`hero-word inline-block will-change-transform ${
@@ -305,24 +290,28 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
             ))}
           </h1>
 
-          {/* One-line subtitle */}
+          {/* One-line subtitle (always >=16px for mobile readability) */}
           <p
-            className="hero-subtitle mt-5 max-w-xl text-base sm:text-lg md:text-xl leading-relaxed text-[#c4c4cc]"
+            className={`hero-subtitle mt-3 sm:mt-5 text-[16px] sm:text-lg leading-relaxed text-[#c4c4cc] ${
+              isStacked ? "mx-auto max-w-md" : "max-w-lg"
+            }`}
             style={reduced ? undefined : { opacity: 0 }}
           >
             {BRAND.heroSubtext}
           </p>
 
-          {/* Magnetic Buttons */}
+          {/* Magnetic Buttons (>=44px tap targets) */}
           <div
-            className="hero-cta-group mt-8 flex flex-wrap items-center gap-4 pointer-events-auto"
+            className={`hero-cta-group mt-6 sm:mt-8 flex flex-wrap items-center gap-3 sm:gap-4 pointer-events-auto ${
+              isStacked ? "justify-center" : ""
+            }`}
             style={reduced ? undefined : { opacity: 0 }}
           >
             <MagneticButton>
               <a href="#browse">
                 <Button
                   size="lg"
-                  className="px-7 rounded-full border-2 border-[#86efac] bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052e16] font-bold shadow-[inset_0_-3px_0_rgba(20,83,45,0.35),0_0_28px_-4px_rgba(74,222,128,0.65)] hover:shadow-[0_0_40px_-2px_rgba(74,222,128,0.85)] hover:brightness-105 active:translate-y-[2px] transition-all"
+                  className="min-h-[46px] px-6 sm:px-7 rounded-full border-2 border-[#86efac] bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052e16] font-bold shadow-[inset_0_-3px_0_rgba(20,83,45,0.35),0_0_28px_-4px_rgba(74,222,128,0.65)] hover:shadow-[0_0_40px_-2px_rgba(74,222,128,0.85)] hover:brightness-105 active:translate-y-[2px] transition-all"
                 >
                   Browse items
                   <ArrowRight className="h-4 w-4" />
@@ -335,7 +324,7 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
                 <Button
                   variant="outline"
                   size="lg"
-                  className="px-7 rounded-full border-white/20 bg-white/[0.03] backdrop-blur-md hover:border-white/40 hover:bg-white/[0.08]"
+                  className="min-h-[46px] px-6 sm:px-7 rounded-full border-white/20 bg-white/[0.03] backdrop-blur-md hover:border-white/40 hover:bg-white/[0.08]"
                 >
                   <Plus className="h-4 w-4" />
                   Post a request
@@ -345,13 +334,17 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
           </div>
 
           {/* Floating Status Badges */}
-          <div className="mt-8 flex flex-wrap items-center gap-2.5 pointer-events-auto">
+          <div
+            className={`mt-5 sm:mt-7 flex flex-wrap items-center gap-2 pointer-events-auto ${
+              isStacked ? "justify-center" : ""
+            }`}
+          >
             {BADGES.map((badge, idx) => {
               const Icon = badge.icon;
               return (
                 <div
                   key={badge.label}
-                  className={`hero-badge inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#12121a]/75 px-3.5 py-1.5 text-xs font-medium text-[#e4e4e7] backdrop-blur-md ${
+                  className={`hero-badge inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#12121a]/75 px-3 py-1.5 text-xs font-medium text-[#e4e4e7] backdrop-blur-md ${
                     reduced ? "" : "animate-float-slow"
                   }`}
                   style={{
@@ -366,6 +359,38 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
             })}
           </div>
         </div>
+      </div>
+
+      {/* Interactive 3D Scene (own slot BELOW text on <900px, right half on >=900px — zero overlap) */}
+      <div
+        ref={canvasLayerRef}
+        tabIndex={0}
+        role="region"
+        aria-label="Interactive 3D campus island. Use the left and right arrow keys to rotate, Home to reset"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerLeave={handlePointerUp}
+        onDoubleClick={resetView}
+        onKeyDown={handleCanvasKeyDown}
+        style={{ touchAction: "pan-y" }}
+        className={`pointer-events-auto will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4ade80] ${
+          isStacked
+            ? "relative z-[2] h-[46svh] min-h-[230px] max-h-[420px] w-full shrink-0"
+            : "absolute inset-y-0 right-0 z-[2] w-[55%] xl:w-[58%]"
+        } ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+      >
+        {heroActive && (
+          <Suspense fallback={null}>
+            <HeroScene3D
+              scrollProgressRef={scrollProgressRef}
+              isMobile={isMobile || isStacked}
+              enableBloom={!isMobile && !isStacked && !reduced}
+              paused={paused || reduced}
+              userYawRef={userYawRef}
+            />
+          </Suspense>
+        )}
       </div>
 
       {/* Animated Scroll Indicator */}

@@ -252,70 +252,149 @@ export function ProblemSolutionSection() {
               )}
               {isMobile && (
                 <div className="relative h-full w-full overflow-hidden">
-                  {/* Real layered 2.5D SVG village scene synced to activeBeat */}
-                  <svg viewBox="0 0 400 225" className="h-full w-full" preserveAspectRatio="xMidYMax slice">
-                    {/* Distant hills */}
-                    <rect x="0" y="150" width="400" height="75" fill="#2a1d28" />
-                    <rect x="20" y="128" width="120" height="35" fill="#3a2630" />
-                    <rect x="250" y="122" width="140" height="40" fill="#3a2630" />
-                    {/* Sun rising during Shift / Solution */}
-                    {activeBeat >= 1 && (
+                  {/* Sky crossfade layer: storm -> sunrise golden hour */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+                    style={{
+                      background:
+                        activeBeat === 0
+                          ? "linear-gradient(180deg, #14101f 0%, #2a1426 60%, #3a1626 100%)"
+                          : "linear-gradient(180deg, #1d1b33 0%, #5e3142 48%, #ff9e4f 92%, #ffc58a 100%)",
+                    }}
+                  />
+
+                  {/* CSS rain streaks in Storm beat */}
+                  {activeBeat === 0 && !reduced && (
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                      {[12, 28, 44, 62, 78, 90].map((leftPct, i) => (
+                        <span
+                          key={leftPct}
+                          style={{
+                            left: `${leftPct}%`,
+                            animationDelay: `${i * 0.25}s`,
+                          }}
+                          className="animate-spark-rise absolute top-6 h-8 w-[2px] rotate-[12deg] bg-[#eef4f8]/40"
+                        />
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Real multi-layer 2.5D SVG village scene synced to activeBeat */}
+                  <svg
+                    viewBox="0 0 400 225"
+                    className="relative z-10 h-full w-full"
+                    preserveAspectRatio="xMidYMax slice"
+                  >
+                    {/* Far hills layer */}
+                    <rect x="0" y="148" width="400" height="77" fill="#231926" />
+                    <rect x="12" y="124" width="128" height="32" fill="#322130" />
+                    <rect x="248" y="118" width="144" height="38" fill="#322130" />
+
+                    {/* Twinkling stars (storm) or Rising Sun (shift / solution) */}
+                    {activeBeat === 0 ? (
+                      <g fill="#f4efe6">
+                        <rect x="52" y="24" width="3" height="3" className="animate-twinkle" />
+                        <rect x="184" y="18" width="4" height="4" className="animate-twinkle" />
+                        <rect x="318" y="28" width="3" height="3" className="animate-twinkle" />
+                      </g>
+                    ) : (
                       <circle
-                        cx="210"
-                        cy={activeBeat === 1 ? "128" : "76"}
-                        r="32"
+                        cx="206"
+                        cy={activeBeat === 1 ? "124" : "68"}
+                        r="34"
                         fill="#ffc58a"
-                        opacity={activeBeat === 1 ? "0.7" : "0.95"}
+                        opacity={activeBeat === 1 ? "0.78" : "0.96"}
                       />
                     )}
-                    {/* Ground grass & cobbles */}
-                    <rect x="0" y="176" width="400" height="49" fill="#4f9a2b" />
-                    <rect x="155" y="176" width="90" height="49" fill="#8a8f98" />
-                    {/* Four hostel silhouettes */}
-                    {[35, 115, 240, 320].map((hx, idx) => (
-                      <g key={hx}>
-                        <rect x={hx} y="128" width="52" height="48" fill="#6a6e78" />
-                        <rect x={hx - 4} y="116" width="60" height="14" fill={idx % 2 === 0 ? "#7a3842" : "#9b6a3a"} />
-                        <rect x={hx + 18} y="140" width="16" height="12" fill="#ffd23f" />
+
+                    {/* Midground: 4 campus hostel houses with windows & roof trim */}
+                    {[
+                      { x: 24, name: "Limbdi", roof: "#8c3b3b" },
+                      { x: 108, name: "GSMC", roof: "#9b6a3a" },
+                      { x: 238, name: "Rajputana", roof: "#8c3b3b" },
+                      { x: 320, name: "P.C. Ray", roof: "#9b6a3a" },
+                    ].map((h) => (
+                      <g key={h.name}>
+                        <rect x={h.x} y="124" width="56" height="52" fill="#6d727d" />
+                        <rect x={h.x - 4} y="112" width="64" height="14" fill={h.roof} />
+                        <rect x={h.x + 12} y="136" width="12" height="12" fill="#ffd23f" opacity={activeBeat === 0 ? "0.55" : "0.95"} />
+                        <rect x={h.x + 32} y="136" width="12" height="12" fill="#ffd23f" opacity={activeBeat === 0 ? "0.4" : "0.95"} />
+                        <rect x={h.x + 22} y="156" width="12" height="20" fill="#5a3720" />
                       </g>
                     ))}
-                    {/* Beat 1: Signpost + piling chat bubbles */}
+
+                    {/* Ground grass & cobble road */}
+                    <rect x="0" y="176" width="400" height="49" fill="#4f9a2b" />
+                    <rect x="150" y="176" width="100" height="49" fill="#8a8f98" />
+                    <rect x="160" y="182" width="22" height="8" fill="#6d727d" />
+                    <rect x="210" y="196" width="28" height="8" fill="#6d727d" />
+
+                    {/* Beat 1: Foreground signpost buried by labeled chat bubbles */}
                     {activeBeat === 0 && (
                       <g>
-                        <rect x="195" y="138" width="10" height="44" fill="#5a3720" />
-                        <rect x="152" y="118" width="96" height="34" fill="#f4efe6" stroke="#7a4a2b" strokeWidth="3" />
-                        <rect x="140" y="156" width="58" height="20" fill="#4a1f2b" stroke="#ff6f91" strokeWidth="2" />
-                        <rect x="202" y="152" width="62" height="22" fill="#2d2638" stroke="#9b6a3a" strokeWidth="2" />
-                        <rect x="168" y="138" width="64" height="20" fill="#4a1f2b" stroke="#ff6f91" strokeWidth="2" />
+                        <rect x="195" y="132" width="10" height="48" fill="#5a3720" />
+                        <rect x="140" y="106" width="120" height="36" fill="#f4efe6" stroke="#7a4a2b" strokeWidth="3" />
+                        <text x="200" y="128" textAnchor="middle" fill="#3a2515" fontSize="9" fontFamily="monospace" fontWeight="bold">
+                          Maths · ₹200
+                        </text>
+                        <g className="animate-sign-sway-a">
+                          <rect x="108" y="150" width="84" height="22" rx="3" fill="#4a1f2b" stroke="#ff6f91" strokeWidth="2" />
+                          <text x="150" y="164" textAnchor="middle" fill="#f4efe6" fontSize="8" fontFamily="monospace">
+                            Still avail??
+                          </text>
+                        </g>
+                        <g className="animate-sign-sway-b">
+                          <rect x="202" y="144" width="82" height="22" rx="3" fill="#2d2638" stroke="#9b6a3a" strokeWidth="2" />
+                          <text x="243" y="158" textAnchor="middle" fill="#ffd23f" fontSize="8" fontFamily="monospace">
+                            Price pls?
+                          </text>
+                        </g>
+                        <rect x="156" y="130" width="88" height="20" rx="3" fill="#4a1f2b" stroke="#d9534f" strokeWidth="2" />
+                        <text x="200" y="143" textAnchor="middle" fill="#f4efe6" fontSize="8" fontFamily="monospace" fontWeight="bold">
+                          Sold!! sorry
+                        </text>
                       </g>
                     )}
-                    {/* Beat 2: Campfire + bursting cubes */}
+
+                    {/* Beat 2: Campfire, flickering flame, sparks & mining cube burst */}
                     {activeBeat === 1 && (
                       <g>
-                        <rect x="190" y="160" width="20" height="20" fill="#ff8a2b" />
-                        <rect x="195" y="164" width="10" height="12" fill="#ffd23f" />
-                        <rect x="115" y="110" width="12" height="12" fill="#ff9e4f" />
-                        <rect x="265" y="102" width="12" height="12" fill="#ffd23f" />
-                        <rect x="150" y="88" width="10" height="10" fill="#2ecc5f" />
-                        <rect x="238" y="92" width="10" height="10" fill="#ff7aa2" />
+                        <rect x="184" y="164" width="32" height="8" fill="#5a3720" />
+                        <g className="animate-flame-flicker">
+                          <rect x="190" y="144" width="20" height="22" fill="#ff8a2b" />
+                          <rect x="195" y="150" width="10" height="12" fill="#ffd23f" />
+                        </g>
+                        <rect x="198" y="134" width="4" height="4" fill="#ffd23f" className="animate-spark-rise" />
+                        <rect x="108" y="102" width="14" height="14" fill="#ff9e4f" className="animate-sign-sway-a" />
+                        <rect x="276" y="96" width="14" height="14" fill="#ffd23f" className="animate-sign-sway-b" />
+                        <rect x="148" y="84" width="12" height="12" fill="#2ecc5f" className="animate-spark-rise" />
+                        <rect x="242" y="88" width="12" height="12" fill="#ff7aa2" className="animate-spark-rise" />
                       </g>
                     )}
-                    {/* Beat 3: Stalls + status flags */}
+
+                    {/* Beat 3: Clean market stalls with props, awnings & live status flags */}
                     {activeBeat === 2 && (
                       <g>
                         {[
-                          { x: 48, f: "#2ecc5f" },
-                          { x: 132, f: "#ffd23f" },
-                          { x: 216, f: "#2ecc5f" },
-                          { x: 300, f: "#d9534f" },
+                          { x: 38, f: "#2ecc5f", awning: "#c87d52" },
+                          { x: 124, f: "#ffd23f", awning: "#8c3b3b" },
+                          { x: 210, f: "#2ecc5f", awning: "#c87d52" },
+                          { x: 296, f: "#d9534f", awning: "#8c3b3b" },
                         ].map((s) => (
                           <g key={s.x}>
-                            <rect x={s.x} y="152" width="54" height="28" fill="#9b6a3a" />
-                            <rect x={s.x - 4} y="128" width="62" height="10" fill="#a85258" />
-                            <rect x={s.x + 18} y="138" width="18" height="14" fill="#eef4f8" />
-                            <rect x={s.x + 42} y="116" width="14" height="10" fill={s.f} />
+                            <rect x={s.x} y="150" width="60" height="30" fill="#9b6a3a" />
+                            <rect x={s.x - 4} y="124" width="68" height="12" fill={s.awning} />
+                            <rect x={s.x + 2} y="136" width="6" height="14" fill="#5a3720" />
+                            <rect x={s.x + 52} y="136" width="6" height="14" fill="#5a3720" />
+                            <rect x={s.x + 20} y="138" width="20" height="14" fill="#eef4f8" />
+                            <rect x={s.x + 48} y="108" width="3" height="22" fill="#8a8f98" />
+                            <rect x={s.x + 51} y="108" width="14" height="10" fill={s.f} />
                           </g>
                         ))}
+                        {/* Golden fireflies */}
+                        <rect x="92" y="76" width="4" height="4" fill="#ffd23f" className="animate-twinkle" />
+                        <rect x="256" y="64" width="4" height="4" fill="#ff9e4f" className="animate-twinkle" />
                       </g>
                     )}
                   </svg>
