@@ -14,6 +14,7 @@ import { StatsSection } from "@/components/landing/StatsSection";
 import { FinalCtaSection } from "@/components/landing/FinalCtaSection";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { BackToTopButton } from "@/components/ui/BackToTopButton";
+import { VoxelMiniMap } from "@/components/world/VoxelMiniMap";
 import { usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -122,6 +123,7 @@ export function LandingPage() {
         <FinalCtaSection />
       </main>
       <SiteFooter />
+      <VoxelMiniMap />
       <BackToTopButton onScrollTop={scrollToTopFast} />
     </div>
   );

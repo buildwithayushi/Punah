@@ -8,18 +8,22 @@ interface RatingBarsProps {
   reduced: boolean;
 }
 
+/**
+ * XP-style pixel rating breakdown bars using the golden-hour palette
+ * (#ffbf3f -> #ff9e4f -> #ff7aa2) with GPU-only scaleX fill animation.
+ */
 export function RatingBars({ breakdown, inView, reduced }: RatingBarsProps) {
   return (
-    <div className="space-y-2" aria-label="Rating breakdown from 5 stars to 1 star">
+    <div className="space-y-2.5" aria-label="Rating breakdown from 5 stars to 1 star">
       {breakdown.map((row, idx) => (
         <div key={row.stars} className="flex items-center gap-2.5 text-xs">
-          <span className="inline-flex w-8 shrink-0 items-center gap-1 font-medium text-[#d4d4d8]">
+          <span className="inline-flex w-9 shrink-0 items-center gap-1 font-pixel text-[11px] text-[#f5f7fa]">
             {row.stars}
-            <Star className="h-3 w-3 fill-[#ffb020] text-[#ffb020]" aria-hidden="true" />
+            <Star className="h-3 w-3 fill-[#ffbf3f] text-[#ffbf3f]" aria-hidden="true" />
           </span>
 
-          {/* Track bar using GPU-only scaleX transform for smooth fill animation */}
-          <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/[0.07]">
+          {/* Pixel-bordered XP track */}
+          <div className="h-3 flex-1 overflow-hidden rounded-[3px] border border-white/15 bg-[#0b1b2e]/90 p-[1px]">
             <motion.div
               initial={false}
               animate={{ scaleX: inView || reduced ? row.percent / 100 : 0 }}
@@ -28,12 +32,16 @@ export function RatingBars({ breakdown, inView, reduced }: RatingBarsProps) {
                 delay: reduced ? 0 : idx * 0.07,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              style={{ transformOrigin: "left center" }}
-              className="h-full w-full rounded-full bg-gradient-to-r from-[#7c3aed] to-[#ff7a18] will-change-transform"
+              style={{
+                transformOrigin: "left center",
+                background:
+                  "linear-gradient(90deg, #ffbf3f 0%, #ff9e4f 52%, #ff7aa2 100%)",
+              }}
+              className="h-full w-full rounded-[2px] will-change-transform"
             />
           </div>
 
-          <span className="w-8 shrink-0 text-right tabular-nums text-[#a1a1aa]">
+          <span className="w-10 shrink-0 text-right font-pixel text-[11px] tabular-nums text-[#a3b1c2]">
             {row.percent}%
           </span>
         </div>

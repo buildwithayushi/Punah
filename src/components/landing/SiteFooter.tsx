@@ -4,6 +4,7 @@ import { BRAND } from "@/config/brand";
 import { DEVELOPER } from "@/config/developer";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
+import { VoxelCampFooterArt } from "@/components/world/VoxelCampFooterArt";
 
 const LINK_COLUMNS = [
   {
@@ -55,13 +56,14 @@ const SOCIAL_LINKS = [
 export function SiteFooter() {
   return (
     <footer
-      className="relative border-t border-white/10 pt-14 pb-10 px-4 sm:px-6 lg:px-8 overflow-hidden"
+      className="relative border-t border-white/10 pb-10 overflow-hidden"
       style={{
         background:
-          "linear-gradient(180deg, #071521 0%, #0b1320 65%, #17121c 100%)",
+          "linear-gradient(180deg, #0b1b2e 0%, #101622 40%, #16141d 100%)",
       }}
     >
-      <div className="mx-auto max-w-7xl">
+      <VoxelCampFooterArt />
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12">
         <div className="grid gap-10 md:grid-cols-12 items-start">
           {/* Brand Column (~40% width) */}
           <div className="md:col-span-5 space-y-4">
