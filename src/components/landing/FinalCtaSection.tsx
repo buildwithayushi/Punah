@@ -100,6 +100,7 @@ export function FinalCtaSection() {
     <section
       id="final-cta"
       ref={sectionRef}
+      style={{ isolation: "isolate" }}
       className="relative overflow-hidden bg-[#0b0a12] pt-12 pb-20 sm:pt-16 sm:pb-24 px-4 sm:px-6 lg:px-8"
     >
       {/* Warm white flash overlay on portal push-through click */}
@@ -149,21 +150,31 @@ export function FinalCtaSection() {
 
             {(isMobile || reduced) && (
               <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
-                {/* CSS Conic-Gradient Swirling Vortex */}
+                {/* Palette-limited soft radial glow vortex (no rainbow color wheel) */}
                 <div
                   aria-hidden="true"
-                  className={`h-[210px] w-[170px] rounded-[46%] opacity-90 blur-[2px] ${
-                    reduced
-                      ? ""
-                      : hovered
-                      ? "animate-portal-spin-fast"
-                      : "animate-portal-spin"
+                  className={`h-[210px] w-[170px] rounded-[46%] opacity-90 blur-[10px] ${
+                    reduced ? "" : hovered ? "animate-pulse" : "animate-pulse-slow"
                   }`}
                   style={{
                     background:
-                      "conic-gradient(from 0deg, #ff8a2b, #ff6f91, #ffd23f, #2ecc5f, #ff8a2b)",
+                      "radial-gradient(ellipse at 50% 48%, rgba(255,210,63,0.95) 0%, rgba(255,138,43,0.75) 32%, rgba(255,111,145,0.48) 60%, rgba(46,204,95,0.22) 82%, transparent 100%)",
                   }}
                 />
+                {/* Swirling CSS sparkle dots */}
+                {!reduced && (
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute h-[190px] w-[160px] ${
+                      hovered ? "animate-portal-spin-fast" : "animate-portal-spin"
+                    }`}
+                  >
+                    <span className="absolute top-3 left-1/2 h-2 w-2 rounded-sm bg-[#ffd23f]" />
+                    <span className="absolute bottom-5 left-1/2 h-2 w-2 rounded-sm bg-[#ff6f91]" />
+                    <span className="absolute top-1/2 left-3 h-2 w-2 rounded-sm bg-[#2ecc5f]" />
+                    <span className="absolute top-1/2 right-3 h-2 w-2 rounded-sm bg-[#ff8a2b]" />
+                  </div>
+                )}
                 {/* Voxel Stone Gate Arch SVG Frame */}
                 <svg
                   viewBox="0 0 360 260"

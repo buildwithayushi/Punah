@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { getSharedVoxelKit } from "@/world/voxelCache";
 import { WORLD_PALETTE } from "@/world/palette";
 import { WorldLightingRig } from "@/world/WorldLightingRig";
+import { FitCamera } from "@/world/FitCamera";
 import type { LiveStatus } from "@/data/liveAvailabilityData";
 
 export interface LiveAvailabilitySceneProps {
@@ -580,6 +581,7 @@ export function LiveAvailabilitySceneContent({
 
   return (
     <group>
+      <FitCamera size={[8.8, 3.0, 2.8]} target={[-0.1, 0.45, 0]} padding={1.1} elevationDeg={18} />
       <fogExp2 attach="fog" args={[WORLD_PALETTE.bgWarm, 0.036]} />
       <WorldLightingRig mode="golden" />
 

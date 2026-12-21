@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { getSharedVoxelKit } from "@/world/voxelCache";
 import { WORLD_PALETTE } from "@/world/palette";
 import { WorldLightingRig } from "@/world/WorldLightingRig";
+import { FitCamera } from "@/world/FitCamera";
 
 interface TrustPathDioramaProps {
   progressRef: MutableRefObject<number>;
@@ -102,7 +103,8 @@ export function TrustPathSceneContent({ progressRef }: TrustPathDioramaProps) {
 
   return (
     <group>
-      <fogExp2 attach="fog" args={[WORLD_PALETTE.bgWarm, 0.04]} />
+      <FitCamera size={[1.5, 6.8, 1.2]} target={[0, 0, 0]} padding={1.14} elevationDeg={0} />
+      <fogExp2 attach="fog" args={[WORLD_PALETTE.bgDeep, 0.04]} />
       <WorldLightingRig mode="golden" />
 
       {/* Vertical stone path blocks */}

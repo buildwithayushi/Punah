@@ -458,9 +458,10 @@ function VoxelWorld({
     const dt = Math.min(delta, 0.05);
     const t = state.clock.getElapsedTime();
 
-    // Advance ripple-build intro smoothly over ~1.4 seconds
+    // Advance ripple-build intro smoothly (capped <=2s on mobile so island never stays scattered)
     if (buildProgressRef.current < 1) {
-      buildProgressRef.current = Math.min(buildProgressRef.current + dt * 0.72, 1);
+      const rate = isMobile ? 1.15 : 0.78;
+      buildProgressRef.current = Math.min(buildProgressRef.current + dt * rate, 1);
     }
 
     smoothedScroll.current = THREE.MathUtils.lerp(
@@ -491,15 +492,15 @@ function VoxelWorld({
     }
 
     // Scroll-scrubbed camera dolly (centered inside its own responsive slot)
-    const baseZ = isMobile ? 10.6 : 10.2;
+    const baseZ = isMobile ? 9.2 : 10.2;
     camera.position.z = THREE.MathUtils.lerp(camera.position.z, THREE.MathUtils.lerp(baseZ, 5.4, p), dt * 3.5);
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, THREE.MathUtils.lerp(2.7, 1.45, p), dt * 3.5);
-    camera.lookAt(0, isMobile ? -0.25 : 0.25, 0);
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, THREE.MathUtils.lerp(2.55, 1.45, p), dt * 3.5);
+    camera.lookAt(0, isMobile ? -0.15 : 0.25, 0);
   });
 
   // Centered cleanly inside its dedicated right-half (desktop) or bottom-half (mobile) container
   const anchorX = 0;
-  const islandScale = isMobile ? 0.72 : 0.84;
+  const islandScale = isMobile ? 0.88 : 0.84;
 
   return (
     <>

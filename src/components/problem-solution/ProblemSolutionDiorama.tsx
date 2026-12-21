@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { getSharedVoxelKit } from "@/world/voxelCache";
 import { WORLD_PALETTE } from "@/world/palette";
 import { WorldLightingRig } from "@/world/WorldLightingRig";
+import { FitCamera } from "@/world/FitCamera";
 import { RECOGNIZABLE_PROPS } from "@/components/hero/voxel/VoxelProps";
 import { getDioramaTextTextures } from "./dioramaTextures";
 
@@ -346,6 +347,7 @@ export function ProblemSolutionSceneContent({ progressRef }: DioramaProps) {
 
   return (
     <group>
+      <FitCamera size={[8.8, 4.4, 6.4]} target={[0, 0.8, -0.5]} padding={1.12} elevationDeg={22} />
       <fogExp2 ref={fogRef} attach="fog" args={[WORLD_PALETTE.stormHorizon, 0.048]} />
       <WorldLightingRig mode={progressRef.current > 0.4 ? "golden" : "storm"} />
       <pointLight ref={lightningLightRef} position={[0, 7, 2]} color={WORLD_PALETTE.stormFlash} intensity={0} distance={24} />

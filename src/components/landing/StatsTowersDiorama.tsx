@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { getSharedVoxelKit } from "@/world/voxelCache";
 import { WORLD_PALETTE } from "@/world/palette";
 import { WorldLightingRig } from "@/world/WorldLightingRig";
+import { FitCamera } from "@/world/FitCamera";
 
 interface StatsTowersProps {
   startRef: MutableRefObject<boolean>;
@@ -105,6 +106,7 @@ export function StatsTowersSceneContent({ startRef }: StatsTowersProps) {
 
   return (
     <group>
+      <FitCamera size={[9.4, 5.2, 2.8]} target={[0, 2.0, 0]} padding={1.12} elevationDeg={16} />
       <fogExp2 attach="fog" args={[WORLD_PALETTE.bgWarm, 0.032]} />
       <WorldLightingRig mode="golden" />
 

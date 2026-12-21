@@ -373,7 +373,15 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
         onPointerLeave={handlePointerUp}
         onDoubleClick={resetView}
         onKeyDown={handleCanvasKeyDown}
-        style={{ touchAction: "pan-y" }}
+        style={{
+          touchAction: "pan-y",
+          maskImage: isStacked
+            ? "linear-gradient(to bottom, transparent 0%, black 10%, black 100%)"
+            : "linear-gradient(to right, transparent 0%, black 16%, black 100%)",
+          WebkitMaskImage: isStacked
+            ? "linear-gradient(to bottom, transparent 0%, black 10%, black 100%)"
+            : "linear-gradient(to right, transparent 0%, black 16%, black 100%)",
+        }}
         className={`pointer-events-auto will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4ade80] ${
           isStacked
             ? "relative z-[2] h-[46svh] min-h-[230px] max-h-[420px] w-full shrink-0"

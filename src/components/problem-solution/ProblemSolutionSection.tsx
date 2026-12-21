@@ -264,17 +264,20 @@ export function ProblemSolutionSection() {
                     }}
                   />
 
-                  {/* CSS rain streaks in Storm beat */}
+                  {/* Thin, short, semi-transparent CSS rain streaks in Storm beat */}
                   {activeBeat === 0 && !reduced && (
                     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-                      {[12, 28, 44, 62, 78, 90].map((leftPct, i) => (
+                      {Array.from({ length: 36 }).map((_, i) => (
                         <span
-                          key={leftPct}
+                          key={i}
                           style={{
-                            left: `${leftPct}%`,
-                            animationDelay: `${i * 0.25}s`,
+                            left: `${(i * 2.85 + (i % 3) * 1.1) % 98}%`,
+                            top: `${(i % 4) * -12}%`,
+                            height: `${12 + (i % 3) * 5}px`,
+                            animationDuration: `${0.85 + (i % 5) * 0.14}s`,
+                            animationDelay: `${(i * 0.13) % 1.2}s`,
                           }}
-                          className="animate-spark-rise absolute top-6 h-8 w-[2px] rotate-[12deg] bg-[#eef4f8]/40"
+                          className="animate-rain-fall absolute w-[1px] bg-[#eef4f8]/40 rounded-full"
                         />
                       ))}
                     </div>

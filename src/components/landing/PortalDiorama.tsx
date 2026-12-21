@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { getSharedVoxelKit } from "@/world/voxelCache";
 import { WORLD_PALETTE } from "@/world/palette";
 import { WorldLightingRig } from "@/world/WorldLightingRig";
+import { FitCamera } from "@/world/FitCamera";
 
 interface PortalSceneProps {
   boostRef: MutableRefObject<boolean>;
@@ -149,6 +150,7 @@ export function PortalSceneContent({ boostRef, launchingRef }: PortalSceneProps)
 
   return (
     <group>
+      <FitCamera size={[5.8, 4.6, 3.2]} target={[0, 2.05, 0]} padding={1.12} elevationDeg={8} />
       <fogExp2 attach="fog" args={[WORLD_PALETTE.bgWarm, 0.03]} />
       <WorldLightingRig mode="golden" />
 
@@ -167,17 +169,29 @@ export function PortalSceneContent({ boostRef, launchingRef }: PortalSceneProps)
         <mesh geometry={kit.boxGeo} material={kit.materials.grass} position={[0, 0.34, 0]} scale={[1.5, 0.2, 1.2]} />
       </group>
 
-      {/* Stone Gate Arch (7 blocks wide x 9 tall) */}
+      {/* Stone Gate Arch (7 blocks wide x 9 tall) with carved & mossy blocks + amber lantern rim */}
       <group>
         {archBlocks.map((b, i) => (
           <mesh
             key={i}
             geometry={kit.boxGeo}
-            material={b.dark ? kit.materials.stoneDark : kit.materials.stone}
+            material={
+              i % 7 === 0
+                ? kit.materials.grass
+                : b.dark
+                ? kit.materials.stoneDark
+                : kit.materials.stone
+            }
             position={[b.x, b.y, 0]}
             scale={[0.48, 0.48, 0.58]}
           />
         ))}
+        {/* Amber lantern rim accents lining inner arch corners */}
+        <mesh geometry={kit.boxGeo} material={kit.materials.lantern} position={[-1.12, 1.4, 0.31]} scale={[0.14, 0.36, 0.08]} />
+        <mesh geometry={kit.boxGeo} material={kit.materials.lantern} position={[1.12, 1.4, 0.31]} scale={[0.14, 0.36, 0.08]} />
+        <mesh geometry={kit.boxGeo} material={kit.materials.lantern} position={[-1.12, 2.8, 0.31]} scale={[0.14, 0.36, 0.08]} />
+        <mesh geometry={kit.boxGeo} material={kit.materials.lantern} position={[1.12, 2.8, 0.31]} scale={[0.14, 0.36, 0.08]} />
+
         {/* SpotDeal pin emblem on the keystone */}
         <group position={[0, 0.24 + 8 * 0.48 + 0.08, 0.36]}>
           <mesh geometry={kit.boxGeo} material={kit.materials.flame} scale={[0.38, 0.38, 0.18]} />
@@ -185,6 +199,28 @@ export function PortalSceneContent({ boostRef, launchingRef }: PortalSceneProps)
           <mesh geometry={kit.boxGeo} material={kit.materials.rose} position={[0, -0.26, 0]} scale={[0.18, 0.2, 0.14]} />
         </group>
       </group>
+
+      {/* Soft additive glowing vortex core (no harsh pinwheel/checker) */}
+      <mesh position={[0, 1.95, -0.08]} scale={[1.15, 1.48, 0.18]}>
+        <sphereGeometry args={[1, 20, 20]} />
+        <meshBasicMaterial
+          color={WORLD_PALETTE.flame}
+          transparent
+          opacity={0.28}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
+      </mesh>
+      <mesh position={[0, 1.95, -0.04]} scale={[0.68, 0.92, 0.15]}>
+        <sphereGeometry args={[1, 16, 16]} />
+        <meshBasicMaterial
+          color={WORLD_PALETTE.lantern}
+          transparent
+          opacity={0.34}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
+      </mesh>
 
       {/* 240 Additive Swirling Vortex Particles */}
       <points ref={vortexPointsRef}>
