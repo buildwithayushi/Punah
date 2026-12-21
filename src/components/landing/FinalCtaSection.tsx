@@ -4,6 +4,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { VoxelPanel } from "@/components/ui/VoxelPanel";
+import { SnowParticles } from "@/components/ui/SnowParticles";
 import { MagneticButton } from "@/components/motion/MagneticButton";
 import { usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
 
@@ -24,7 +26,6 @@ export function FinalCtaSection() {
   const containerRef = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
 
-  // Visible by default in CSS; JS applies the start state right before animating once
   useEffect(() => {
     if (reduced || !containerRef.current) return;
 
@@ -54,35 +55,59 @@ export function FinalCtaSection() {
   return (
     <section
       id="final-cta"
-      className="relative overflow-hidden bg-[#0a0a0f] pt-14 pb-20 sm:pt-20 sm:pb-24 px-4 sm:px-6 lg:px-8"
+      className="relative overflow-hidden bg-[#0b1b2e] pt-12 pb-20 sm:pt-16 sm:pb-24 px-4 sm:px-6 lg:px-8"
     >
-      <div className="mx-auto max-w-5xl">
-        <div
-          ref={containerRef}
-          className="relative overflow-hidden rounded-3xl border-2 border-white/15 bg-[#16181d] px-6 py-16 sm:px-14 sm:py-24 text-center shadow-[inset_0_2px_0_rgba(255,255,255,0.1),inset_0_-3px_0_rgba(0,0,0,0.55),0_28px_72px_-20px_rgba(0,0,0,0.85)]"
+      <div className="mx-auto max-w-5xl" ref={containerRef}>
+        <VoxelPanel
+          cornerSlot="SpotDeal · The Portal"
+          className="relative overflow-hidden px-6 py-16 sm:px-14 sm:py-20 text-center"
         >
-          {/* Animated CSS golden-hour gradient orbs */}
+          <SnowParticles className="opacity-35" />
+
+          {/* Glowing Voxel Stone Gate Arch SVG behind headline & CTA */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute -top-28 left-[18%] h-72 w-72 rounded-full bg-[#ff9f43]/35 blur-[110px] ${
-              reduced ? "" : "animate-float-slow"
-            }`}
-          />
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute -bottom-24 right-[16%] h-72 w-72 rounded-full bg-[#ec4899]/30 blur-[110px] ${
-              reduced ? "" : "animate-pulse-slow"
-            }`}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-48 w-96 rounded-full bg-gradient-to-r from-[#ff7a18]/20 to-[#ec4899]/20 blur-[90px]"
-          />
+            className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-50"
+          >
+            <svg viewBox="0 0 360 280" className="h-full max-h-[340px] w-auto">
+              <defs>
+                <radialGradient id="portalVortex" cx="50%" cy="55%" r="48%">
+                  <stop offset="0%" stopColor="#ff9e4f" stopOpacity="0.65" />
+                  <stop offset="55%" stopColor="#ff7aa2" stopOpacity="0.35" />
+                  <stop offset="100%" stopColor="#4caf2a" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              {/* Swirling portal glow core */}
+              <ellipse cx="180" cy="155" rx="92" ry="98" fill="url(#portalVortex)" />
+              {/* Original Voxel Stone Arch Blocks */}
+              <g fill="#262c38" stroke="#3c4657" strokeWidth="2">
+                {/* Left pillar */}
+                <rect x="64" y="64" width="28" height="36" />
+                <rect x="64" y="102" width="28" height="36" />
+                <rect x="64" y="140" width="28" height="36" />
+                <rect x="64" y="178" width="28" height="36" />
+                <rect x="64" y="216" width="28" height="36" />
+                {/* Right pillar */}
+                <rect x="268" y="64" width="28" height="36" />
+                <rect x="268" y="102" width="28" height="36" />
+                <rect x="268" y="140" width="28" height="36" />
+                <rect x="268" y="178" width="28" height="36" />
+                <rect x="268" y="216" width="28" height="36" />
+                {/* Arch top lintel */}
+                <rect x="94" y="34" width="36" height="28" />
+                <rect x="132" y="26" width="36" height="28" />
+                <rect x="192" y="26" width="36" height="28" />
+                <rect x="230" y="34" width="36" height="28" />
+              </g>
+              {/* Keystone ember gem */}
+              <rect x="166" y="20" width="28" height="28" fill="#ff9e4f" stroke="#fde68a" strokeWidth="2" />
+            </svg>
+          </div>
 
           <div className="relative z-10 mx-auto max-w-3xl">
             <h2
-              className="cta-reveal font-display font-bold leading-[1.18] tracking-tight text-[#f5f5f7] pb-2"
-              style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}
+              className="cta-reveal font-display font-bold leading-[1.18] tracking-tight text-[#f5f7fa] pb-2"
+              style={{ fontSize: "clamp(2rem, 5vw, 3.85rem)" }}
             >
               {HEADLINE_WORDS.map((word, idx) => (
                 <span
@@ -102,7 +127,7 @@ export function FinalCtaSection() {
                   <Button
                     variant="gradient"
                     size="lg"
-                    className="w-full sm:w-auto rounded-full px-8 shadow-[0_0_28px_-4px_rgba(255,122,24,0.55)] hover:shadow-[0_0_40px_-2px_rgba(124,58,237,0.8)] transition-shadow"
+                    className="w-full sm:w-auto px-8"
                   >
                     Browse items
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -113,9 +138,9 @@ export function FinalCtaSection() {
               <MagneticButton className="w-full sm:w-auto">
                 <Link to="/requests" className="block w-full">
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="lg"
-                    className="w-full sm:w-auto rounded-full px-8 border-white/20 bg-white/[0.04] backdrop-blur-md hover:border-white/40 hover:bg-white/[0.09]"
+                    className="w-full sm:w-auto px-8"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                     Post a request
@@ -124,7 +149,7 @@ export function FinalCtaSection() {
               </MagneticButton>
             </div>
           </div>
-        </div>
+        </VoxelPanel>
       </div>
     </section>
   );
