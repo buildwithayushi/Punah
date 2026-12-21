@@ -62,7 +62,8 @@ export function SharedWorldCanvas({ eventSource }: SharedWorldCanvasProps) {
         position: "fixed",
         inset: 0,
         pointerEvents: "none",
-        zIndex: 5,
+        touchAction: "pan-y",
+        zIndex: 25,
       }}
     >
       <ShaderPrewarmer />

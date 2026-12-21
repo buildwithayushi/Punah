@@ -13,6 +13,7 @@ import { LiveFeedList } from "./LiveFeedList";
 interface AvailabilityDemoCardProps {
   isInView: boolean;
   reduced: boolean;
+  onStatusChange?: (status: LiveStatus) => void;
 }
 
 const OPTIONS: { value: LiveStatus; label: string }[] = [
@@ -31,6 +32,7 @@ function formatHMS(totalSeconds: number): string {
 export function AvailabilityDemoCard({
   isInView,
   reduced,
+  onStatusChange,
 }: AvailabilityDemoCardProps) {
   const [status, setStatus] = useState<LiveStatus>(
     FEATURED_DEMO_PRODUCT.initialStatus
@@ -58,6 +60,7 @@ export function AvailabilityDemoCard({
   const handleSelect = (next: LiveStatus) => {
     setStatus(next);
     setPulseKey((k) => k + 1);
+    onStatusChange?.(next);
   };
 
   const isSold = status === "sold";
@@ -240,7 +243,7 @@ export function AvailabilityDemoCard({
                   backgroundColor: active ? `${c}22` : "rgba(255,255,255,0.03)",
                   color: active ? "#f5f5f7" : "#a1a1aa",
                 }}
-                className="rounded-xl border px-2 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-200 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed]"
+                className="min-h-[44px] rounded-xl border px-2 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-200 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd23f]"
               >
                 {opt.label}
               </button>

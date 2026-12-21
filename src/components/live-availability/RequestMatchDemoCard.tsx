@@ -9,6 +9,7 @@ import { ToastNotification } from "./ToastNotification";
 
 interface RequestMatchDemoCardProps {
   reduced: boolean;
+  onStageChange?: (stage: 0 | 1 | 2 | 3 | 4) => void;
 }
 
 /**
@@ -21,11 +22,18 @@ interface RequestMatchDemoCardProps {
  */
 type DemoStage = 0 | 1 | 2 | 3 | 4;
 
-export function RequestMatchDemoCard({ reduced }: RequestMatchDemoCardProps) {
+export function RequestMatchDemoCard({
+  reduced,
+  onStageChange,
+}: RequestMatchDemoCardProps) {
   const [itemQuery, setItemQuery] = useState("Scientific calculator");
   const [budget, setBudget] = useState("700");
   const [stage, setStage] = useState<DemoStage>(0);
   const timersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    onStageChange?.(stage);
+  }, [stage, onStageChange]);
 
   const clearTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
