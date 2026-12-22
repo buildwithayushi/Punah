@@ -10,6 +10,7 @@ import {
   evaluateReservationLimits,
   getIstDayStartMs,
 } from "../lib/reservationRules";
+import { sendAdminReportAlertEmail } from "../lib/email";
 
 const DEFAULT_COLLEGE_ID = "00000000-0000-0000-0000-000000000001";
 const DAY_MS = 86_400_000;
@@ -888,10 +889,10 @@ marketplaceRoutes.post("/listings/:id/report", async (c) => {
   const istDayStart = getIstDayStartMs(now);
 
   const listing = await c.env.DB.prepare(
-    "SELECT id, seller_id FROM listings WHERE id = ? LIMIT 1"
+    "SELECT id, seller_id, title FROM listings WHERE id = ? LIMIT 1"
   )
     .bind(listingId)
-    .first<{ id: string; seller_id: string }>();
+    .first<{ id: string; seller_id: string; title: string }>();
   if (!listing) throw new ApiError("NOT_FOUND", "Listing not found.", 404);
   if (listing.seller_id === user.id) {
     throw new ApiError("FORBIDDEN", "You cannot report your own listing", 403);
@@ -925,6 +926,21 @@ marketplaceRoutes.post("/listings/:id/report", async (c) => {
       throw new ApiError("CONFLICT", "You have already reported this.", 409);
     }
     throw err;
+  }
+
+  // Best-effort admin alert email (never blocks or fails saving the report)
+  const adminUrl = `${new URL(c.req.url).origin}/admin`;
+  const emailPromise = sendAdminReportAlertEmail(c.env, {
+    reportType: "listing",
+    targetLabel: listing.title,
+    reason: body.reason,
+    details: body.details,
+    adminUrl,
+  });
+  try {
+    c.executionCtx.waitUntil(emailPromise);
+  } catch {
+    await emailPromise;
   }
 
   return c.json({ ok: true, message: "Thanks. Our moderators will review this." });
@@ -1080,9 +1096,9 @@ marketplaceRoutes.post("/users/:id/report", async (c) => {
     throw new ApiError("FORBIDDEN", "You cannot report your own account.", 403);
   }
 
-  const target = await c.env.DB.prepare("SELECT id FROM users WHERE id = ? LIMIT 1")
+  const target = await c.env.DB.prepare("SELECT id, name FROM users WHERE id = ? LIMIT 1")
     .bind(targetUserId)
-    .first<{ id: string }>();
+    .first<{ id: string; name: string }>();
   if (!target) throw new ApiError("NOT_FOUND", "User not found.", 404);
 
   const todayCount = await c.env.DB.prepare(
@@ -1111,6 +1127,20 @@ marketplaceRoutes.post("/users/:id/report", async (c) => {
       throw new ApiError("CONFLICT", "You have already reported this.", 409);
     }
     throw err;
+  }
+
+  const adminUrl = `${new URL(c.req.url).origin}/admin`;
+  const emailPromise = sendAdminReportAlertEmail(c.env, {
+    reportType: "user",
+    targetLabel: target.name,
+    reason: body.reason,
+    details: body.details,
+    adminUrl,
+  });
+  try {
+    c.executionCtx.waitUntil(emailPromise);
+  } catch {
+    await emailPromise;
   }
 
   return c.json({ ok: true, message: "Thanks. Our moderators will review this user report." });

@@ -240,17 +240,23 @@ accountRoutes.get("/reservations/mine", async (c) => {
 accountRoutes.get("/admin/reports", async (c) => {
   requireAdmin(requireActiveUser(await getSessionUser(c)), c.env);
   const rows = await c.env.DB.prepare(
-    `SELECT r.id, r.listing_id, r.reported_user_id, l.title AS listing_title, u.name AS reported_user_name, r.reason, r.details, r.status, r.created_at
+    `SELECT r.id, r.listing_id, r.reported_user_id, r.reporter_id,
+            rep.name AS reporter_name,
+            l.title AS listing_title,
+            u.name AS reported_user_name,
+            r.reason, r.details, r.status, r.created_at
      FROM reports r
+     LEFT JOIN users rep ON rep.id = r.reporter_id
      LEFT JOIN listings l ON l.id = r.listing_id
      LEFT JOIN users u ON u.id = r.reported_user_id
-     WHERE r.status = 'open'
      ORDER BY r.created_at DESC
-     LIMIT 100`
+     LIMIT 150`
   ).all<{
     id: string;
     listing_id: string | null;
     reported_user_id: string | null;
+    reporter_id: string;
+    reporter_name: string | null;
     listing_title: string | null;
     reported_user_name: string | null;
     reason: string;
@@ -264,6 +270,8 @@ accountRoutes.get("/admin/reports", async (c) => {
       id: r.id,
       listingId: r.listing_id,
       reportedUserId: r.reported_user_id,
+      reporterId: r.reporter_id,
+      reporterName: r.reporter_name ?? "Student",
       listingTitle: r.listing_title,
       reportedUserName: r.reported_user_name,
       reason: r.reason,

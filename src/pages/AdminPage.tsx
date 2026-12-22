@@ -139,12 +139,20 @@ export function AdminPage() {
                 className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#12121a] p-4"
               >
                 <div>
-                  <p className="font-display text-base font-bold text-[#f5f5f7]">
-                    {r.listingTitle ?? r.reportedUserName ?? "Reported item"}
-                  </p>
-                  <p className="text-xs text-[#a1a1aa]">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-display text-base font-bold text-[#f5f5f7]">
+                      {r.listingTitle ?? r.reportedUserName ?? "Reported item"}
+                    </p>
+                    <span className="rounded-full border border-white/15 bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#d4d4d8]">
+                      {r.status}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-xs text-[#a1a1aa]">
                     {r.reason}
                     {r.details ? ` · ${r.details}` : ""}
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#71717a]">
+                    Reported by {r.reporterName} · {new Date(r.createdAt).toLocaleString()}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">

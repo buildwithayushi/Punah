@@ -10,6 +10,10 @@ ALLOWED_TEST_EMAILS=
 # Comma-separated emails granted admin access (checked server-side on every admin call).
 ADMIN_EMAILS=
 
+# Resend email alerts when a new report is filed (set via `wrangler secret put` in prod).
+RESEND_API_KEY=
+RESEND_FROM_EMAIL=SpotDeal Alerts <onboarding@resend.dev>
+
 # Base URL for serving R2 listing images.
 # In production set this to your public R2 custom domain (e.g. https://images.example.com).
 # Leave empty or use /api/images in local dev.

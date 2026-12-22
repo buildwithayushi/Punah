@@ -8,6 +8,8 @@ export interface AdminReport {
   id: string;
   listingId: string | null;
   reportedUserId: string | null;
+  reporterId: string;
+  reporterName: string;
   listingTitle: string | null;
   reportedUserName: string | null;
   reason: string;

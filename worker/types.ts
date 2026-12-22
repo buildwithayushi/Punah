@@ -4,6 +4,8 @@ export interface Env {
   DEV_ALLOW_ANY_GOOGLE?: string;
   ALLOWED_TEST_EMAILS?: string;
   ADMIN_EMAILS?: string;
+  RESEND_API_KEY?: string;
+  RESEND_FROM_EMAIL?: string;
   IMAGE_BASE_URL?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
