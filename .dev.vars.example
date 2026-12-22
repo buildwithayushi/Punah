@@ -7,3 +7,10 @@ DEV_ALLOW_ANY_GOOGLE=false
 # In production set this to your public R2 custom domain (e.g. https://images.example.com).
 # Leave empty or use /api/images in local dev.
 IMAGE_BASE_URL=/api/images
+
+# Google OAuth 2.0 Web Client credentials (set GOOGLE_CLIENT_SECRET via `wrangler secret put` in prod)
+GOOGLE_CLIENT_ID=REPLACE_WITH_GOOGLE_CLIENT_ID
+GOOGLE_CLIENT_SECRET=REPLACE_WITH_GOOGLE_CLIENT_SECRET
+
+# Optional override; defaults to <request-origin>/api/auth/google/callback
+GOOGLE_REDIRECT_URI=http://localhost:5173/api/auth/google/callback

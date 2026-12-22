@@ -3,6 +3,9 @@ export interface Env {
   IMAGES: R2Bucket;
   DEV_ALLOW_ANY_GOOGLE?: string;
   IMAGE_BASE_URL?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  GOOGLE_REDIRECT_URI?: string;
 }
 
 export interface SessionUser {
@@ -10,6 +13,10 @@ export interface SessionUser {
   collegeId: string;
   email: string;
   name: string;
+  avatarUrl: string | null;
+  department: string | null;
+  batchYear: number | null;
+  hostelId: string | null;
   role: "user" | "admin";
   status: "active" | "suspended";
 }

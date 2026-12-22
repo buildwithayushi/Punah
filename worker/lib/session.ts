@@ -1,6 +1,6 @@
 import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
-import type { Env, SessionUser } from "../types";
+import type { AppVariables, Env, SessionUser } from "../types";
 import { nowMs } from "./db";
 import { ApiError } from "./errors";
 
@@ -49,7 +49,7 @@ export function clearSessionCookie(c: Context, isSecure: boolean) {
  * Returns null when missing, expired, or not found (never trusts client-supplied ids).
  */
 export async function getSessionUser(
-  c: Context<{ Bindings: Env }>
+  c: Context<{ Bindings: Env; Variables: AppVariables }>
 ): Promise<SessionUser | null> {
   const token = getCookie(c, SESSION_COOKIE_NAME);
   if (!token) return null;
@@ -58,7 +58,7 @@ export async function getSessionUser(
   const now = nowMs();
 
   const row = await c.env.DB.prepare(
-    `SELECT u.id, u.college_id, u.email, u.name, u.role, u.status
+    `SELECT u.id, u.college_id, u.email, u.name, u.avatar_url, u.department, u.batch_year, u.hostel_id, u.role, u.status
      FROM sessions s
      INNER JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = ? AND s.expires_at > ?
@@ -70,6 +70,10 @@ export async function getSessionUser(
       college_id: string;
       email: string;
       name: string;
+      avatar_url: string | null;
+      department: string | null;
+      batch_year: number | null;
+      hostel_id: string | null;
       role: "user" | "admin";
       status: "active" | "suspended";
     }>();
@@ -81,6 +85,10 @@ export async function getSessionUser(
     collegeId: row.college_id,
     email: row.email,
     name: row.name,
+    avatarUrl: row.avatar_url,
+    department: row.department,
+    batchYear: row.batch_year,
+    hostelId: row.hostel_id,
     role: row.role,
     status: row.status,
   };

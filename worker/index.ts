@@ -3,6 +3,7 @@ import type { AppVariables, Env } from "./types";
 import { checkD1Health } from "./lib/db";
 import { ApiError, jsonError } from "./lib/errors";
 import { verifySameOrigin } from "./lib/session";
+import { authRoutes } from "./routes/auth";
 
 const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
@@ -55,6 +56,9 @@ app.get("/api/health", async (c) => {
     dbOk ? 200 : 503
   );
 });
+
+// Google OAuth & session routes
+app.route("/api/auth", authRoutes);
 
 // Unknown /api/* routes return JSON 404 instead of SPA index.html
 app.notFound((c) => {
