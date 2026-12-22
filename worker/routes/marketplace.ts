@@ -884,6 +884,9 @@ marketplaceRoutes.post("/listings/:id/report", async (c) => {
   const user = requireActiveUser(await getSessionUser(c));
   const listingId = c.req.param("id");
   const body = await readJsonBody(c.req.raw, reportSchema);
+  const now = nowMs();
+  const istDayStart = getIstDayStartMs(now);
+
   const listing = await c.env.DB.prepare(
     "SELECT id, seller_id FROM listings WHERE id = ? LIMIT 1"
   )
@@ -894,13 +897,35 @@ marketplaceRoutes.post("/listings/:id/report", async (c) => {
     throw new ApiError("FORBIDDEN", "You cannot report your own listing", 403);
   }
 
-  const now = nowMs();
-  await c.env.DB.prepare(
-    `INSERT INTO reports (id, college_id, reporter_id, listing_id, reported_user_id, reason, details, status, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 'open', ?, ?)`
+  // Enforce 5 reports/day (IST) per user
+  const todayCount = await c.env.DB.prepare(
+    "SELECT COUNT(*) AS cnt FROM reports WHERE reporter_id = ? AND created_at >= ?"
   )
-    .bind(newId(), user.collegeId || DEFAULT_COLLEGE_ID, user.id, listingId, listing.seller_id, body.reason, body.details ?? null, now, now)
-    .run();
+    .bind(user.id, istDayStart)
+    .first<{ cnt: number }>();
+  if ((todayCount?.cnt ?? 0) >= MARKETPLACE_RULES.MAX_REPORTS_PER_USER_PER_DAY_IST) {
+    throw new ApiError(
+      "RATE_LIMITED",
+      `Daily report limit reached (max ${MARKETPLACE_RULES.MAX_REPORTS_PER_USER_PER_DAY_IST} per day). Try again tomorrow.`,
+      429
+    );
+  }
+
+  // Enforce single open report per reporter + listing (backed by D1 partial UNIQUE index)
+  try {
+    await c.env.DB.prepare(
+      `INSERT INTO reports (id, college_id, reporter_id, listing_id, reported_user_id, reason, details, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'open', ?, ?)`
+    )
+      .bind(newId(), user.collegeId || DEFAULT_COLLEGE_ID, user.id, listingId, listing.seller_id, body.reason, body.details ?? null, now, now)
+      .run();
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "";
+    if (/UNIQUE constraint failed/i.test(msg)) {
+      throw new ApiError("CONFLICT", "You have already reported this.", 409);
+    }
+    throw err;
+  }
 
   return c.json({ ok: true, message: "Thanks. Our moderators will review this." });
 });
@@ -1043,11 +1068,14 @@ marketplaceRoutes.post("/no-shows/:id/dispute", async (c) => {
   return c.json({ ok: true, message: "Dispute submitted to moderators." });
 });
 
-/** Report a user account for moderation. */
+/** Report a user account for moderation (max 1 open per reporter+user, 5/day IST). */
 marketplaceRoutes.post("/users/:id/report", async (c) => {
   const user = requireActiveUser(await getSessionUser(c));
   const targetUserId = c.req.param("id");
   const body = await readJsonBody(c.req.raw, reportSchema);
+  const now = nowMs();
+  const istDayStart = getIstDayStartMs(now);
+
   if (targetUserId === user.id) {
     throw new ApiError("FORBIDDEN", "You cannot report your own account.", 403);
   }
@@ -1057,13 +1085,33 @@ marketplaceRoutes.post("/users/:id/report", async (c) => {
     .first<{ id: string }>();
   if (!target) throw new ApiError("NOT_FOUND", "User not found.", 404);
 
-  const now = nowMs();
-  await c.env.DB.prepare(
-    `INSERT INTO reports (id, college_id, reporter_id, listing_id, reported_user_id, reason, details, status, created_at, updated_at)
-     VALUES (?, ?, ?, NULL, ?, ?, ?, 'open', ?, ?)`
+  const todayCount = await c.env.DB.prepare(
+    "SELECT COUNT(*) AS cnt FROM reports WHERE reporter_id = ? AND created_at >= ?"
   )
-    .bind(newId(), user.collegeId || DEFAULT_COLLEGE_ID, user.id, targetUserId, body.reason, body.details ?? null, now, now)
-    .run();
+    .bind(user.id, istDayStart)
+    .first<{ cnt: number }>();
+  if ((todayCount?.cnt ?? 0) >= MARKETPLACE_RULES.MAX_REPORTS_PER_USER_PER_DAY_IST) {
+    throw new ApiError(
+      "RATE_LIMITED",
+      `Daily report limit reached (max ${MARKETPLACE_RULES.MAX_REPORTS_PER_USER_PER_DAY_IST} per day). Try again tomorrow.`,
+      429
+    );
+  }
+
+  try {
+    await c.env.DB.prepare(
+      `INSERT INTO reports (id, college_id, reporter_id, listing_id, reported_user_id, reason, details, status, created_at, updated_at)
+       VALUES (?, ?, ?, NULL, ?, ?, ?, 'open', ?, ?)`
+    )
+      .bind(newId(), user.collegeId || DEFAULT_COLLEGE_ID, user.id, targetUserId, body.reason, body.details ?? null, now, now)
+      .run();
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "";
+    if (/UNIQUE constraint failed/i.test(msg)) {
+      throw new ApiError("CONFLICT", "You have already reported this.", 409);
+    }
+    throw err;
+  }
 
   return c.json({ ok: true, message: "Thanks. Our moderators will review this user report." });
 });

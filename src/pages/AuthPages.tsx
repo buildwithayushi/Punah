@@ -143,17 +143,21 @@ function GoogleAuthScreen({
     }
   }, [status, isLoggedIn, needsOnboarding, from, navigate]);
 
-  // Google sends the user back with ?error=access_denied when they cancel.
+  // Map OAuth errors passed back via ?error= without clobbering domain_not_allowed
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const oauthError = params.get("error");
     if (!oauthError) return;
-    setError(
-      oauthError === "access_denied"
+    const message =
+      oauthError === "domain_not_allowed"
+        ? "Only IIT (BHU) college email (@itbhu.ac.in) is allowed."
+        : oauthError === "email_not_verified"
+        ? "Your Google email address must be verified before signing in."
+        : oauthError === "access_denied"
         ? "Google sign-in was cancelled. You can try again whenever you're ready."
         : params.get("error_description") ||
-            "Google sign-in could not be completed. Please try again."
-    );
+          "Google sign-in could not be completed. Please try again.";
+    setError(message);
     params.delete("error");
     params.delete("error_description");
     const rest = params.toString();

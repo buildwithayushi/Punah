@@ -197,15 +197,19 @@ authRoutes.get("/google/callback", async (c) => {
     isAllowlisted = allowedRow?.ok === 1;
   }
 
+  const isLocal = isLocalhostUrl(c.req.url);
   const policy = verifyGoogleDomainPolicy(claims, {
     devAllowAnyGoogle: allowAnyDev,
     isAllowlisted,
-    isLocalhost: isLocalhostUrl(c.req.url),
+    isLocalhost: isLocal,
     allowedTestEmails: parseAllowedTestEmails(c.env.ALLOWED_TEST_EMAILS),
   });
 
   if (!policy.ok) {
-    // Reject cleanly without creating a user or session row
+    // Log only the rejection reason code in local dev (never tokens, codes, or emails)
+    if (isLocal) {
+      console.log(JSON.stringify({ event: "oauth_rejected", reason: policy.code }));
+    }
     clearSessionCookie(c, secure);
     return c.redirect(`/login?error=${policy.code.toLowerCase()}`, 302);
   }
