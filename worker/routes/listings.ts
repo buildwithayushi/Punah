@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import type { AppVariables, Env } from "../types";
+import { MARKETPLACE_RULES } from "../types";
 import { newId, nowMs } from "../lib/db";
 import { ApiError } from "../lib/errors";
 import { getSessionUser, requireActiveUser } from "../lib/session";
@@ -24,8 +25,8 @@ const createListingSchema = z.object({
   title: z.string().trim().min(2).max(120),
   category: z.string().trim().min(1).max(60),
   description: z.string().trim().max(2000).default(""),
-  price: z.number().int().min(0).max(1_000_000),
-  originalPrice: z.number().int().min(0).max(1_000_000).nullable().optional(),
+  price: z.number().int().min(1).max(MARKETPLACE_RULES.MAX_LISTING_PRICE),
+  originalPrice: z.number().int().min(1).max(MARKETPLACE_RULES.MAX_LISTING_PRICE).nullable().optional(),
   condition: conditionEnum,
   pickupPoint: z.string().trim().min(1).max(120),
 });
@@ -35,8 +36,8 @@ const updateListingSchema = z.object({
   category: z.string().trim().min(1).max(60).optional(),
   description: z.string().trim().max(2000).optional(),
   condition: conditionEnum.optional(),
-  price: z.number().int().min(0).max(1_000_000).optional(),
-  originalPrice: z.number().int().min(0).max(1_000_000).nullable().optional(),
+  price: z.number().int().min(1).max(MARKETPLACE_RULES.MAX_LISTING_PRICE).optional(),
+  originalPrice: z.number().int().min(1).max(MARKETPLACE_RULES.MAX_LISTING_PRICE).nullable().optional(),
   pickupPoint: z.string().trim().min(1).max(120).optional(),
 });
 
@@ -134,18 +135,20 @@ listingRoutes.get("/listings", async (c) => {
 
   if (query.minPrice !== undefined && query.minPrice !== "") {
     const n = Number(query.minPrice);
-    if (Number.isFinite(n)) {
-      where.push("l.price >= ?");
-      params.push(Math.max(0, Math.floor(n)));
+    if (!Number.isFinite(n) || n < 0 || n > MARKETPLACE_RULES.MAX_LISTING_PRICE) {
+      throw new ApiError("VALIDATION_ERROR", "Invalid minimum price.", 400);
     }
+    where.push("l.price >= ?");
+    params.push(Math.floor(n));
   }
 
   if (query.maxPrice !== undefined && query.maxPrice !== "") {
     const n = Number(query.maxPrice);
-    if (Number.isFinite(n)) {
-      where.push("l.price <= ?");
-      params.push(Math.max(0, Math.floor(n)));
+    if (!Number.isFinite(n) || n < 0 || n > MARKETPLACE_RULES.MAX_LISTING_PRICE) {
+      throw new ApiError("VALIDATION_ERROR", "Invalid maximum price.", 400);
     }
+    where.push("l.price <= ?");
+    params.push(Math.floor(n));
   }
 
   let orderBy = "l.created_at DESC";

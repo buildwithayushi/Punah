@@ -53,7 +53,10 @@ export async function reserveListing(
       }
     );
   } catch (err) {
-    if (err instanceof ApiClientError && (err.status === 403 || err.status === 409)) {
+    if (
+      err instanceof ApiClientError &&
+      (err.status === 403 || err.status === 409 || err.status === 429)
+    ) {
       return { ok: false, code: err.code, message: err.message };
     }
     throw err;

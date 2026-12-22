@@ -40,7 +40,8 @@ export function BrowsePage() {
   const [conditions, setConditions] = useState<ItemCondition[]>([]);
   const [hostelId, setHostelId] = useState(searchParams.get("hostel") ?? "all");
   const [showSold, setShowSold] = useState(false);
-  const [maxPrice, setMaxPrice] = useState<number>(3000);
+  const [minPrice, setMinPrice] = useState<string>("");
+  const [maxPrice, setMaxPrice] = useState<string>("");
   const [sort, setSort] = useState<"newest" | "price_asc" | "price_desc">(
     "newest"
   );
@@ -68,7 +69,8 @@ export function BrowsePage() {
           conditions,
           hostelId,
           showSold,
-          maxPrice,
+          minPrice: minPrice.trim() !== "" && Number(minPrice) >= 0 ? Number(minPrice) : undefined,
+          maxPrice: maxPrice.trim() !== "" && Number(maxPrice) >= 0 ? Number(maxPrice) : undefined,
           sort,
         }),
         getRequests({ status: "open" }),
@@ -85,7 +87,7 @@ export function BrowsePage() {
   useEffect(() => {
     loadData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [urlQuery, category, conditions, hostelId, showSold, maxPrice, sort]);
+  }, [urlQuery, category, conditions, hostelId, showSold, minPrice, maxPrice, sort]);
 
   const toggleCondition = (cond: ItemCondition) => {
     setConditions((prev) =>
@@ -98,7 +100,8 @@ export function BrowsePage() {
     setConditions([]);
     setHostelId("all");
     setShowSold(false);
-    setMaxPrice(3000);
+    setMinPrice("");
+    setMaxPrice("");
     setSort("newest");
     setSearchParams({}, { replace: true });
   };
@@ -118,22 +121,33 @@ export function BrowsePage() {
         </button>
       </div>
 
-      {/* Price range */}
+      {/* Price range (blank = no limit) */}
       <div>
-        <div className="flex justify-between text-xs text-[#a1a1aa] mb-2">
-          <span>Max price</span>
-          <span className="font-semibold text-[#f5f5f7]">₹{maxPrice}</span>
+        <p className="mb-2 text-xs font-semibold text-[#d4d4d8]">Price range (₹)</p>
+        <div className="grid grid-cols-2 gap-2">
+          <input
+            type="number"
+            min={0}
+            max={1000000}
+            inputMode="numeric"
+            value={minPrice}
+            onChange={(e) => setMinPrice(e.target.value)}
+            placeholder="Min"
+            aria-label="Minimum price"
+            className="h-9 w-full rounded-lg border border-white/12 bg-[#0a0a0f] px-2.5 text-xs text-[#f5f5f7] placeholder:text-[#71717a] focus:border-[#7c3aed] focus:outline-none"
+          />
+          <input
+            type="number"
+            min={0}
+            max={1000000}
+            inputMode="numeric"
+            value={maxPrice}
+            onChange={(e) => setMaxPrice(e.target.value)}
+            placeholder="Max"
+            aria-label="Maximum price"
+            className="h-9 w-full rounded-lg border border-white/12 bg-[#0a0a0f] px-2.5 text-xs text-[#f5f5f7] placeholder:text-[#71717a] focus:border-[#7c3aed] focus:outline-none"
+          />
         </div>
-        <input
-          type="range"
-          min={200}
-          max={5000}
-          step={100}
-          value={maxPrice}
-          onChange={(e) => setMaxPrice(Number(e.target.value))}
-          aria-label="Maximum price"
-          className="w-full accent-[#7c3aed]"
-        />
       </div>
 
       {/* Condition */}

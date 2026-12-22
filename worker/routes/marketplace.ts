@@ -1,11 +1,15 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import type { AppVariables, Env } from "../types";
-import { MARKETPLACE_RULES, MAX_RESERVATIONS_PER_BUYER_PER_SELLER } from "../types";
+import { MARKETPLACE_RULES } from "../types";
 import { newId, nowMs } from "../lib/db";
 import { ApiError } from "../lib/errors";
 import { getSessionUser, requireActiveUser } from "../lib/session";
 import { readJsonBody } from "../lib/validation";
+import {
+  evaluateReservationLimits,
+  getIstDayStartMs,
+} from "../lib/reservationRules";
 
 const DEFAULT_COLLEGE_ID = "00000000-0000-0000-0000-000000000001";
 const DAY_MS = 86_400_000;
@@ -262,6 +266,7 @@ marketplaceRoutes.post("/listings/:id/reserve", async (c) => {
   const listingId = c.req.param("id");
   const body = await readJsonBody(c.req.raw, reserveSchema);
   const now = nowMs();
+  const istDayStart = getIstDayStartMs(now);
 
   const listing = await c.env.DB.prepare(
     "SELECT id, seller_id, title, status, reserved_until FROM listings WHERE id = ? LIMIT 1"
@@ -282,41 +287,112 @@ marketplaceRoutes.post("/listings/:id/reserve", async (c) => {
       403
     );
   }
-
-  // Rule: max 2 active reservations per buyer (lazy expiry aware)
-  const activeCount = await c.env.DB.prepare(
-    `SELECT COUNT(*) AS cnt
-     FROM reservations
-     WHERE buyer_id = ? AND status = 'active' AND expires_at > ?`
-  )
-    .bind(user.id, now)
-    .first<{ cnt: number }>();
-
-  if ((activeCount?.cnt ?? 0) >= MARKETPLACE_RULES.MAX_ACTIVE_RESERVATIONS_PER_BUYER) {
-    return c.json({
-      ok: false,
-      code: "BUYER_LIMIT",
-      message: "You can hold at most 2 active reservations at a time.",
-    });
+  if (listing.status === "sold" || listing.status === "paused") {
+    return c.json(
+      { ok: false, code: "UNAVAILABLE", message: "Sorry, this listing is no longer available." },
+      409
+    );
   }
 
-  // Rule: max 3 total reservations per buyer+seller (uses idx_reservations_buyer_seller covering index)
-  const pairCount = await c.env.DB.prepare(
-    "SELECT COUNT(*) AS cnt FROM reservations WHERE buyer_id = ? AND seller_id = ?"
-  )
-    .bind(user.id, listing.seller_id)
-    .first<{ cnt: number }>();
+  // Lazy-expire any stale active reservation on this listing so counts & locks stay accurate
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      "UPDATE reservations SET status = 'expired', updated_at = ? WHERE status = 'active' AND expires_at <= ?"
+    ).bind(now, now),
+    c.env.DB.prepare(
+      "UPDATE listings SET status = 'available', reserved_by = NULL, reserved_until = NULL, updated_at = ? WHERE status = 'reserved' AND reserved_until IS NOT NULL AND reserved_until <= ?"
+    ).bind(now, now),
+  ]);
 
-  if ((pairCount?.cnt ?? 0) >= MAX_RESERVATIONS_PER_BUYER_PER_SELLER) {
-    return c.json({
-      ok: false,
-      code: "PAIR_LIMIT",
-      message: `You have reached the limit of ${MAX_RESERVATIONS_PER_BUYER_PER_SELLER} reservations with this seller.`,
+  const reservationId = newId();
+  const expiresAt = now + MARKETPLACE_RULES.PENDING_RESERVATION_TTL_MS;
+
+  // Atomic parallel-proof INSERT enforcing ALL 4 rules inside SQLite's write lock:
+  //   1. Buyer daily limit (IST calendar day, all statuses count) < 3
+  //   2. Buyer per-item total limit (all statuses count) < 3
+  //   3. Buyer active reservations across all items < 3
+  //   4. At most ONE active reservation per item
+  const ins = await c.env.DB.prepare(
+    `INSERT INTO reservations
+       (id, listing_id, buyer_id, seller_id, status, meetup_point, meetup_note, expires_at, created_at, updated_at)
+     SELECT ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?
+     WHERE (SELECT COUNT(*) FROM reservations WHERE buyer_id = ? AND created_at >= ?) < ?
+       AND (SELECT COUNT(*) FROM reservations WHERE buyer_id = ? AND listing_id = ?) < ?
+       AND (SELECT COUNT(*) FROM reservations WHERE buyer_id = ? AND status = 'active' AND expires_at > ?) < ?
+       AND NOT EXISTS (SELECT 1 FROM reservations WHERE listing_id = ? AND status = 'active' AND expires_at > ?)`
+  )
+    .bind(
+      reservationId,
+      listingId,
+      user.id,
+      listing.seller_id,
+      body.meetupPoint ?? null,
+      body.meetupNote ?? null,
+      expiresAt,
+      now,
+      now,
+      user.id,
+      istDayStart,
+      MARKETPLACE_RULES.MAX_RESERVATIONS_PER_BUYER_PER_DAY_IST,
+      user.id,
+      listingId,
+      MARKETPLACE_RULES.MAX_RESERVATIONS_PER_BUYER_PER_ITEM,
+      user.id,
+      now,
+      MARKETPLACE_RULES.MAX_ACTIVE_RESERVATIONS_PER_BUYER,
+      listingId,
+      now
+    )
+    .run();
+
+  if ((ins.meta.changes ?? 0) !== 1) {
+    // Determine exact reason to return the clearest user-facing message
+    const [dailyRow, itemRow, activeRow, holdRow] = await Promise.all([
+      c.env.DB.prepare(
+        "SELECT COUNT(*) AS cnt FROM reservations WHERE buyer_id = ? AND created_at >= ?"
+      )
+        .bind(user.id, istDayStart)
+        .first<{ cnt: number }>(),
+      c.env.DB.prepare(
+        "SELECT COUNT(*) AS cnt FROM reservations WHERE buyer_id = ? AND listing_id = ?"
+      )
+        .bind(user.id, listingId)
+        .first<{ cnt: number }>(),
+      c.env.DB.prepare(
+        "SELECT COUNT(*) AS cnt FROM reservations WHERE buyer_id = ? AND status = 'active' AND expires_at > ?"
+      )
+        .bind(user.id, now)
+        .first<{ cnt: number }>(),
+      c.env.DB.prepare(
+        "SELECT 1 AS ok FROM reservations WHERE listing_id = ? AND status = 'active' AND expires_at > ? LIMIT 1"
+      )
+        .bind(listingId, now)
+        .first<{ ok: number }>(),
+    ]);
+
+    const check = evaluateReservationLimits({
+      dailyCount: dailyRow?.cnt ?? 0,
+      itemCount: itemRow?.cnt ?? 0,
+      activeCount: activeRow?.cnt ?? 0,
+      listingHasActiveHold: holdRow?.ok === 1,
+      maxDaily: MARKETPLACE_RULES.MAX_RESERVATIONS_PER_BUYER_PER_DAY_IST,
+      maxPerItem: MARKETPLACE_RULES.MAX_RESERVATIONS_PER_BUYER_PER_ITEM,
+      maxActive: MARKETPLACE_RULES.MAX_ACTIVE_RESERVATIONS_PER_BUYER,
     });
+
+    if (!check.ok) {
+      return c.json(
+        { ok: false, code: check.code, message: check.message },
+        check.status
+      );
+    }
+    return c.json(
+      { ok: false, code: "UNAVAILABLE", message: "Sorry, this item is already reserved." },
+      409
+    );
   }
 
-  // Atomic conditional UPDATE (single statement, checks changed row count!)
-  const expiresAt = now + MARKETPLACE_RULES.RESERVATION_TTL_MS;
+  // Conditionally mark the listing reserved; roll back reservation row if listing changed concurrently
   const upd = await c.env.DB.prepare(
     `UPDATE listings
      SET status = 'reserved', reserved_by = ?, reserved_until = ?, updated_at = ?
@@ -328,43 +404,71 @@ marketplaceRoutes.post("/listings/:id/reserve", async (c) => {
     .run();
 
   if ((upd.meta.changes ?? 0) !== 1) {
+    await c.env.DB.prepare("DELETE FROM reservations WHERE id = ?")
+      .bind(reservationId)
+      .run();
     return c.json(
       { ok: false, code: "UNAVAILABLE", message: "Sorry, this listing is no longer available." },
       409
     );
   }
 
-  const reservationId = newId();
-  await c.env.DB.batch([
-    c.env.DB.prepare(
-      `INSERT INTO reservations
-         (id, listing_id, buyer_id, seller_id, status, meetup_point, meetup_note, expires_at, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'active', ?, ?, ?, ?, ?)`
-    ).bind(
-      reservationId,
-      listingId,
-      user.id,
-      listing.seller_id,
-      body.meetupPoint ?? null,
-      body.meetupNote ?? null,
-      expiresAt,
-      now,
-      now
-    ),
-    c.env.DB.prepare(
-      `INSERT INTO notifications (id, user_id, type, title, body, link_path, is_read, created_at)
-       VALUES (?, ?, 'reserved', ?, ?, ?, 0, ?)`
-    ).bind(
+  await c.env.DB.prepare(
+    `INSERT INTO notifications (id, user_id, type, title, body, link_path, is_read, created_at)
+     VALUES (?, ?, 'reserved', ?, ?, ?, 0, ?)`
+  )
+    .bind(
       newId(),
       listing.seller_id,
       "Item reserved!",
       `${user.name} reserved "${listing.title}" for 24 hours.`,
       `/listing/${listingId}`,
       now
-    ),
-  ]);
+    )
+    .run();
 
   return c.json({ ok: true, reservation_id: reservationId, message: "Reserved for 24 hours." });
+});
+
+/** Seller accepts a pending reservation -> extends expiry to 48 hours from acceptance. */
+marketplaceRoutes.post("/listings/:id/accept", async (c) => {
+  const user = requireActiveUser(await getSessionUser(c));
+  const listingId = c.req.param("id");
+  const now = nowMs();
+
+  const listing = await c.env.DB.prepare(
+    "SELECT id, seller_id, reserved_by, title, status FROM listings WHERE id = ? LIMIT 1"
+  )
+    .bind(listingId)
+    .first<{ id: string; seller_id: string; reserved_by: string | null; title: string; status: string }>();
+  if (!listing) throw new ApiError("NOT_FOUND", "Listing not found.", 404);
+  if (listing.seller_id !== user.id && user.role !== "admin") {
+    throw new ApiError("FORBIDDEN", "Only the seller can accept this reservation.", 403);
+  }
+  if (listing.status !== "reserved") {
+    return c.json({ ok: false, message: "No active reservation to accept." }, 409);
+  }
+
+  const nextExpiry = now + MARKETPLACE_RULES.ACCEPTED_RESERVATION_TTL_MS;
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      "UPDATE listings SET reserved_until = ?, updated_at = ? WHERE id = ?"
+    ).bind(nextExpiry, now, listingId),
+    c.env.DB.prepare(
+      "UPDATE reservations SET accepted_at = ?, expires_at = ?, updated_at = ? WHERE listing_id = ? AND status = 'active'"
+    ).bind(now, nextExpiry, now, listingId),
+  ]);
+
+  if (listing.reserved_by) {
+    await c.env.DB.prepare(
+      `INSERT INTO notifications (id, user_id, type, title, body, link_path, is_read, created_at)
+       VALUES (?, ?, 'reserved', ?, ?, ?, 0, ?)`
+    )
+      .bind(newId(), listing.reserved_by, "Reservation accepted!", `Seller accepted your hold on "${listing.title}" (valid for 48 hours).`, `/listing/${listingId}`, now)
+      .run();
+  }
+
+  return c.json({ ok: true, message: "Reservation accepted for 48 hours." });
 });
 
 marketplaceRoutes.post("/listings/:id/release", async (c) => {
@@ -387,13 +491,16 @@ marketplaceRoutes.post("/listings/:id/release", async (c) => {
     throw new ApiError("FORBIDDEN", "Not allowed to release this reservation.", 403);
   }
 
+  const isSellerCancel = listing.seller_id === user.id;
   await c.env.DB.batch([
     c.env.DB.prepare(
       "UPDATE listings SET status = 'available', reserved_by = NULL, reserved_until = NULL, updated_at = ? WHERE id = ? AND status = 'reserved'"
     ).bind(now, listingId),
     c.env.DB.prepare(
-      "UPDATE reservations SET status = 'cancelled', updated_at = ? WHERE listing_id = ? AND status = 'active'"
-    ).bind(now, listingId),
+      isSellerCancel
+        ? "UPDATE reservations SET status = 'cancelled', rejected_at = COALESCE(rejected_at, ?), updated_at = ? WHERE listing_id = ? AND status = 'active'"
+        : "UPDATE reservations SET status = 'cancelled', updated_at = ? WHERE listing_id = ? AND status = 'active'"
+    ).bind(...(isSellerCancel ? [now, now, listingId] : [now, listingId])),
   ]);
 
   const notifyId = listing.seller_id === user.id ? listing.reserved_by : listing.seller_id;

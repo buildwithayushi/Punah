@@ -61,9 +61,12 @@ export function SellPage() {
       setError("Please enter a clear item title (at least 3 characters).");
       return;
     }
-    if (step === 2 && (!price || Number(price) <= 0)) {
-      setError("Please enter a valid price in INR.");
-      return;
+    if (step === 2) {
+      const p = Number(price);
+      if (!price || !Number.isFinite(p) || p < 1 || p > 1000000) {
+        setError("Please enter a valid price between ₹1 and ₹10,00,000.");
+        return;
+      }
     }
     setStep((s) => Math.min(s + 1, STEPS.length - 1));
   };
@@ -272,6 +275,7 @@ export function SellPage() {
                     id="sell-price"
                     type="number"
                     min={1}
+                    max={1000000}
                     value={price}
                     onChange={(e) => setPrice(e.target.value)}
                     placeholder="600"
