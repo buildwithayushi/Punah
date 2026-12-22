@@ -1,0 +1,9 @@
+# Local Wrangler development variables (copy to .dev.vars; never commit .dev.vars)
+# Set to "true" only during local testing if you want to allow non-@itbhu.ac.in
+# accounts listed in the email_allowlist table. MUST remain "false" in production.
+DEV_ALLOW_ANY_GOOGLE=false
+
+# Base URL for serving R2 listing images.
+# In production set this to your public R2 custom domain (e.g. https://images.example.com).
+# Leave empty or use /api/images in local dev.
+IMAGE_BASE_URL=/api/images

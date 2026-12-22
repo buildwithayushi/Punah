@@ -1,0 +1,84 @@
+import { Hono } from "hono";
+import type { AppVariables, Env } from "./types";
+import { checkD1Health } from "./lib/db";
+import { ApiError, jsonError } from "./lib/errors";
+import { verifySameOrigin } from "./lib/session";
+
+const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
+
+// Basic security headers for every API response
+app.use("/api/*", async (c, next) => {
+  const requestId = crypto.randomUUID();
+  c.set("requestId", requestId);
+  c.set("user", null);
+
+  await next();
+
+  c.header("X-Content-Type-Options", "nosniff");
+  c.header("X-Frame-Options", "DENY");
+  c.header("Referrer-Policy", "strict-origin-when-cross-origin");
+  c.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  c.header("X-Request-Id", requestId);
+});
+
+// Minimal structured request logging with zero personal data (no email, phone, IP, query strings)
+app.use("/api/*", async (c, next) => {
+  const started = Date.now();
+  await next();
+  const durationMs = Date.now() - started;
+  console.log(
+    JSON.stringify({
+      requestId: c.get("requestId"),
+      method: c.req.method,
+      path: c.req.path,
+      status: c.res.status,
+      ms: durationMs,
+    })
+  );
+});
+
+// Same-origin CSRF check on state-changing API routes
+app.use("/api/*", async (c, next) => {
+  verifySameOrigin(c);
+  await next();
+});
+
+// Health endpoint: returns ok + D1 connectivity probe
+app.get("/api/health", async (c) => {
+  const dbOk = await checkD1Health(c.env.DB);
+  return c.json(
+    {
+      ok: dbOk,
+      db: dbOk ? "ok" : "error",
+      timestamp: Date.now(),
+    },
+    dbOk ? 200 : 503
+  );
+});
+
+// Unknown /api/* routes return JSON 404 instead of SPA index.html
+app.notFound((c) => {
+  if (c.req.path.startsWith("/api/")) {
+    return jsonError(c, "NOT_FOUND", "API endpoint not found.", 404);
+  }
+  return c.text("Not Found", 404);
+});
+
+// Global error handler returning stable { error: { code, message } }
+app.onError((err, c) => {
+  if (err instanceof ApiError) {
+    return jsonError(c, err.code, err.message, err.status);
+  }
+
+  console.error(
+    JSON.stringify({
+      requestId: c.get("requestId"),
+      code: "INTERNAL_ERROR",
+      name: err instanceof Error ? err.name : "UnknownError",
+    })
+  );
+
+  return jsonError(c, "INTERNAL_ERROR", "Something went wrong.", 500);
+});
+
+export default app;
