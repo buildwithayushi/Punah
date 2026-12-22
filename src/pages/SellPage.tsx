@@ -20,8 +20,8 @@ export function SellPage() {
   const [publishing, setPublishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // We keep the raw File objects (they are compressed + uploaded to Supabase on
-  // publish) and lightweight preview URLs purely for the form.
+  // We keep the raw File objects (compressed + uploaded to R2 on publish)
+  // and lightweight preview URLs purely for the form.
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const [title, setTitle] = useState("");

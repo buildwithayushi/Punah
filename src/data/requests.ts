@@ -1,4 +1,4 @@
-// Type for buyer requests. Data comes from Supabase via
+// Type for buyer requests. Data comes from the Cloudflare Worker D1 API via
 // src/services/requestsService.ts - no mock rows live here.
 
 export type RequestStatus = "open" | "matched" | "expired" | "closed";

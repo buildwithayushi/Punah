@@ -276,9 +276,8 @@ export function ForgotPasswordPage() {
 // ---------------------------------------------------------------------------
 
 /**
- * Google sends the user here after consent. Supabase (with detectSessionInUrl)
- * has already exchanged the code for a session by the time this renders, so we
- * simply wait for the AuthProvider to settle and then route onwards.
+ * OAuth callback landing route. The Worker callback has already set the
+ * session cookie by the time this renders, so we wait for AuthProvider to settle.
  */
 export function AuthCallbackPage() {
   const { status, isLoggedIn, needsOnboarding, accessDenied } = useAuth();

@@ -1,6 +1,6 @@
 // Types + the static category list for listings.
 // There is NO mock data here any more: real listings, sellers and images all
-// come from Supabase through src/services/listingsService.ts.
+// come from the Cloudflare Worker D1 API through src/services/listingsService.ts.
 
 export type ListingStatus = "available" | "reserved" | "sold" | "paused";
 export type ItemCondition = "New" | "Like New" | "Good" | "Fair";

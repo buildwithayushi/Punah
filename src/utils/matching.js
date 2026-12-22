@@ -1,8 +1,7 @@
 /**
  * Pure keyword-matching mirror for SpotDeal buyer requests.
  *
- * This is a 1:1 mirror of the SQL functions in
- * `supabase/migrations/20261222010000_matching_reviews_reports.sql`:
+ * Keyword matching helper matching the server-side request rules.
  *
  *   match_keywords()            -> matchKeywords()
  *   match_score()               -> matchScore()
