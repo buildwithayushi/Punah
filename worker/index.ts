@@ -4,6 +4,7 @@ import { checkD1Health } from "./lib/db";
 import { ApiError, jsonError } from "./lib/errors";
 import { verifySameOrigin } from "./lib/session";
 import { authRoutes } from "./routes/auth";
+import { listingRoutes } from "./routes/listings";
 
 const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
@@ -59,6 +60,9 @@ app.get("/api/health", async (c) => {
 
 // Google OAuth & session routes
 app.route("/api/auth", authRoutes);
+
+// Categories, listings CRUD, R2 images, and saved bookmarks
+app.route("/api", listingRoutes);
 
 // Unknown /api/* routes return JSON 404 instead of SPA index.html
 app.notFound((c) => {

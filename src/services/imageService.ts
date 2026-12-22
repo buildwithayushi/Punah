@@ -1,17 +1,13 @@
 // ---------------------------------------------------------------------------
-// Listing image pipeline.
+// Listing image pipeline backed by Cloudflare R2 via the Worker API.
 //
 //   1. compress each picked photo in the browser into two WebP blobs:
 //        - thumbnail, longest edge ~400px  (shown in feeds)
 //        - full,      longest edge ~1200px (shown on the detail page)
 //      both aiming for <= ~300 KB
-//   2. upload both to the public "listing-images" bucket under <auth.uid()>/
-//      (the Storage policy only allows uploads into the caller's own folder)
-//   3. hand back the two storage paths, which are stored in listing_images
+//   2. POST both as multipart/form-data to /api/listings/:id/images
 // ---------------------------------------------------------------------------
-import { supabase } from "@/lib/supabase";
 
-const BUCKET = "listing-images";
 const THUMB_MAX_EDGE = 400;
 const FULL_MAX_EDGE = 1200;
 const TARGET_BYTES = 300 * 1024;
@@ -22,13 +18,14 @@ export interface UploadedImage {
   fullPath: string;
 }
 
-/** Public URL for a stored object (the bucket is public-read). */
+/** Resolves a stored object key or already-qualified URL. */
 export function publicImageUrl(path: string): string {
-  if (!supabase || !path) return "";
-  return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  if (!path) return "";
+  if (/^https?:\/\//i.test(path) || path.startsWith("/")) return path;
+  return `/api/images/${path}`;
 }
 
-/** Maps an array of stored paths to their public URLs. */
+/** Maps an array of stored paths/URLs to usable URLs. */
 export function publicImageUrls(paths: string[] | null | undefined): string[] {
   if (!paths || paths.length === 0) return [];
   return paths.map(publicImageUrl).filter(Boolean);
@@ -48,8 +45,6 @@ function canvasToBlob(
   });
 }
 
-/** Draws the bitmap scaled to fit maxEdge and encodes it as WebP, shrinking the
- *  quality until the blob fits under the target size. */
 async function encodeWebp(source: ImageBitmap, maxEdge: number): Promise<Blob> {
   const scale = Math.min(1, maxEdge / Math.max(source.width, source.height));
   const width = Math.max(1, Math.round(source.width * scale));
@@ -71,17 +66,12 @@ async function encodeWebp(source: ImageBitmap, maxEdge: number): Promise<Blob> {
   return blob;
 }
 
-function randomName(): string {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-/** Compresses one file to a thumbnail + full image, then uploads both. */
-export async function uploadListingImage(
+/** Compresses one file and uploads thumb + full blobs to R2 for a listing. */
+export async function uploadListingImageForListing(
   file: File,
-  userId: string
+  listingId: string,
+  position: number
 ): Promise<UploadedImage> {
-  if (!supabase) throw new Error("Supabase is not configured.");
-
   const bitmap = await createImageBitmap(file);
   let thumb: Blob;
   let full: Blob;
@@ -92,40 +82,41 @@ export async function uploadListingImage(
     bitmap.close?.();
   }
 
-  const base = `${userId}/${randomName()}`;
-  const thumbPath = `${base}-thumb.webp`;
-  const fullPath = `${base}-full.webp`;
+  const form = new FormData();
+  form.append("thumb", thumb, "thumb.webp");
+  form.append("full", full, "full.webp");
+  form.append("position", String(position));
 
-  const [thumbRes, fullRes] = await Promise.all([
-    supabase.storage.from(BUCKET).upload(thumbPath, thumb, {
-      contentType: "image/webp",
-      upsert: false,
-    }),
-    supabase.storage.from(BUCKET).upload(fullPath, full, {
-      contentType: "image/webp",
-      upsert: false,
-    }),
-  ]);
-  if (thumbRes.error) throw thumbRes.error;
-  if (fullRes.error) throw fullRes.error;
+  const res = await fetch(`/api/listings/${encodeURIComponent(listingId)}/images`, {
+    method: "POST",
+    credentials: "include",
+    body: form,
+  });
 
-  return { thumbPath, fullPath };
+  if (!res.ok) {
+    const payload = (await res.json().catch(() => null)) as {
+      error?: { message?: string };
+    } | null;
+    throw new Error(payload?.error?.message ?? "Could not upload listing image.");
+  }
+
+  const data = (await res.json()) as { thumbKey: string; fullKey: string };
+  return { thumbPath: data.thumbKey, fullPath: data.fullKey };
 }
 
-/** Uploads a batch of files (sequentially to keep memory use low). */
-export async function uploadListingImages(
+/** Uploads a batch of files for a listing sequentially to keep memory low. */
+export async function uploadListingImagesForListing(
   files: File[],
-  userId: string
+  listingId: string
 ): Promise<UploadedImage[]> {
   const out: UploadedImage[] = [];
-  for (const file of files) {
-    out.push(await uploadListingImage(file, userId));
+  for (let i = 0; i < files.length; i++) {
+    out.push(await uploadListingImageForListing(files[i], listingId, i));
   }
   return out;
 }
 
-/** Removes uploaded objects (used when a listing is deleted). Best-effort. */
-export async function removeListingImages(paths: string[]): Promise<void> {
-  if (!supabase || paths.length === 0) return;
-  await supabase.storage.from(BUCKET).remove(paths).catch(() => {});
+/** Kept as a no-op helper for callers; listing deletion cleans up R2 server-side. */
+export async function removeListingImages(_paths: string[]): Promise<void> {
+  // Handled atomically by DELETE /api/listings/:id on the Worker.
 }
