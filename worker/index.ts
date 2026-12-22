@@ -5,6 +5,8 @@ import { ApiError, jsonError } from "./lib/errors";
 import { verifySameOrigin } from "./lib/session";
 import { authRoutes } from "./routes/auth";
 import { listingRoutes } from "./routes/listings";
+import { marketplaceRoutes } from "./routes/marketplace";
+import { accountRoutes } from "./routes/account";
 
 const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
@@ -63,6 +65,12 @@ app.route("/api/auth", authRoutes);
 
 // Categories, listings CRUD, R2 images, and saved bookmarks
 app.route("/api", listingRoutes);
+
+// Requests, atomic reservations, messages, reports, reviews, stats
+app.route("/api", marketplaceRoutes);
+
+// Notifications, dashboard counts, user reservations, admin moderation
+app.route("/api", accountRoutes);
 
 // Unknown /api/* routes return JSON 404 instead of SPA index.html
 app.notFound((c) => {
