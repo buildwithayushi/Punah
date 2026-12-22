@@ -158,7 +158,7 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
         "fixed inset-x-0 top-0 z-50 transition-all duration-300",
         hidden ? "-translate-y-full opacity-0" : "translate-y-0 opacity-100",
         scrolled
-          ? "bg-[#04070f]/78 backdrop-blur-xl border-b border-[#bae6fd]/12 py-3.5"
+          ? "bg-[#040915]/82 backdrop-blur-xl border-b border-white/10 py-3.5"
           : "bg-transparent py-5"
       )}
     >
@@ -176,7 +176,7 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
         </a>
 
         {/* Center: Floating frosted pill links with active scroll-spy highlight */}
-        <div className="hidden md:flex items-center gap-2 rounded-full border border-[#bae6fd]/18 bg-[#0c162a]/60 p-1.5 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(224,242,254,0.12)]">
+        <div className="hidden md:flex items-center gap-2 rounded-full border border-white/10 bg-[#0D1526]/72 p-1.5 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(226,232,240,0.08)]">
           {CENTER_LINKS.map((link) => {
             const isActive = activeId === link.sectionId;
             return (
@@ -187,8 +187,8 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
                 className={cn(
                   "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
                   isActive
-                    ? "bg-[#38bdf8]/18 text-[#e0f2fe] shadow-[inset_0_1px_0_rgba(224,242,254,0.18)]"
-                    : "text-[#94a3b8] hover:text-[#f0f7ff]"
+                    ? "bg-[#375B87]/35 text-[#E2E8F0] shadow-[inset_0_1px_0_rgba(226,232,240,0.14)]"
+                    : "text-[#9B9FAB] hover:text-[#E2E8F0]"
                 )}
                 aria-current={isActive ? "true" : undefined}
               >
@@ -211,7 +211,7 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
             variant="gradient"
             size="sm"
             onClick={() => goToAuth("/signup")}
-            className="h-10 px-5 rounded-full shadow-[0_0_24px_-4px_rgba(255,122,24,0.65)] hover:shadow-[0_0_32px_-2px_rgba(124,58,237,0.85)]"
+            className="h-10 px-5 rounded-full shadow-[0_8px_24px_-6px_rgba(55,91,135,0.55)] hover:shadow-[0_10px_30px_-4px_rgba(55,91,135,0.78)]"
           >
             Get Started
           </Button>
@@ -244,10 +244,10 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: "100%" }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="md:hidden fixed inset-0 z-[80] flex flex-col justify-between bg-[#0b0a12] backdrop-blur-md px-6 pt-5 pb-8"
+            className="md:hidden fixed inset-0 z-[80] flex flex-col justify-between bg-[#040915] backdrop-blur-md px-6 pt-5 pb-8"
           >
             {/* Top row: Brand + Close button */}
-            <div className="flex items-center justify-between border-b border-[#5b4630]/55 pb-4">
+            <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <Wordmark size="md" />
               <button
                 type="button"
@@ -256,7 +256,7 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
                   menuTriggerRef.current?.focus();
                 }}
                 aria-label="Close navigation menu"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#5b4630] bg-[#17141d] text-[#f4efe6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd23f]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/12 bg-[#0D1526] text-[#E2E8F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#375B87]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -272,10 +272,10 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
                     href={link.href}
                     onClick={(e) => handleNavClick(e, link.href, link.sectionId)}
                     className={cn(
-                      "flex min-h-[52px] items-center rounded-xl border px-4 font-display text-lg font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd23f]",
+                      "flex min-h-[52px] items-center rounded-xl border px-4 font-display text-lg font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#375B87]",
                       isActive
-                        ? "border-[#5b4630] bg-[#17141d] text-[#ffd23f]"
-                        : "border-transparent text-[#f4efe6] hover:bg-white/[0.06]"
+                        ? "border-[#375B87]/60 bg-[#0D1526] text-[#A7B6CB]"
+                        : "border-transparent text-[#E2E8F0] hover:bg-white/[0.06]"
                     )}
                   >
                     {link.label}
@@ -285,14 +285,14 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
               <button
                 type="button"
                 onClick={() => goToAuth("/login")}
-                className="flex min-h-[52px] items-center rounded-xl px-4 text-left font-display text-lg font-semibold text-[#b9ad9f] hover:bg-white/[0.06] hover:text-[#f4efe6]"
+                className="flex min-h-[52px] items-center rounded-xl px-4 text-left font-display text-lg font-semibold text-[#9B9FAB] hover:bg-white/[0.06] hover:text-[#E2E8F0]"
               >
                 {isLoggedIn ? "Open app" : "Login"}
               </button>
             </div>
 
             {/* Bottom CTA */}
-            <div className="border-t border-[#5b4630]/55 pt-5">
+            <div className="border-t border-white/10 pt-5">
               <Button
                 variant="gradient"
                 size="lg"

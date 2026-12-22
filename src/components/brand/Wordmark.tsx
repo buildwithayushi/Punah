@@ -38,7 +38,7 @@ export function Wordmark({ className, size = "md" }: WordmarkProps) {
       )}
       aria-label={BRAND.name}
     >
-      {/* Minimal rounded-square icon with crisp location-pin mark */}
+      {/* Sleek studio rounded-square mark with location-pin glyph */}
       <svg
         viewBox="0 0 32 32"
         fill="none"
@@ -55,22 +55,29 @@ export function Wordmark({ className, size = "md" }: WordmarkProps) {
             y2="32"
             gradientUnits="userSpaceOnUse"
           >
-            <stop offset="0%" stopColor="#FF9E4F" />
-            <stop offset="100%" stopColor="#FF7AA2" />
+            <stop offset="0%" stopColor="#375B87" />
+            <stop offset="100%" stopColor="#24395B" />
           </linearGradient>
         </defs>
-        <rect width="32" height="32" rx="8" fill={`url(#${gradId})`} />
+        <rect
+          width="32"
+          height="32"
+          rx="8"
+          fill={`url(#${gradId})`}
+          stroke="rgba(226,232,240,0.2)"
+          strokeWidth="1"
+        />
         <path
           d="M16 7.5C12.41 7.5 9.5 10.41 9.5 14C9.5 18.88 16 24.5 16 24.5C16 24.5 22.5 18.88 22.5 14C22.5 10.41 19.59 7.5 16 7.5Z"
-          fill="#0B1B2E"
+          fill="#040915"
         />
-        <circle cx="16" cy="13.8" r="2.6" fill="#F5F7FA" />
+        <circle cx="16" cy="13.8" r="2.6" fill="#E2E8F0" />
       </svg>
 
       {/* Clean tight wordmark */}
       <span className="inline-flex items-baseline">
-        <span className="text-gradient">{BRAND.prefix}</span>
-        <span className="text-[#F5F5F7]">{BRAND.suffix}</span>
+        <span className="text-[#A7B6CB]">{BRAND.prefix}</span>
+        <span className="text-[#E2E8F0]">{BRAND.suffix}</span>
       </span>
     </span>
   );

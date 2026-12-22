@@ -19,12 +19,12 @@ interface CinematicHeroProps {
 const HEADLINE_WORDS = ["Stop", "scrolling.", "Start", "finding."];
 
 const BADGES = [
-  { label: "Verified students only", icon: CheckCircle2, color: "#b6ff3b" },
-  { label: "Live availability", icon: Radio, color: "#ff7a18" },
+  { label: "Verified students only", icon: CheckCircle2, color: "#A7B6CB" },
+  { label: "Live availability", icon: Radio, color: "#60A5FA" },
   {
     label: "No more buried WhatsApp messages",
     icon: MessageSquareOff,
-    color: "#a78bfa",
+    color: "#9B9FAB",
   },
 ];
 
@@ -225,33 +225,33 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
       id="hero"
       ref={heroSectionRef}
       style={{ isolation: "isolate", transform: "translateZ(0)" }}
-      className={`relative flex w-full overflow-hidden bg-[#04070f] ${
+      className={`relative flex w-full overflow-hidden bg-[#040915] ${
         isStacked
           ? "min-h-[100svh] flex-col justify-between pt-20 pb-10"
           : "h-[100svh] items-center"
       }`}
     >
-      {/* Golden-hour campfire sky gradient backdrop */}
+      {/* Midnight-navy studio radial glow backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#071521]"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#040915]"
       >
         <img
           src={campusRefImg}
           alt=""
-          className="h-full w-full object-cover object-right opacity-[0.07] scale-105"
-          style={{ filter: "blur(4px) sepia(0.35) contrast(1.1)" }}
+          className="h-full w-full object-cover object-right opacity-[0.04] scale-105"
+          style={{ filter: "blur(6px) grayscale(0.75) contrast(1.08)" }}
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 68% 62% at 78% 58%, rgba(251, 146, 60, 0.3), transparent 64%), radial-gradient(ellipse 52% 48% at 62% 76%, rgba(236, 72, 153, 0.22), transparent 64%), radial-gradient(ellipse 55% 55% at 15% 25%, rgba(14, 116, 144, 0.22), transparent 70%)",
+              "radial-gradient(ellipse 64% 58% at 76% 52%, rgba(55, 91, 135, 0.28), transparent 64%), radial-gradient(ellipse 52% 48% at 58% 72%, rgba(36, 57, 91, 0.24), transparent 66%), radial-gradient(ellipse 50% 46% at 14% 22%, rgba(55, 91, 135, 0.14), transparent 70%)",
           }}
         />
         {/* Deep fade behind center-left copy for razor-sharp readability */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#04070f]/95 via-[#071521]/62 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#04070f] via-transparent to-[#04070f]/55" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#040915]/96 via-[#040915]/68 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#040915] via-transparent to-[#040915]/60" />
       </div>
 
       {/* Foreground Text Content (sits cleanly ABOVE scene on <900px, left half on >=900px) */}
@@ -311,7 +311,7 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
               <a href="#browse">
                 <Button
                   size="lg"
-                  className="min-h-[46px] px-6 sm:px-7 rounded-full border-2 border-[#86efac] bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052e16] font-bold shadow-[inset_0_-3px_0_rgba(20,83,45,0.35),0_0_28px_-4px_rgba(74,222,128,0.65)] hover:shadow-[0_0_40px_-2px_rgba(74,222,128,0.85)] hover:brightness-105 active:translate-y-[2px] transition-all"
+                  className="min-h-[46px] px-6 sm:px-7 rounded-full border border-white/15 bg-gradient-to-r from-[#375B87] to-[#24395B] text-[#E2E8F0] font-semibold shadow-[0_8px_28px_-6px_rgba(55,91,135,0.6)] hover:shadow-[0_12px_36px_-4px_rgba(55,91,135,0.82)] hover:brightness-110 transition-all"
                 >
                   Browse items
                   <ArrowRight className="h-4 w-4" />
@@ -344,7 +344,7 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
               return (
                 <div
                   key={badge.label}
-                  className={`hero-badge inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#12121a]/75 px-3 py-1.5 text-xs font-medium text-[#e4e4e7] backdrop-blur-md ${
+                  className={`hero-badge inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0D1526]/78 px-3 py-1.5 text-xs font-medium text-[#E2E8F0] backdrop-blur-md ${
                     reduced ? "" : "animate-float-slow"
                   }`}
                   style={{
@@ -405,13 +405,13 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
       <div
         ref={scrollIndicatorRef}
         style={reduced ? undefined : { opacity: 0 }}
-        className="pointer-events-none absolute bottom-9 left-1/2 z-10 -translate-x-1/2 flex flex-col items-center gap-1.5 text-[#a1a1aa]"
+        className="pointer-events-none absolute bottom-9 left-1/2 z-10 -translate-x-1/2 flex flex-col items-center gap-1.5 text-[#9B9FAB]"
       >
         <span className="text-[10px] font-semibold uppercase tracking-[0.35em]">
           Scroll
         </span>
         <div className="h-7 w-px bg-gradient-to-b from-white/55 to-transparent" />
-        <ChevronDown className="h-3.5 w-3.5 -mt-1.5 text-[#ff9f43] animate-bounce" />
+        <ChevronDown className="h-3.5 w-3.5 -mt-1.5 text-[#A7B6CB] animate-bounce" />
       </div>
 
       {/* Bottom-left controls: Pause/Play + Reset View + subtle Drag hint */}
@@ -421,7 +421,7 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
           onClick={togglePause}
           aria-label={paused ? "Play hero animation" : "Pause hero animation"}
           title={paused ? "Play animation" : "Pause animation"}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#16181d]/80 text-[#e2e8f0] backdrop-blur-md transition-colors hover:border-[#ff9f43]/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f43]"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-[#0D1526]/82 text-[#E2E8F0] backdrop-blur-md transition-colors hover:border-[#375B87] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#375B87]"
         >
           {paused ? (
             <Play className="h-3.5 w-3.5 ml-0.5" aria-hidden="true" />
@@ -435,20 +435,20 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
           onClick={resetView}
           aria-label="Reset island view"
           title="Reset view"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#16181d]/80 text-[#e2e8f0] backdrop-blur-md transition-colors hover:border-[#4ade80]/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ade80]"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-[#0D1526]/82 text-[#E2E8F0] backdrop-blur-md transition-colors hover:border-[#375B87] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#375B87]"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
 
         {!hasRotated && !reduced && (
-          <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#16181d]/70 px-3 py-1 font-pixel text-[10px] text-[#cbd5e1] backdrop-blur-md pointer-events-none">
-            <MoveHorizontal className="h-3 w-3 text-[#ff9f43]" aria-hidden="true" />
+          <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#0D1526]/75 px-3 py-1 font-pixel text-[10px] text-[#A7B6CB] backdrop-blur-md pointer-events-none">
+            <MoveHorizontal className="h-3 w-3 text-[#60A5FA]" aria-hidden="true" />
             Drag to rotate
           </span>
         )}
       </div>
 
-      {/* Thin Segmented Scroll Progress Bar (orange to pink) */}
+      {/* Thin Segmented Scroll Progress Bar (steel blue to slate mist) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex gap-1 px-4 pb-1.5"
@@ -461,8 +461,8 @@ export function CinematicHero({ ready }: CinematicHeroProps) {
               className="h-1 flex-1 rounded-full transition-opacity duration-200"
               style={{
                 background:
-                  "linear-gradient(90deg, #ff7a18 0%, #ec4899 100%)",
-                opacity: filled ? 0.92 : 0.18,
+                  "linear-gradient(90deg, #375B87 0%, #A7B6CB 100%)",
+                opacity: filled ? 0.92 : 0.16,
               }}
             />
           );

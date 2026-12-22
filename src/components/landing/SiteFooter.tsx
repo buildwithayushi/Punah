@@ -56,10 +56,10 @@ const SOCIAL_LINKS = [
 export function SiteFooter() {
   return (
     <footer
-      className="relative border-t border-[#5b4630]/60 pb-10 overflow-hidden"
+      className="relative border-t border-white/10 pb-10 overflow-hidden"
       style={{
         background:
-          "linear-gradient(180deg, #0b0a12 0%, #140f1c 50%, #17141d 100%)",
+          "linear-gradient(180deg, #040915 0%, #091020 55%, #0D1526 100%)",
       }}
     >
       <VoxelCampFooterArt />
@@ -100,17 +100,15 @@ export function SiteFooter() {
             </div>
           </div>
 
-          {/* Link Columns styled as swinging wooden signposts */}
+          {/* Link Columns */}
           <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-6">
-            {LINK_COLUMNS.map((col, idx) => (
+            {LINK_COLUMNS.map((col) => (
               <div
                 key={col.title}
-                className={`rounded-xl border border-[#5b4630]/75 bg-[#201918]/80 p-4 shadow-[inset_0_2px_0_rgba(255,224,182,0.12)] ${
-                  idx % 2 === 0 ? "hover:animate-sign-sway-a" : "hover:animate-sign-sway-b"
-                }`}
+                className="rounded-2xl border border-white/10 bg-[#0D1526]/72 p-4 backdrop-blur-md transition-colors hover:border-[#375B87]/55"
               >
-                <div className="mb-2 h-1 w-10 rounded-full bg-[#9b6a3a]" aria-hidden="true" />
-                <h3 className="font-pixel text-xs uppercase tracking-[0.06em] font-semibold text-[#ffd23f]">
+                <div className="mb-2.5 h-0.5 w-8 rounded-full bg-[#375B87]" aria-hidden="true" />
+                <h3 className="font-display text-xs uppercase tracking-[0.08em] font-semibold text-[#A7B6CB]">
                   {col.title}
                 </h3>
                 <ul className="mt-3 space-y-2.5">
@@ -118,7 +116,7 @@ export function SiteFooter() {
                     <li key={link.label}>
                       <Link
                         to={link.href}
-                        className="text-sm text-[#b9ad9f] transition-colors hover:text-[#f4efe6]"
+                        className="text-sm text-[#9B9FAB] transition-colors hover:text-[#E2E8F0]"
                       >
                         {link.label}
                       </Link>
@@ -133,18 +131,18 @@ export function SiteFooter() {
         {/* Safety Tips & Disclaimer */}
         <div
           id="safety-tips"
-          className="mt-12 rounded-2xl border border-white/[0.08] bg-[#12121a]/65 px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#a1a1aa]"
+          className="mt-12 rounded-2xl border border-white/10 bg-[#0D1526]/72 px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#9B9FAB] backdrop-blur-md"
         >
-          <p className="inline-flex items-center gap-2 text-[#d4d4d8]">
-            <ShieldAlert className="h-4 w-4 shrink-0 text-[#ff7a18]" aria-hidden="true" />
+          <p className="inline-flex items-center gap-2 text-[#A7B6CB]">
+            <ShieldAlert className="h-4 w-4 shrink-0 text-[#60A5FA]" aria-hidden="true" />
             <span>
-              <strong className="font-semibold text-[#f5f5f7]">
+              <strong className="font-semibold text-[#E2E8F0]">
                 Safety tips:
               </strong>{" "}
               meet at public campus spots and check the item before paying.
             </span>
           </p>
-          <p className="text-[#a1a1aa]">
+          <p className="text-[#9B9FAB]">
             {BRAND.name} connects students. It does not guarantee product
             quality or transaction safety.
           </p>

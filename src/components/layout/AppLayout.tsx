@@ -112,8 +112,8 @@ export function AppLayout({ children, title }: AppLayoutProps) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#071521] text-[#f0f7ff] pixel-block-bg">
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0d1219]/88 backdrop-blur-xl">
+    <div className="flex min-h-screen flex-col bg-[#040915] text-[#E2E8F0]">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#040915]/84 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <Link to="/" className="shrink-0">
             <Wordmark size="sm" />
@@ -134,7 +134,7 @@ export function AppLayout({ children, title }: AppLayoutProps) {
               onChange={(e) => setSearchValue(e.target.value)}
               placeholder="Search books, calculators, cycles..."
               aria-label="Search campus listings"
-              className="h-9 w-full rounded-full border border-white/10 bg-[#12121a] pl-9 pr-4 text-xs sm:text-sm text-[#f5f5f7] placeholder:text-[#71717a] focus:border-[#7c3aed] focus:outline-none"
+              className="h-9 w-full rounded-full border border-white/10 bg-[#0D1526]/90 pl-9 pr-4 text-xs sm:text-sm text-[#E2E8F0] placeholder:text-[#6B7589] focus:border-[#375B87] focus:outline-none"
             />
           </form>
 
@@ -194,26 +194,26 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                       setProfileOpen(false);
                     }}
                     aria-label="Notifications"
-                    className="relative flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#12121a] text-[#d4d4d8] hover:border-white/25 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed]"
+                    className="relative flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#0D1526] text-[#A7B6CB] hover:border-white/25 hover:text-[#E2E8F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#375B87]"
                   >
                     <Bell className="h-4 w-4" aria-hidden="true" />
                     {unreadCount > 0 && (
-                      <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#ff7a18] px-1 text-[10px] font-bold text-[#0a0a0f]">
+                      <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#375B87] px-1 text-[10px] font-bold text-[#E2E8F0]">
                         {unreadCount}
                       </span>
                     )}
                   </button>
 
                   {notifOpen && (
-                    <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-white/12 bg-[#14141f] p-3 shadow-2xl backdrop-blur-xl">
+                    <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-white/10 bg-[#0D1526]/95 p-3 shadow-2xl backdrop-blur-xl">
                       <div className="mb-2 flex items-center justify-between px-1">
-                        <span className="text-xs font-semibold text-[#f5f5f7]">
+                        <span className="text-xs font-semibold text-[#E2E8F0]">
                           Notifications
                         </span>
                         <button
                           type="button"
                           onClick={handleMarkAll}
-                          className="text-[11px] text-[#c4b5fd] hover:underline"
+                          className="text-[11px] text-[#A7B6CB] hover:underline"
                         >
                           Mark all read
                         </button>
@@ -227,8 +227,8 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                             className={cn(
                               "block rounded-xl px-3 py-2 text-xs transition-colors",
                               n.read
-                                ? "bg-white/[0.02] text-[#a1a1aa]"
-                                : "bg-[#7c3aed]/15 text-[#f5f5f7]"
+                                ? "bg-white/[0.02] text-[#9B9FAB]"
+                                : "bg-[#375B87]/25 text-[#E2E8F0]"
                             )}
                           >
                             <p className="font-semibold">{n.title}</p>
@@ -241,7 +241,7 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                       <Link
                         to="/notifications"
                         onClick={() => setNotifOpen(false)}
-                        className="mt-2 block rounded-lg py-1.5 text-center text-xs font-medium text-[#ff9b54] hover:bg-white/[0.04]"
+                        className="mt-2 block rounded-lg py-1.5 text-center text-xs font-medium text-[#A7B6CB] hover:bg-white/[0.04]"
                       >
                         View all notifications
                       </Link>
@@ -258,7 +258,7 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                       setNotifOpen(false);
                     }}
                     aria-label="Open profile menu"
-                    className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#7c3aed] to-[#ff7a18] text-xs font-bold text-white ring-1 ring-white/20"
+                    className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#375B87] to-[#24395B] text-xs font-bold text-[#E2E8F0] ring-1 ring-white/20"
                   >
                     {user.avatarUrl ? (
                       <img
@@ -273,7 +273,7 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                   </button>
 
                   {profileOpen && (
-                    <div className="absolute right-0 mt-2 w-52 rounded-2xl border border-white/12 bg-[#14141f] p-2 shadow-2xl">
+                    <div className="absolute right-0 mt-2 w-52 rounded-2xl border border-white/10 bg-[#0D1526]/95 p-2 shadow-2xl backdrop-blur-xl">
                       <div className="border-b border-white/[0.08] px-3 py-2">
                         <p className="truncate text-xs font-semibold text-[#f5f5f7]">
                           {user.name}

@@ -3,20 +3,20 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ade80] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071521] disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#375B87] focus-visible:ring-offset-2 focus-visible:ring-offset-[#040915] disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
         default:
-          "border-2 border-[#e0f2fe] bg-[#e6f2ff] text-[#071521] shadow-[inset_0_-3px_0_rgba(14,116,144,0.35)] hover:bg-white active:translate-y-[2px]",
+          "border border-white/15 bg-[#E2E8F0] text-[#040915] hover:bg-white active:scale-[0.98]",
         gradient:
-          "border-2 border-[#86efac] bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052e16] font-bold shadow-[inset_0_-3px_0_rgba(20,83,45,0.35),0_0_24px_-6px_rgba(74,222,128,0.65)] hover:brightness-105 hover:shadow-[0_0_32px_-4px_rgba(74,222,128,0.8)] active:translate-y-[2px] active:shadow-[inset_0_-1px_0_rgba(20,83,45,0.35)]",
+          "border border-[#A7B6CB]/30 bg-gradient-to-r from-[#375B87] to-[#24395B] text-[#E2E8F0] shadow-[0_8px_28px_-10px_rgba(55,91,135,0.75)] hover:brightness-110 hover:border-[#A7B6CB]/55 hover:shadow-[0_12px_32px_-8px_rgba(55,91,135,0.9)] active:scale-[0.98]",
         ghost:
-          "border-2 border-white/15 bg-[#16181d]/75 text-[#f0f7ff] backdrop-blur-xl shadow-[inset_0_-3px_0_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.1)] hover:border-[#ff9f43]/55 hover:bg-[#16181d]/95 active:translate-y-[2px]",
+          "border border-white/10 bg-[#0D1526]/75 text-[#E2E8F0] backdrop-blur-xl hover:border-[#375B87]/70 hover:bg-[#0D1526] active:scale-[0.98]",
         outline:
-          "border-2 border-white/18 bg-transparent text-[#f0f7ff] hover:bg-white/[0.06] hover:border-white/35 active:translate-y-[2px]",
+          "border border-white/15 bg-transparent text-[#E2E8F0] hover:bg-white/[0.06] hover:border-[#A7B6CB]/45 active:scale-[0.98]",
         subtle:
-          "border-2 border-white/10 bg-[#16181d] text-[#f0f7ff] hover:border-[#ff9f43]/40 active:translate-y-[2px]",
+          "border border-white/10 bg-[#0D1526] text-[#A7B6CB] hover:text-[#E2E8F0] hover:border-[#375B87]/60 active:scale-[0.98]",
       },
       size: {
         sm: "h-9 px-4 text-xs",

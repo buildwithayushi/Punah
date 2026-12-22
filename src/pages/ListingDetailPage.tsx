@@ -399,7 +399,7 @@ export function ListingDetailPage() {
               )}
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-[#12121a]/80 p-6">
+            <div className="rounded-2xl border border-white/10 bg-[#0D1526]/82 p-6 backdrop-blur-md">
               <div className="flex flex-wrap items-center gap-2 text-xs text-[#a1a1aa]">
                 <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5">
                   {listing.category}
@@ -418,8 +418,8 @@ export function ListingDetailPage() {
                 {listing.description}
               </p>
 
-              <div className="mt-5 flex items-center gap-2 text-sm text-[#e4e4e7] border-t border-white/[0.08] pt-4">
-                <MapPin className="h-4 w-4 text-[#ff7a18]" />
+              <div className="mt-5 flex items-center gap-2 text-sm text-[#E2E8F0] border-t border-white/[0.08] pt-4">
+                <MapPin className="h-4 w-4 text-[#A7B6CB]" />
                 <span>Pickup: {listing.pickupPoint}</span>
               </div>
             </div>
@@ -427,14 +427,14 @@ export function ListingDetailPage() {
 
           {/* Right: Price, Actions, Seller, Safety */}
           <div className="lg:col-span-5 space-y-5">
-            <div className="rounded-2xl border border-white/12 bg-[#12121a]/90 p-6 backdrop-blur-xl">
+            <div className="rounded-2xl border border-white/10 bg-[#0D1526]/88 p-6 backdrop-blur-xl">
               {isOwner && (
-                <div className="mb-4 rounded-xl border border-[#7c3aed]/40 bg-[#7c3aed]/12 px-3.5 py-2.5">
-                  <p className="text-xs font-semibold text-[#c4b5fd]">
+                <div className="mb-4 rounded-xl border border-[#375B87]/50 bg-[#24395B]/30 px-3.5 py-2.5">
+                  <p className="text-xs font-semibold text-[#A7B6CB]">
                     This is your listing
                   </p>
                   {stats && (
-                    <p className="mt-0.5 text-[11px] text-[#a1a1aa]">
+                    <p className="mt-0.5 text-[11px] text-[#9B9FAB]">
                       {stats.savedCount} saved · {stats.enquiriesCount} enquiries
                     </p>
                   )}
@@ -766,7 +766,7 @@ export function ListingDetailPage() {
 
             {/* Owner edit form */}
             {isOwner && editing && (
-              <div className="rounded-2xl border border-white/12 bg-[#12121a]/90 p-5 space-y-3">
+              <div className="rounded-2xl border border-white/10 bg-[#0D1526]/90 p-5 space-y-3 backdrop-blur-md">
                 <div className="flex items-center justify-between">
                   <p className="font-display text-base font-bold text-[#f5f5f7]">
                     Edit listing
@@ -853,9 +853,9 @@ export function ListingDetailPage() {
             )}
 
             {/* Seller Card */}
-            <div className="rounded-2xl border border-white/10 bg-[#12121a]/80 p-5">
+            <div className="rounded-2xl border border-white/10 bg-[#0D1526]/82 p-5 backdrop-blur-md">
               <div className="flex items-center gap-3.5">
-                <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#7c3aed] to-[#ff7a18] font-display text-sm font-bold text-white">
+                <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#375B87] to-[#24395B] font-display text-sm font-bold text-[#E2E8F0]">
                   {listing.seller.avatarUrl ? (
                     <img
                       src={listing.seller.avatarUrl}
@@ -903,8 +903,8 @@ export function ListingDetailPage() {
             </div>
 
             {/* Safety tips */}
-            <div className="rounded-2xl border border-white/[0.08] bg-[#12121a]/60 p-4 text-xs text-[#a1a1aa] flex items-start gap-2.5">
-              <ShieldAlert className="h-4 w-4 shrink-0 text-[#ff7a18] mt-0.5" />
+            <div className="rounded-2xl border border-white/[0.08] bg-[#0D1526]/70 p-4 text-xs text-[#9B9FAB] flex items-start gap-2.5">
+              <ShieldAlert className="h-4 w-4 shrink-0 text-[#A7B6CB] mt-0.5" />
               <p>
                 Meet in public campus spots (Main Gate, Library, Canteen). Check
                 the item before paying. SpotDeal does not guarantee quality or
@@ -925,7 +925,7 @@ export function ListingDetailPage() {
                 <Link
                   key={item.id}
                   to={`/listing/${item.id}`}
-                  className="rounded-2xl border border-white/10 bg-[#12121a]/80 p-4 hover:border-white/25 transition-colors"
+                  className="rounded-2xl border border-white/10 bg-[#0D1526]/82 p-4 hover:border-[#375B87]/65 transition-colors"
                 >
                   <StatusBadge status={item.status} />
                   <h3 className="mt-3 font-display text-base font-bold text-[#f5f5f7] truncate">
