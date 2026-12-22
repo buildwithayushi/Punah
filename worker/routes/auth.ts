@@ -19,6 +19,8 @@ import { readJsonBody } from "../lib/validation";
 import {
   base64UrlEncode,
   computeCodeChallenge,
+  isLocalhostUrl,
+  parseAllowedTestEmails,
   parseStudentEmailMeta,
   timingSafeEqual,
   verifyGoogleDomainPolicy,
@@ -115,7 +117,9 @@ authRoutes.get("/google", async (c) => {
     prompt: "select_account",
   });
 
-  if (!isDevAllowAnyGoogle(c.env)) {
+  const isLocal = isLocalhostUrl(c.req.url);
+  const testEmails = parseAllowedTestEmails(c.env.ALLOWED_TEST_EMAILS);
+  if (!isDevAllowAnyGoogle(c.env) && !(isLocal && testEmails.size > 0)) {
     params.set("hd", MARKETPLACE_RULES.COLLEGE_EMAIL_DOMAIN);
   }
 
@@ -195,6 +199,8 @@ authRoutes.get("/google/callback", async (c) => {
   const policy = verifyGoogleDomainPolicy(claims, {
     devAllowAnyGoogle: allowAnyDev,
     isAllowlisted,
+    isLocalhost: isLocalhostUrl(c.req.url),
+    allowedTestEmails: parseAllowedTestEmails(c.env.ALLOWED_TEST_EMAILS),
   });
 
   if (!policy.ok) {
@@ -204,6 +210,7 @@ authRoutes.get("/google/callback", async (c) => {
   }
 
   const email = policy.email;
+  const isTestUser = policy.isTestUser === true;
   const now = nowMs();
 
   // Look up existing user by email
@@ -233,22 +240,35 @@ authRoutes.get("/google/callback", async (c) => {
     const avatarUrl = typeof claims.picture === "string" ? claims.picture : null;
 
     // Validate parsed department exists in dept_codes before storing FK
+    // Use safe placeholder defaults for localhost test accounts when email lacks dept/year.
     let validDept: string | null = null;
-    if (meta.department) {
+    const deptCandidate = meta.department ?? (isTestUser ? "cse" : null);
+    if (deptCandidate) {
       const deptRow = await c.env.DB.prepare(
         "SELECT code FROM dept_codes WHERE code = ? LIMIT 1"
       )
-        .bind(meta.department)
+        .bind(deptCandidate)
         .first<{ code: string }>();
       validDept = deptRow?.code ?? null;
     }
+    const batchYear = meta.batchYear ?? (isTestUser ? 2026 : null);
 
     await c.env.DB.prepare(
       `INSERT INTO users
          (id, college_id, email, name, avatar_url, department, batch_year, role, status, is_test_user, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'user', 'active', 0, ?)`
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'user', 'active', ?, ?)`
     )
-      .bind(id, DEFAULT_COLLEGE_ID, email, displayName, avatarUrl, validDept, meta.batchYear, now)
+      .bind(
+        id,
+        DEFAULT_COLLEGE_ID,
+        email,
+        displayName,
+        avatarUrl,
+        validDept,
+        batchYear,
+        isTestUser ? 1 : 0,
+        now
+      )
       .run();
 
     user = {
@@ -258,7 +278,7 @@ authRoutes.get("/google/callback", async (c) => {
       name: displayName,
       avatar_url: avatarUrl,
       department: validDept,
-      batch_year: meta.batchYear,
+      batch_year: batchYear,
       hostel_id: null,
       role: "user",
       status: "active",

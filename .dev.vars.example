@@ -3,6 +3,10 @@
 # accounts listed in the email_allowlist table. MUST remain "false" in production.
 DEV_ALLOW_ANY_GOOGLE=false
 
+# Local testing only: comma-separated verified Google emails allowed on localhost
+# without the @itbhu.ac.in / hd check. Ignored on all non-localhost hosts.
+ALLOWED_TEST_EMAILS=
+
 # Base URL for serving R2 listing images.
 # In production set this to your public R2 custom domain (e.g. https://images.example.com).
 # Leave empty or use /api/images in local dev.

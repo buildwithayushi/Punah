@@ -13,26 +13,49 @@ export interface GoogleIdTokenClaims {
 }
 
 export type DomainCheckResult =
-  | { ok: true; email: string }
+  | { ok: true; email: string; isTestUser?: boolean }
   | {
       ok: false;
       code: "MISSING_EMAIL" | "EMAIL_NOT_VERIFIED" | "DOMAIN_NOT_ALLOWED";
       message: string;
     };
 
+/** Returns true ONLY for loopback hostnames used in local development. */
+export function isLocalhostUrl(url: string): boolean {
+  try {
+    const hostname = new URL(url).hostname.toLowerCase();
+    return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1" || hostname === "[::1]";
+  } catch {
+    return false;
+  }
+}
+
+/** Parse comma-separated exact-match test emails (trimmed, lowercased). */
+export function parseAllowedTestEmails(raw?: string): Set<string> {
+  if (!raw) return new Set();
+  return new Set(
+    raw
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter((s) => s.length > 0 && s.includes("@"))
+  );
+}
+
 /**
  * Pure server-side Google identity policy check.
  * Enforces:
  *   1. email present
- *   2. email_verified strictly === true
+ *   2. email_verified strictly === true (ALWAYS required, even for test emails)
  *   3. email ends with "@itbhu.ac.in" AND hd === "itbhu.ac.in"
- *      (unless devAllowAnyGoogle is true AND the email is in email_allowlist)
+ *      (unless localhost + exact match in ALLOWED_TEST_EMAILS, OR devAllowAnyGoogle + DB allowlist)
  */
 export function verifyGoogleDomainPolicy(
   claims: GoogleIdTokenClaims,
   options: {
     devAllowAnyGoogle?: boolean;
     isAllowlisted?: boolean;
+    isLocalhost?: boolean;
+    allowedTestEmails?: Set<string>;
     allowedDomain?: string;
   } = {}
 ): DomainCheckResult {
@@ -57,9 +80,15 @@ export function verifyGoogleDomainPolicy(
     };
   }
 
+  // Localhost-only test allowlist (exact match, email_verified already verified above).
+  // Does nothing on non-localhost hosts (production).
+  if (options.isLocalhost && options.allowedTestEmails?.has(rawEmail)) {
+    return { ok: true, email: rawEmail, isTestUser: true };
+  }
+
   // Dev-only escape hatch: must be explicitly enabled AND email present in DB allowlist.
   if (options.devAllowAnyGoogle && options.isAllowlisted) {
-    return { ok: true, email: rawEmail };
+    return { ok: true, email: rawEmail, isTestUser: true };
   }
 
   const emailDomain = rawEmail.split("@").pop() ?? "";
@@ -69,11 +98,11 @@ export function verifyGoogleDomainPolicy(
     return {
       ok: false,
       code: "DOMAIN_NOT_ALLOWED",
-      message: `Only verified @${allowedDomain} accounts can sign in.`,
+      message: "Please use your IIT (BHU) email",
     };
   }
 
-  return { ok: true, email: rawEmail };
+  return { ok: true, email: rawEmail, isTestUser: false };
 }
 
 /** Extract department code & batch year from IIT BHU student emails if present. */

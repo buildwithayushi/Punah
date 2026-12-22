@@ -2,6 +2,7 @@ export interface Env {
   DB: D1Database;
   IMAGES: R2Bucket;
   DEV_ALLOW_ANY_GOOGLE?: string;
+  ALLOWED_TEST_EMAILS?: string;
   IMAGE_BASE_URL?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;

@@ -20,8 +20,7 @@ import { getSavedIds, saveListing, unsaveListing } from "@/services/savedService
 
 export type AuthStatus = "loading" | "ready";
 
-const DENIED_MESSAGE =
-  "SpotDeal is only for IIT BHU students. Please sign in with your @itbhu.ac.in account.";
+const DENIED_MESSAGE = "Please use your IIT (BHU) email";
 const SUSPENDED_MESSAGE =
   "Your SpotDeal account has been suspended. Please contact the campus admin if you think this is a mistake.";
 
