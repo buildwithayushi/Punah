@@ -423,3 +423,29 @@ authRoutes.get("/departments", async (c) => {
   ).all<{ code: string; name: string }>();
   return c.json({ departments: rows.results ?? [] });
 });
+
+/** Public reference list of active hostels for onboarding and filters. */
+authRoutes.get("/hostels", async (c) => {
+  const rows = await c.env.DB.prepare(
+    `SELECT id, name, type, display_order AS displayOrder, needs_review AS needsReview
+     FROM hostels
+     WHERE is_active = 1
+     ORDER BY display_order ASC`
+  ).all<{
+    id: string;
+    name: string;
+    type: "girls" | "boys" | "other";
+    displayOrder: number;
+    needsReview: number;
+  }>();
+
+  return c.json({
+    hostels: (rows.results ?? []).map((row) => ({
+      id: row.id,
+      name: row.name,
+      type: row.type,
+      displayOrder: row.displayOrder,
+      needsReview: Boolean(row.needsReview),
+    })),
+  });
+});
