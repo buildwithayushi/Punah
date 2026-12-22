@@ -37,6 +37,14 @@ const reportSchema = z.object({
   details: z.string().trim().max(1000).nullable().optional(),
 });
 
+const noShowSchema = z.object({
+  reason: z.string().trim().min(2).max(200).optional().default("Buyer did not show up"),
+});
+
+const disputeSchema = z.object({
+  note: z.string().trim().min(2).max(400),
+});
+
 const reviewSchema = z.object({
   rating: z.number().int().min(1).max(5),
   body: z.string().trim().max(1000).default(""),
@@ -267,6 +275,23 @@ marketplaceRoutes.post("/listings/:id/reserve", async (c) => {
   const body = await readJsonBody(c.req.raw, reserveSchema);
   const now = nowMs();
   const istDayStart = getIstDayStartMs(now);
+
+  // Rule: block buyer from reserving for 7 days after 3 upheld no-show reports
+  const buyerRow = await c.env.DB.prepare(
+    "SELECT reserve_blocked_until FROM users WHERE id = ? LIMIT 1"
+  )
+    .bind(user.id)
+    .first<{ reserve_blocked_until: number | null }>();
+  if (buyerRow?.reserve_blocked_until && buyerRow.reserve_blocked_until > now) {
+    return c.json(
+      {
+        ok: false,
+        code: "RESERVE_BLOCKED",
+        message: "Reserving is temporarily blocked due to repeated upheld no-show reports.",
+      },
+      403
+    );
+  }
 
   const listing = await c.env.DB.prepare(
     "SELECT id, seller_id, title, status, reserved_until FROM listings WHERE id = ? LIMIT 1"
@@ -588,16 +613,25 @@ marketplaceRoutes.post("/listings/:id/sold", async (c) => {
 marketplaceRoutes.post("/listings/:id/confirm-received", async (c) => {
   const user = requireActiveUser(await getSessionUser(c));
   const listingId = c.req.param("id");
+  const now = nowMs();
   const listing = await c.env.DB.prepare(
-    "SELECT id, sold_to FROM listings WHERE id = ? LIMIT 1"
+    "SELECT id, sold_to, status FROM listings WHERE id = ? LIMIT 1"
   )
     .bind(listingId)
-    .first<{ id: string; sold_to: string | null }>();
+    .first<{ id: string; sold_to: string | null; status: string }>();
   if (!listing) throw new ApiError("NOT_FOUND", "Listing not found.", 404);
+  if (listing.status !== "sold") {
+    throw new ApiError("CONFLICT", "Seller must mark this item sold first.", 409);
+  }
   if (listing.sold_to !== user.id) {
     throw new ApiError("FORBIDDEN", "Only the buyer can confirm receipt.", 403);
   }
-  return c.json({ ok: true, message: "Receipt confirmed." });
+  await c.env.DB.prepare(
+    "UPDATE listings SET buyer_confirmed_at = COALESCE(buyer_confirmed_at, ?), updated_at = ? WHERE id = ?"
+  )
+    .bind(now, now, listingId)
+    .run();
+  return c.json({ ok: true, message: "Receipt confirmed. You can now leave a review." });
 });
 
 marketplaceRoutes.post("/listings/:id/availability-check", async (c) => {
@@ -631,38 +665,40 @@ marketplaceRoutes.get("/listings/:id/contact", async (c) => {
   const user = requireActiveUser(await getSessionUser(c));
   const listingId = c.req.param("id");
   const listing = await c.env.DB.prepare(
-    "SELECT id, seller_id, reserved_by, sold_to FROM listings WHERE id = ? LIMIT 1"
+    "SELECT id, seller_id, reserved_by, sold_to FROM listings WHERE id = ? AND deleted_at IS NULL LIMIT 1"
   )
     .bind(listingId)
     .first<{ id: string; seller_id: string; reserved_by: string | null; sold_to: string | null }>();
   if (!listing) throw new ApiError("NOT_FOUND", "Listing not found.", 404);
 
-  const activeRes = await c.env.DB.prepare(
-    "SELECT id, buyer_id, seller_id FROM reservations WHERE listing_id = ? AND status IN ('active', 'completed') ORDER BY created_at DESC LIMIT 1"
+  // Rule: contact details are shared ONLY after the seller ACCEPTS the reservation.
+  const acceptedRes = await c.env.DB.prepare(
+    `SELECT id, buyer_id, seller_id, accepted_at
+     FROM reservations
+     WHERE listing_id = ? AND status IN ('active', 'completed') AND accepted_at IS NOT NULL
+     ORDER BY created_at DESC LIMIT 1`
   )
     .bind(listingId)
-    .first<{ id: string; buyer_id: string; seller_id: string }>();
+    .first<{ id: string; buyer_id: string; seller_id: string; accepted_at: number | null }>();
+
+  if (!acceptedRes) {
+    return c.json({
+      ok: false,
+      message: "Contact details unlock only after the seller accepts the reservation.",
+    });
+  }
 
   const isSeller = listing.seller_id === user.id;
-  const isBuyer =
-    activeRes?.buyer_id === user.id ||
-    listing.reserved_by === user.id ||
-    listing.sold_to === user.id;
+  const isBuyer = acceptedRes.buyer_id === user.id;
 
   if (!isSeller && !isBuyer) {
     return c.json({
       ok: false,
-      message: "Reserve this item first to unlock contact details.",
+      message: "Contact details are only visible to the buyer and seller.",
     });
   }
 
-  const counterpartId = isSeller
-    ? activeRes?.buyer_id ?? listing.reserved_by ?? listing.sold_to
-    : listing.seller_id;
-
-  if (!counterpartId) {
-    return c.json({ ok: false, message: "No buyer linked to this listing yet." });
-  }
+  const counterpartId = isSeller ? acceptedRes.buyer_id : listing.seller_id;
   if (counterpartId === user.id) {
     throw new ApiError("FORBIDDEN", "You cannot contact yourself about your own listing", 403);
   }
@@ -678,7 +714,7 @@ marketplaceRoutes.get("/listings/:id/contact", async (c) => {
     party: isSeller ? "buyer" : "seller",
     name: cp?.name ?? "SpotDeal user",
     whatsapp_number: cp?.whatsapp_number ?? null,
-    reservation_id: activeRes?.id,
+    reservation_id: acceptedRes.id,
   });
 });
 
@@ -873,15 +909,29 @@ marketplaceRoutes.post("/listings/:id/review", async (c) => {
   const user = requireActiveUser(await getSessionUser(c));
   const listingId = c.req.param("id");
   const body = await readJsonBody(c.req.raw, reviewSchema);
+  const now = nowMs();
 
   const listing = await c.env.DB.prepare(
-    "SELECT id, seller_id, sold_to FROM listings WHERE id = ? LIMIT 1"
+    "SELECT id, seller_id, status, sold_to, buyer_confirmed_at FROM listings WHERE id = ? LIMIT 1"
   )
     .bind(listingId)
-    .first<{ id: string; seller_id: string; sold_to: string | null }>();
+    .first<{
+      id: string;
+      seller_id: string;
+      status: string;
+      sold_to: string | null;
+      buyer_confirmed_at: number | null;
+    }>();
   if (!listing) throw new ApiError("NOT_FOUND", "Listing not found.", 404);
   if (listing.seller_id === user.id) {
     throw new ApiError("FORBIDDEN", "You cannot review your own listing", 403);
+  }
+  if (listing.status !== "sold" || listing.sold_to !== user.id || !listing.buyer_confirmed_at) {
+    throw new ApiError(
+      "FORBIDDEN",
+      "Reviews unlock only after the seller marks it sold and you confirm \"I received it\".",
+      403
+    );
   }
 
   const resRow = await c.env.DB.prepare(
@@ -890,17 +940,132 @@ marketplaceRoutes.post("/listings/:id/review", async (c) => {
     .bind(listingId, user.id)
     .first<{ id: string }>();
   if (!resRow) {
-    throw new ApiError("FORBIDDEN", "Reviews unlock only after a completed deal.", 403);
+    throw new ApiError("FORBIDDEN", "No completed deal found for this listing.", 403);
+  }
+
+  // Only 1 rating per buyer-seller pair counts within 30 days
+  const pairWindowStart = now - MARKETPLACE_RULES.REVIEW_PAIR_COOLDOWN_MS;
+  const recentPair = await c.env.DB.prepare(
+    "SELECT 1 AS ok FROM reviews WHERE reviewer_id = ? AND reviewee_id = ? AND counts_for_rating = 1 AND created_at >= ? LIMIT 1"
+  )
+    .bind(user.id, listing.seller_id, pairWindowStart)
+    .first<{ ok: number }>();
+  const countsForRating = recentPair?.ok === 1 ? 0 : 1;
+
+  const ins = await c.env.DB.prepare(
+    `INSERT OR IGNORE INTO reviews
+       (id, reservation_id, listing_id, reviewer_id, reviewee_id, rating, comment, counts_for_rating, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(newId(), resRow.id, listingId, user.id, listing.seller_id, body.rating, body.body, countsForRating, now)
+    .run();
+
+  if ((ins.meta.changes ?? 0) === 0) {
+    throw new ApiError("CONFLICT", "You have already reviewed this deal.", 409);
+  }
+
+  return c.json({
+    ok: true,
+    countsForRating: countsForRating === 1,
+    message:
+      countsForRating === 1
+        ? "Review submitted."
+        : "Review saved (only one rating per seller counts within 30 days).",
+  });
+});
+
+/** Seller reports a buyer no-show on their reservation. */
+marketplaceRoutes.post("/reservations/:id/no-show", async (c) => {
+  const user = requireActiveUser(await getSessionUser(c));
+  const reservationId = c.req.param("id");
+  const body = await readJsonBody(c.req.raw, noShowSchema);
+  const now = nowMs();
+
+  const resRow = await c.env.DB.prepare(
+    "SELECT id, listing_id, buyer_id, seller_id FROM reservations WHERE id = ? LIMIT 1"
+  )
+    .bind(reservationId)
+    .first<{ id: string; listing_id: string; buyer_id: string; seller_id: string }>();
+  if (!resRow) throw new ApiError("NOT_FOUND", "Reservation not found.", 404);
+  if (resRow.seller_id !== user.id) {
+    throw new ApiError("FORBIDDEN", "Only the seller can report a no-show.", 403);
+  }
+
+  const id = newId();
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      `INSERT OR IGNORE INTO no_show_reports
+         (id, reservation_id, listing_id, reporter_id, buyer_id, reason, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?)`
+    ).bind(id, resRow.id, resRow.listing_id, user.id, resRow.buyer_id, body.reason, now, now),
+    c.env.DB.prepare(
+      `INSERT INTO notifications (id, user_id, type, title, body, link_path, is_read, created_at)
+       VALUES (?, ?, 'report_update', ?, ?, ?, 0, ?)`
+    ).bind(
+      newId(),
+      resRow.buyer_id,
+      "No-show reported",
+      "A seller reported a no-show on your reservation. You can dispute it from your dashboard.",
+      `/listing/${resRow.listing_id}`,
+      now
+    ),
+  ]);
+
+  return c.json({ ok: true, id, message: "No-show report submitted for admin review." }, 201);
+});
+
+/** Buyer disputes a no-show report filed against them. */
+marketplaceRoutes.post("/no-shows/:id/dispute", async (c) => {
+  const user = requireActiveUser(await getSessionUser(c));
+  const id = c.req.param("id");
+  const body = await readJsonBody(c.req.raw, disputeSchema);
+  const now = nowMs();
+
+  const row = await c.env.DB.prepare(
+    "SELECT id, buyer_id, status FROM no_show_reports WHERE id = ? LIMIT 1"
+  )
+    .bind(id)
+    .first<{ id: string; buyer_id: string; status: string }>();
+  if (!row) throw new ApiError("NOT_FOUND", "No-show report not found.", 404);
+  if (row.buyer_id !== user.id) {
+    throw new ApiError("FORBIDDEN", "Only the reported buyer can dispute this.", 403);
+  }
+  if (row.status === "upheld" || row.status === "dismissed") {
+    throw new ApiError("CONFLICT", "This report has already been resolved.", 409);
   }
 
   await c.env.DB.prepare(
-    `INSERT OR IGNORE INTO reviews (id, reservation_id, listing_id, reviewer_id, reviewee_id, rating, comment, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    "UPDATE no_show_reports SET status = 'disputed', dispute_note = ?, updated_at = ? WHERE id = ?"
   )
-    .bind(newId(), resRow.id, listingId, user.id, listing.seller_id, body.rating, body.body, nowMs())
+    .bind(body.note, now, id)
     .run();
 
-  return c.json({ ok: true, message: "Review submitted." });
+  return c.json({ ok: true, message: "Dispute submitted to moderators." });
+});
+
+/** Report a user account for moderation. */
+marketplaceRoutes.post("/users/:id/report", async (c) => {
+  const user = requireActiveUser(await getSessionUser(c));
+  const targetUserId = c.req.param("id");
+  const body = await readJsonBody(c.req.raw, reportSchema);
+  if (targetUserId === user.id) {
+    throw new ApiError("FORBIDDEN", "You cannot report your own account.", 403);
+  }
+
+  const target = await c.env.DB.prepare("SELECT id FROM users WHERE id = ? LIMIT 1")
+    .bind(targetUserId)
+    .first<{ id: string }>();
+  if (!target) throw new ApiError("NOT_FOUND", "User not found.", 404);
+
+  const now = nowMs();
+  await c.env.DB.prepare(
+    `INSERT INTO reports (id, college_id, reporter_id, listing_id, reported_user_id, reason, details, status, created_at, updated_at)
+     VALUES (?, ?, ?, NULL, ?, ?, ?, 'open', ?, ?)`
+  )
+    .bind(newId(), user.collegeId || DEFAULT_COLLEGE_ID, user.id, targetUserId, body.reason, body.details ?? null, now, now)
+    .run();
+
+  return c.json({ ok: true, message: "Thanks. Our moderators will review this user report." });
 });
 
 // ---------------------------------------------------------------------------

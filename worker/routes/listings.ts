@@ -4,7 +4,8 @@ import type { AppVariables, Env } from "../types";
 import { MARKETPLACE_RULES } from "../types";
 import { newId, nowMs } from "../lib/db";
 import { ApiError } from "../lib/errors";
-import { getSessionUser, requireActiveUser } from "../lib/session";
+import { getSessionUser, isAdminUser, requireActiveUser } from "../lib/session";
+import { getIstDayStartMs } from "../lib/reservationRules";
 import { readJsonBody } from "../lib/validation";
 import {
   buildImageUrl,
@@ -16,8 +17,38 @@ import {
 } from "../lib/listingQuery";
 
 const DEFAULT_COLLEGE_ID = "00000000-0000-0000-0000-000000000001";
-const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB per blob
+const MAX_IMAGE_BYTES = MARKETPLACE_RULES.MAX_IMAGE_BYTES; // 5 MB
 const ALLOWED_IMAGE_TYPES = new Set(["image/webp", "image/jpeg", "image/png"]);
+
+/** Verify real file magic bytes so spoofed MIME types are rejected server-side. */
+function detectImageType(buf: Uint8Array): "image/jpeg" | "image/png" | "image/webp" | null {
+  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    return "image/jpeg";
+  }
+  if (
+    buf.length >= 8 &&
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47
+  ) {
+    return "image/png";
+  }
+  if (
+    buf.length >= 12 &&
+    buf[0] === 0x52 &&
+    buf[1] === 0x49 &&
+    buf[2] === 0x46 &&
+    buf[3] === 0x46 &&
+    buf[8] === 0x57 &&
+    buf[9] === 0x45 &&
+    buf[10] === 0x42 &&
+    buf[11] === 0x50
+  ) {
+    return "image/webp";
+  }
+  return null;
+}
 
 const conditionEnum = z.enum(["New", "Like New", "Good", "Fair"]);
 
@@ -68,7 +99,7 @@ listingRoutes.get("/listings", async (c) => {
   const viewer = await getSessionUser(c);
   const query = c.req.query();
 
-  const where: string[] = [];
+  const where: string[] = ["l.deleted_at IS NULL"];
   const params: unknown[] = [];
 
   if (query.sellerId) {
@@ -185,8 +216,24 @@ listingRoutes.post("/listings", async (c) => {
   const body = await readJsonBody(c.req.raw, createListingSchema);
   const categoryId = await resolveCategoryId(c.env.DB, body.category);
 
-  const id = newId();
   const now = nowMs();
+  const istDayStart = getIstDayStartMs(now);
+
+  // Rule: max 5 new listings per user per calendar day (IST)
+  const todayRow = await c.env.DB.prepare(
+    "SELECT COUNT(*) AS cnt FROM listings WHERE seller_id = ? AND created_at >= ?"
+  )
+    .bind(user.id, istDayStart)
+    .first<{ cnt: number }>();
+  if ((todayRow?.cnt ?? 0) >= MARKETPLACE_RULES.MAX_LISTINGS_PER_USER_PER_DAY_IST) {
+    throw new ApiError(
+      "RATE_LIMITED",
+      `Daily listing limit reached (max ${MARKETPLACE_RULES.MAX_LISTINGS_PER_USER_PER_DAY_IST} per day). Try again tomorrow.`,
+      429
+    );
+  }
+
+  const id = newId();
 
   await c.env.DB.prepare(
     `INSERT INTO listings
@@ -218,17 +265,33 @@ listingRoutes.patch("/listings/:id", async (c) => {
   const user = requireActiveUser(await getSessionUser(c));
   const id = c.req.param("id");
   const existing = await c.env.DB.prepare(
-    "SELECT id, seller_id FROM listings WHERE id = ? LIMIT 1"
+    "SELECT id, seller_id, status, reserved_until, price FROM listings WHERE id = ? AND deleted_at IS NULL LIMIT 1"
   )
     .bind(id)
-    .first<{ id: string; seller_id: string }>();
+    .first<{
+      id: string;
+      seller_id: string;
+      status: string;
+      reserved_until: number | null;
+      price: number;
+    }>();
 
   if (!existing) throw new ApiError("NOT_FOUND", "Listing not found.", 404);
-  if (existing.seller_id !== user.id && user.role !== "admin") {
+  if (existing.seller_id !== user.id && !isAdminUser(user, c.env)) {
     throw new ApiError("FORBIDDEN", "Only the seller can edit this listing.", 403);
   }
 
   const body = await readJsonBody(c.req.raw, updateListingSchema);
+  const hasActiveHold =
+    existing.status === "reserved" &&
+    (existing.reserved_until == null || existing.reserved_until > nowMs());
+  if (hasActiveHold && body.price !== undefined && body.price !== existing.price) {
+    throw new ApiError(
+      "CONFLICT",
+      "Price cannot be changed while a reservation is active.",
+      409
+    );
+  }
   const sets: string[] = [];
   const vals: unknown[] = [];
 
@@ -304,53 +367,45 @@ listingRoutes.patch("/listings/:id/pause", async (c) => {
   return c.json({ listing });
 });
 
-/** Delete a listing (owner or admin only) and clean up R2 images best-effort. */
+/** Soft-delete a listing (owner or admin only); preserves reservations, reports, and reviews. */
 listingRoutes.delete("/listings/:id", async (c) => {
   const user = requireActiveUser(await getSessionUser(c));
   const id = c.req.param("id");
 
   const existing = await c.env.DB.prepare(
-    "SELECT id, seller_id FROM listings WHERE id = ? LIMIT 1"
+    "SELECT id, seller_id FROM listings WHERE id = ? AND deleted_at IS NULL LIMIT 1"
   )
     .bind(id)
     .first<{ id: string; seller_id: string }>();
 
   if (!existing) throw new ApiError("NOT_FOUND", "Listing not found.", 404);
-  if (existing.seller_id !== user.id && user.role !== "admin") {
+  if (existing.seller_id !== user.id && !isAdminUser(user, c.env)) {
     throw new ApiError("FORBIDDEN", "Only the seller can delete this listing.", 403);
   }
 
-  const imgs = await c.env.DB.prepare(
-    "SELECT object_key, thumb_key FROM listing_images WHERE listing_id = ?"
+  const now = nowMs();
+  await c.env.DB.prepare(
+    "UPDATE listings SET deleted_at = ?, status = 'paused', updated_at = ? WHERE id = ?"
   )
-    .bind(id)
-    .all<{ object_key: string; thumb_key: string | null }>();
-
-  await c.env.DB.prepare("DELETE FROM listings WHERE id = ?").bind(id).run();
-
-  const keys = (imgs.results ?? []).flatMap((r) =>
-    [r.object_key, r.thumb_key].filter((k): k is string => Boolean(k))
-  );
-  if (keys.length > 0) {
-    await Promise.all(keys.map((k) => c.env.IMAGES.delete(k).catch(() => {})));
-  }
+    .bind(now, now, id)
+    .run();
 
   return c.json({ ok: true });
 });
 
-/** Upload listing image pair (thumb + full WebP) directly to R2 under owner's prefix. */
+/** Upload listing image pair (JPG/PNG/WebP up to 5 MB, magic-byte verified). */
 listingRoutes.post("/listings/:id/images", async (c) => {
   const user = requireActiveUser(await getSessionUser(c));
   const listingId = c.req.param("id");
 
   const existing = await c.env.DB.prepare(
-    "SELECT id, seller_id FROM listings WHERE id = ? LIMIT 1"
+    "SELECT id, seller_id, status, reserved_until FROM listings WHERE id = ? AND deleted_at IS NULL LIMIT 1"
   )
     .bind(listingId)
-    .first<{ id: string; seller_id: string }>();
+    .first<{ id: string; seller_id: string; status: string; reserved_until: number | null }>();
 
   if (!existing) throw new ApiError("NOT_FOUND", "Listing not found.", 404);
-  if (existing.seller_id !== user.id && user.role !== "admin") {
+  if (existing.seller_id !== user.id && !isAdminUser(user, c.env)) {
     throw new ApiError("FORBIDDEN", "Only the seller can upload images.", 403);
   }
 
@@ -360,30 +415,52 @@ listingRoutes.post("/listings/:id/images", async (c) => {
   const positionRaw = Number.parseInt(String(form.get("position") ?? "0"), 10);
   const position = Number.isFinite(positionRaw) && positionRaw >= 0 ? positionRaw : 0;
 
+  // Lock main photo (position 0) while a reservation is active
+  const hasActiveHold =
+    existing.status === "reserved" &&
+    (existing.reserved_until == null || existing.reserved_until > nowMs());
+  if (hasActiveHold && position === 0) {
+    throw new ApiError(
+      "CONFLICT",
+      "Main photo cannot be changed while a reservation is active.",
+      409
+    );
+  }
+
   if (!(fullFile instanceof File)) {
     throw new ApiError("VALIDATION_ERROR", "Missing full image file.", 400);
   }
   if (!ALLOWED_IMAGE_TYPES.has(fullFile.type)) {
-    throw new ApiError("VALIDATION_ERROR", "Only WebP, JPEG, or PNG images are allowed.", 400);
+    throw new ApiError("VALIDATION_ERROR", "Only JPG, PNG, or WebP images are allowed.", 400);
   }
   if (fullFile.size > MAX_IMAGE_BYTES) {
-    throw new ApiError("VALIDATION_ERROR", "Image exceeds 2 MB limit.", 400);
+    throw new ApiError("VALIDATION_ERROR", "Image exceeds 5 MB limit.", 400);
+  }
+
+  const fullBytes = new Uint8Array(await fullFile.arrayBuffer());
+  const detectedFull = detectImageType(fullBytes);
+  if (!detectedFull) {
+    throw new ApiError("VALIDATION_ERROR", "Invalid image content. Upload a real JPG, PNG, or WebP file.", 400);
   }
 
   const imageId = newId();
-  const ext = fullFile.type === "image/png" ? "png" : fullFile.type === "image/jpeg" ? "jpg" : "webp";
+  const ext = detectedFull === "image/png" ? "png" : detectedFull === "image/jpeg" ? "jpg" : "webp";
   const fullKey = `${user.id}/${listingId}/${imageId}-full.${ext}`;
-  await c.env.IMAGES.put(fullKey, await fullFile.arrayBuffer(), {
-    httpMetadata: { contentType: fullFile.type },
+  await c.env.IMAGES.put(fullKey, fullBytes, {
+    httpMetadata: { contentType: detectedFull },
   });
 
   let thumbKey = fullKey;
   if (thumbFile instanceof File && ALLOWED_IMAGE_TYPES.has(thumbFile.type) && thumbFile.size <= MAX_IMAGE_BYTES) {
-    const tExt = thumbFile.type === "image/png" ? "png" : thumbFile.type === "image/jpeg" ? "jpg" : "webp";
-    thumbKey = `${user.id}/${listingId}/${imageId}-thumb.${tExt}`;
-    await c.env.IMAGES.put(thumbKey, await thumbFile.arrayBuffer(), {
-      httpMetadata: { contentType: thumbFile.type },
-    });
+    const thumbBytes = new Uint8Array(await thumbFile.arrayBuffer());
+    const detectedThumb = detectImageType(thumbBytes);
+    if (detectedThumb) {
+      const tExt = detectedThumb === "image/png" ? "png" : detectedThumb === "image/jpeg" ? "jpg" : "webp";
+      thumbKey = `${user.id}/${listingId}/${imageId}-thumb.${tExt}`;
+      await c.env.IMAGES.put(thumbKey, thumbBytes, {
+        httpMetadata: { contentType: detectedThumb },
+      });
+    }
   }
 
   await c.env.DB.prepare(

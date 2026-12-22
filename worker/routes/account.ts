@@ -1,9 +1,10 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import type { AppVariables, Env } from "../types";
+import { MARKETPLACE_RULES } from "../types";
 import { newId, nowMs } from "../lib/db";
 import { ApiError } from "../lib/errors";
-import { getSessionUser, requireActiveUser } from "../lib/session";
+import { getSessionUser, isAdminUser, requireActiveUser } from "../lib/session";
 import { readJsonBody } from "../lib/validation";
 import { hydrateListings, LISTING_SELECT_BASE, type RawListingRow } from "../lib/listingQuery";
 
@@ -11,8 +12,16 @@ const resolveReportSchema = z.object({
   action: z.enum(["remove", "dismiss"]),
 });
 
-function requireAdmin(user: ReturnType<typeof requireActiveUser>) {
-  if (user.role !== "admin") {
+const resolveNoShowSchema = z.object({
+  action: z.enum(["uphold", "dismiss"]),
+});
+
+const blockUserSchema = z.object({
+  blocked: z.boolean(),
+});
+
+function requireAdmin(user: ReturnType<typeof requireActiveUser>, env: Env) {
+  if (!isAdminUser(user, env)) {
     throw new ApiError("FORBIDDEN", "Admin access required.", 403);
   }
   return user;
@@ -229,18 +238,21 @@ accountRoutes.get("/reservations/mine", async (c) => {
 // ---------------------------------------------------------------------------
 
 accountRoutes.get("/admin/reports", async (c) => {
-  requireAdmin(requireActiveUser(await getSessionUser(c)));
+  requireAdmin(requireActiveUser(await getSessionUser(c)), c.env);
   const rows = await c.env.DB.prepare(
-    `SELECT r.id, r.listing_id, l.title AS listing_title, r.reason, r.details, r.status, r.created_at
+    `SELECT r.id, r.listing_id, r.reported_user_id, l.title AS listing_title, u.name AS reported_user_name, r.reason, r.details, r.status, r.created_at
      FROM reports r
      LEFT JOIN listings l ON l.id = r.listing_id
+     LEFT JOIN users u ON u.id = r.reported_user_id
      WHERE r.status = 'open'
      ORDER BY r.created_at DESC
      LIMIT 100`
   ).all<{
     id: string;
     listing_id: string | null;
+    reported_user_id: string | null;
     listing_title: string | null;
+    reported_user_name: string | null;
     reason: string;
     details: string | null;
     status: string;
@@ -251,7 +263,9 @@ accountRoutes.get("/admin/reports", async (c) => {
     reports: (rows.results ?? []).map((r) => ({
       id: r.id,
       listingId: r.listing_id,
+      reportedUserId: r.reported_user_id,
       listingTitle: r.listing_title,
+      reportedUserName: r.reported_user_name,
       reason: r.reason,
       details: r.details,
       status: r.status,
@@ -261,7 +275,7 @@ accountRoutes.get("/admin/reports", async (c) => {
 });
 
 accountRoutes.post("/admin/reports/:id/resolve", async (c) => {
-  requireAdmin(requireActiveUser(await getSessionUser(c)));
+  requireAdmin(requireActiveUser(await getSessionUser(c)), c.env);
   const id = c.req.param("id");
   const body = await readJsonBody(c.req.raw, resolveReportSchema);
   const now = nowMs();
@@ -305,8 +319,116 @@ accountRoutes.post("/admin/reports/:id/resolve", async (c) => {
   return c.json({ ok: true, message: "Report updated." });
 });
 
+/** Admin: hide (pause/soft-hide) any listing. */
+accountRoutes.post("/admin/listings/:id/hide", async (c) => {
+  requireAdmin(requireActiveUser(await getSessionUser(c)), c.env);
+  await c.env.DB.prepare(
+    "UPDATE listings SET status = 'paused', updated_at = ? WHERE id = ?"
+  )
+    .bind(nowMs(), c.req.param("id"))
+    .run();
+  return c.json({ ok: true, message: "Listing hidden." });
+});
+
+/** Admin: block (suspend) or unblock a user account. */
+accountRoutes.post("/admin/users/:id/block", async (c) => {
+  requireAdmin(requireActiveUser(await getSessionUser(c)), c.env);
+  const body = await readJsonBody(c.req.raw, blockUserSchema);
+  await c.env.DB.prepare("UPDATE users SET status = ? WHERE id = ?")
+    .bind(body.blocked ? "suspended" : "active", c.req.param("id"))
+    .run();
+  return c.json({ ok: true, message: body.blocked ? "User blocked." : "User unblocked." });
+});
+
+/** Admin: list pending and disputed no-show reports. */
+accountRoutes.get("/admin/no-shows", async (c) => {
+  requireAdmin(requireActiveUser(await getSessionUser(c)), c.env);
+  const rows = await c.env.DB.prepare(
+    `SELECT n.id, n.reservation_id, n.listing_id, n.buyer_id, n.reason, n.status, n.dispute_note, n.created_at,
+            u.name AS buyer_name, l.title AS listing_title
+     FROM no_show_reports n
+     LEFT JOIN users u ON u.id = n.buyer_id
+     LEFT JOIN listings l ON l.id = n.listing_id
+     WHERE n.status IN ('pending', 'disputed')
+     ORDER BY n.created_at DESC
+     LIMIT 100`
+  ).all<{
+    id: string;
+    reservation_id: string;
+    listing_id: string;
+    buyer_id: string;
+    reason: string;
+    status: string;
+    dispute_note: string | null;
+    created_at: number;
+    buyer_name: string | null;
+    listing_title: string | null;
+  }>();
+
+  return c.json({
+    noShows: (rows.results ?? []).map((r) => ({
+      id: r.id,
+      reservationId: r.reservation_id,
+      listingId: r.listing_id,
+      buyerId: r.buyer_id,
+      buyerName: r.buyer_name ?? "Student",
+      listingTitle: r.listing_title ?? "Listing",
+      reason: r.reason,
+      status: r.status,
+      disputeNote: r.dispute_note,
+      createdAt: new Date(r.created_at).toISOString(),
+    })),
+  });
+});
+
+/** Admin: uphold or dismiss a no-show report. 3 upheld -> 7-day reserve block. */
+accountRoutes.post("/admin/no-shows/:id/resolve", async (c) => {
+  requireAdmin(requireActiveUser(await getSessionUser(c)), c.env);
+  const id = c.req.param("id");
+  const body = await readJsonBody(c.req.raw, resolveNoShowSchema);
+  const now = nowMs();
+
+  const row = await c.env.DB.prepare(
+    "SELECT id, buyer_id FROM no_show_reports WHERE id = ? LIMIT 1"
+  )
+    .bind(id)
+    .first<{ id: string; buyer_id: string }>();
+  if (!row) throw new ApiError("NOT_FOUND", "No-show report not found.", 404);
+
+  const nextStatus = body.action === "uphold" ? "upheld" : "dismissed";
+  await c.env.DB.prepare(
+    "UPDATE no_show_reports SET status = ?, updated_at = ? WHERE id = ?"
+  )
+    .bind(nextStatus, now, id)
+    .run();
+
+  let blockedUntil: number | null = null;
+  if (body.action === "uphold") {
+    const upheldRow = await c.env.DB.prepare(
+      "SELECT COUNT(*) AS cnt FROM no_show_reports WHERE buyer_id = ? AND status = 'upheld'"
+    )
+      .bind(row.buyer_id)
+      .first<{ cnt: number }>();
+
+    if ((upheldRow?.cnt ?? 0) >= MARKETPLACE_RULES.NO_SHOW_UPHELD_THRESHOLD) {
+      blockedUntil = now + MARKETPLACE_RULES.NO_SHOW_BLOCK_DURATION_MS;
+      await c.env.DB.prepare("UPDATE users SET reserve_blocked_until = ? WHERE id = ?")
+        .bind(blockedUntil, row.buyer_id)
+        .run();
+    }
+  }
+
+  return c.json({
+    ok: true,
+    blockedUntil,
+    message: blockedUntil
+      ? "No-show upheld. Buyer is blocked from reserving for 7 days."
+      : `No-show report ${nextStatus}.`,
+  });
+});
+
 accountRoutes.get("/admin/counts", async (c) => {
-  requireAdmin(requireActiveUser(await getSessionUser(c)));
+  requireAdmin(requireActiveUser(await getSessionUser(c)), c.env);
   const [openReports, students, categories] = await Promise.all([
     c.env.DB.prepare("SELECT COUNT(*) AS cnt FROM reports WHERE status = 'open'").first<{ cnt: number }>(),
     c.env.DB.prepare("SELECT COUNT(*) AS cnt FROM users WHERE status = 'active'").first<{ cnt: number }>(),

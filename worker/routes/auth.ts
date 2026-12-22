@@ -10,6 +10,7 @@ import {
   generateSessionToken,
   getSessionUser,
   hashSessionToken,
+  isAdminUser,
   requireActiveUser,
   SESSION_COOKIE_NAME,
   SESSION_TTL_MS,
@@ -54,7 +55,7 @@ function isDevAllowAnyGoogle(env: Env): boolean {
   return env.DEV_ALLOW_ANY_GOOGLE === "true";
 }
 
-function toPublicUser(u: SessionUser) {
+function toPublicUser(u: SessionUser, env?: Env) {
   return {
     id: u.id,
     collegeId: u.collegeId,
@@ -64,7 +65,7 @@ function toPublicUser(u: SessionUser) {
     department: u.department,
     batchYear: u.batchYear,
     hostelId: u.hostelId,
-    role: u.role === "admin" ? "admin" : "student",
+    role: env ? (isAdminUser(u, env) ? "admin" : "student") : u.role === "admin" ? "admin" : "student",
     status: u.status,
   };
 }
@@ -318,7 +319,7 @@ authRoutes.get("/me", async (c) => {
     });
   }
   return c.json({
-    user: toPublicUser(user),
+    user: toPublicUser(user, c.env),
     needsOnboarding: !user.hostelId,
     suspended: false,
   });

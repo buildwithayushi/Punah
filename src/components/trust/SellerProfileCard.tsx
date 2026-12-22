@@ -98,6 +98,9 @@ export function SellerProfileCard({
                     {SELLER_PROFILE.department}
                   </p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-md border border-[#ffd23f]/45 bg-[#ffd23f]/15 px-2 py-0.5 font-pixel text-xs font-semibold text-[#ffd23f]">
+                      Sample profile
+                    </span>
                     <span className="inline-flex items-center gap-1 rounded-md border border-[#2ecc5f]/45 bg-[#2ecc5f]/15 px-2 py-0.5 font-pixel text-xs font-semibold text-[#2ecc5f]">
                       <ShieldCheck className="h-3.5 w-3.5" />
                       Verified student

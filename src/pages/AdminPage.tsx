@@ -3,15 +3,21 @@ import { Loader2, Shield } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import {
+  adminBlockUser,
+  adminHideListing,
   getAdminCounts,
+  getNoShowReports,
   getOpenReports,
+  resolveNoShowReport,
   resolveReport,
   type AdminCounts,
+  type AdminNoShow,
   type AdminReport,
 } from "@/services/adminService";
 
 export function AdminPage() {
   const [reports, setReports] = useState<AdminReport[]>([]);
+  const [noShows, setNoShows] = useState<AdminNoShow[]>([]);
   const [counts, setCounts] = useState<AdminCounts | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -20,11 +26,13 @@ export function AdminPage() {
     setLoading(true);
     setError(null);
     try {
-      const [nextReports, nextCounts] = await Promise.all([
+      const [nextReports, nextNoShows, nextCounts] = await Promise.all([
         getOpenReports(),
+        getNoShowReports(),
         getAdminCounts(),
       ]);
       setReports(nextReports);
+      setNoShows(nextNoShows);
       setCounts(nextCounts);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load the moderation queue.");
@@ -46,6 +54,33 @@ export function AdminPage() {
     } catch (err) {
       setReports(previous);
       setError(err instanceof Error ? err.message : "Could not update the report.");
+    }
+  };
+
+  const handleHideListing = async (listingId: string) => {
+    try {
+      await adminHideListing(listingId);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not hide listing.");
+    }
+  };
+
+  const handleBlockUser = async (userId: string) => {
+    try {
+      await adminBlockUser(userId, true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not block user.");
+    }
+  };
+
+  const handleResolveNoShow = async (id: string, action: "uphold" | "dismiss") => {
+    const previous = noShows;
+    setNoShows((prev) => prev.filter((n) => n.id !== id));
+    try {
+      await resolveNoShowReport(id, action);
+    } catch (err) {
+      setNoShows(previous);
+      setError(err instanceof Error ? err.message : "Could not resolve no-show report.");
     }
   };
 
@@ -105,14 +140,32 @@ export function AdminPage() {
               >
                 <div>
                   <p className="font-display text-base font-bold text-[#f5f5f7]">
-                    {r.listingTitle ?? "Deleted listing"}
+                    {r.listingTitle ?? r.reportedUserName ?? "Reported item"}
                   </p>
                   <p className="text-xs text-[#a1a1aa]">
                     {r.reason}
                     {r.details ? ` · ${r.details}` : ""}
                   </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
+                  {r.listingId && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleHideListing(r.listingId!)}
+                    >
+                      Hide
+                    </Button>
+                  )}
+                  {r.reportedUserId && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleBlockUser(r.reportedUserId!)}
+                    >
+                      Block user
+                    </Button>
+                  )}
                   <Button
                     variant="ghost"
                     size="sm"
@@ -126,6 +179,51 @@ export function AdminPage() {
                     onClick={() => resolve(r.id, "remove")}
                   >
                     Remove
+                  </Button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* No-show reports queue */}
+        <h2 className="mt-10 font-display text-xl font-bold text-[#f5f5f7]">
+          No-Show Reports
+        </h2>
+        <div className="mt-3 space-y-3">
+          {noShows.length === 0 ? (
+            <p className="rounded-2xl border border-white/10 bg-[#12121a] p-6 text-sm text-[#a1a1aa]">
+              No pending no-show reports.
+            </p>
+          ) : (
+            noShows.map((n) => (
+              <div
+                key={n.id}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#12121a] p-4"
+              >
+                <div>
+                  <p className="font-display text-base font-bold text-[#f5f5f7]">
+                    {n.buyerName} · {n.listingTitle}
+                  </p>
+                  <p className="text-xs text-[#a1a1aa]">
+                    {n.reason} ({n.status})
+                    {n.disputeNote ? ` · Dispute: ${n.disputeNote}` : ""}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleResolveNoShow(n.id, "dismiss")}
+                  >
+                    Dismiss
+                  </Button>
+                  <Button
+                    variant="gradient"
+                    size="sm"
+                    onClick={() => handleResolveNoShow(n.id, "uphold")}
+                  >
+                    Uphold
                   </Button>
                 </div>
               </div>

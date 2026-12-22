@@ -115,6 +115,37 @@ export async function reportListing(
   );
 }
 
+export async function reportUser(
+  userId: string,
+  reason: string,
+  details?: string
+): Promise<RpcResult> {
+  return apiFetch<RpcResult>(
+    `/api/users/${encodeURIComponent(userId)}/report`,
+    { method: "POST", body: { reason, details: details ?? null } }
+  );
+}
+
+export async function reportNoShow(
+  reservationId: string,
+  reason?: string
+): Promise<RpcResult> {
+  return apiFetch<RpcResult>(
+    `/api/reservations/${encodeURIComponent(reservationId)}/no-show`,
+    { method: "POST", body: { reason: reason ?? "Buyer did not show up" } }
+  );
+}
+
+export async function disputeNoShow(
+  noShowId: string,
+  note: string
+): Promise<RpcResult> {
+  return apiFetch<RpcResult>(
+    `/api/no-shows/${encodeURIComponent(noShowId)}/dispute`,
+    { method: "POST", body: { note } }
+  );
+}
+
 export async function createReview(
   listingId: string,
   rating: number,

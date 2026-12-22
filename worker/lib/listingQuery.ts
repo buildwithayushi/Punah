@@ -47,6 +47,7 @@ export interface RawListingRow {
   status: "available" | "reserved" | "sold" | "paused";
   reserved_until: number | null;
   sold_to: string | null;
+  buyer_confirmed_at: number | null;
   created_at: number;
   seller_name: string;
   seller_avatar_url: string | null;
@@ -81,6 +82,7 @@ export const LISTING_SELECT_BASE = `
     l.status,
     l.reserved_until,
     l.sold_to,
+    l.buyer_confirmed_at,
     l.created_at,
     u.name AS seller_name,
     u.avatar_url AS seller_avatar_url,
@@ -89,8 +91,8 @@ export const LISTING_SELECT_BASE = `
     u.hostel_id AS seller_hostel_id,
     h.name AS seller_hostel_name,
     h.type AS seller_hostel_type,
-    (SELECT AVG(r.rating) FROM reviews r WHERE r.reviewee_id = l.seller_id) AS seller_rating_avg,
-    (SELECT COUNT(*) FROM reviews r WHERE r.reviewee_id = l.seller_id) AS seller_rating_count
+    (SELECT AVG(r.rating) FROM reviews r WHERE r.reviewee_id = l.seller_id AND r.counts_for_rating = 1) AS seller_rating_avg,
+    (SELECT COUNT(*) FROM reviews r WHERE r.reviewee_id = l.seller_id AND r.counts_for_rating = 1) AS seller_rating_count
   FROM listings l
   INNER JOIN users u ON u.id = l.seller_id
   LEFT JOIN categories c ON c.id = l.category_id
@@ -151,7 +153,10 @@ export async function hydrateListings(
       status: row.status,
       effectiveStatus,
       buyerConfirmPending:
-        row.status === "sold" && viewerId != null && row.sold_to === viewerId && false,
+        row.status === "sold" &&
+        viewerId != null &&
+        row.sold_to === viewerId &&
+        row.buyer_confirmed_at == null,
       reservedUntil:
         row.status === "reserved" && !isExpiredHold && row.reserved_until != null
           ? new Date(row.reserved_until).toISOString()
@@ -182,7 +187,9 @@ export async function fetchListingById(
   id: string,
   viewerId: string | null
 ): Promise<ListingApiDto | null> {
-  const row = await env.DB.prepare(`${LISTING_SELECT_BASE} WHERE l.id = ? LIMIT 1`)
+  const row = await env.DB.prepare(
+    `${LISTING_SELECT_BASE} WHERE l.id = ? AND l.deleted_at IS NULL LIMIT 1`
+  )
     .bind(id)
     .first<RawListingRow>();
   if (!row) return null;

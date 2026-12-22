@@ -7,6 +7,9 @@ DEV_ALLOW_ANY_GOOGLE=false
 # without the @itbhu.ac.in / hd check. Ignored on all non-localhost hosts.
 ALLOWED_TEST_EMAILS=
 
+# Comma-separated emails granted admin access (checked server-side on every admin call).
+ADMIN_EMAILS=
+
 # Base URL for serving R2 listing images.
 # In production set this to your public R2 custom domain (e.g. https://images.example.com).
 # Leave empty or use /api/images in local dev.

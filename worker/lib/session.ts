@@ -125,3 +125,20 @@ export function requireActiveUser(user: SessionUser | null): SessionUser {
   }
   return user;
 }
+
+/** True if user has DB role='admin' OR exact email match in ADMIN_EMAILS env var. */
+export function isAdminEmail(email: string, env: Env): boolean {
+  const raw = env.ADMIN_EMAILS;
+  if (!raw) return false;
+  const set = new Set(
+    raw
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean)
+  );
+  return set.has(email.trim().toLowerCase());
+}
+
+export function isAdminUser(user: SessionUser, env: Env): boolean {
+  return user.role === "admin" || isAdminEmail(user.email, env);
+}

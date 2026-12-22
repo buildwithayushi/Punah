@@ -40,6 +40,7 @@ import {
   getListingStats,
   markListingSold,
   reportListing,
+  reportUser,
   reserveListing,
   type ListingStats,
 } from "@/services/listingActionsService";
@@ -647,14 +648,33 @@ export function ListingDetailPage() {
                   Share
                 </Button>
                 {!isOwner && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setReportOpen((v) => !v)}
-                    aria-label="Report listing"
-                  >
-                    <Flag className="h-3.5 w-3.5 text-[#f87171]" />
-                  </Button>
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setReportOpen((v) => !v)}
+                      aria-label="Report listing"
+                    >
+                      <Flag className="h-3.5 w-3.5 text-[#f87171]" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={async () => {
+                        try {
+                          await reportUser(listing.sellerId, "Suspicious account behaviour");
+                          setFeedback("Thanks - this user was reported to the moderators.");
+                        } catch (err) {
+                          setFeedback(
+                            err instanceof Error ? err.message : "Could not report user."
+                          );
+                        }
+                      }}
+                      aria-label="Report seller"
+                    >
+                      Report user
+                    </Button>
+                  </>
                 )}
               </div>
 
