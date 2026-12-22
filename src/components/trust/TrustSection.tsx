@@ -8,7 +8,10 @@ import { SnowParticles } from "@/components/ui/SnowParticles";
 import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
 import { SellerProfileCard } from "./SellerProfileCard";
 import { TrustSteps } from "./TrustSteps";
-import { TrustPathSceneContent } from "./TrustPathDiorama";
+import {
+  MobileTrustTowerFallback,
+  TrustPathSceneContent,
+} from "./TrustPathDiorama";
 import { ReviewMarquee } from "./ReviewMarquee";
 import { ReportPopover } from "./ReportPopover";
 
@@ -21,6 +24,7 @@ export function TrustSection() {
   const headingRef = useRef<HTMLDivElement>(null);
   const stepsWrapRef = useRef<HTMLDivElement>(null);
   const pathProgressRef = useRef(0);
+  const [activeFloor, setActiveFloor] = useState(0);
   const [inView, setInView] = useState(false);
 
   const isMobile = useIsMobile(768);
@@ -84,6 +88,8 @@ export function TrustSection() {
       scrub: 0.6,
       onUpdate: (self) => {
         pathProgressRef.current = self.progress;
+        const step = self.progress >= 0.8 ? 3 : self.progress >= 0.56 ? 2 : self.progress >= 0.28 ? 1 : 0;
+        setActiveFloor((prev) => (prev === step ? prev : step));
       },
     });
 
@@ -155,21 +161,22 @@ export function TrustSection() {
                 <SellerProfileCard disableTilt={disableTilt} reduced={reduced} />
               </div>
 
-              <div ref={stepsWrapRef} className="lg:col-span-7 flex items-stretch gap-3 sm:gap-4">
+              <div ref={stepsWrapRef} className="lg:col-span-7 flex flex-col lg:flex-row items-stretch gap-4">
                 {!isMobile && (
                   <div
                     aria-hidden="true"
-                    className="hidden lg:block relative w-[124px] shrink-0 overflow-hidden rounded-xl border border-[#5b4630]/80 poster-golden"
+                    className="hidden lg:block relative w-[156px] shrink-0 overflow-hidden rounded-xl border border-[#5b4630]/80 bg-[#0b0a12]"
                   >
                     {inView && !reduced && (
                       <View className="absolute inset-0 h-full w-full pointer-events-none">
                         <TrustPathSceneContent progressRef={pathProgressRef} />
                       </View>
                     )}
-                    {/* Subtle dusk glow overlay so the stone strip blends into Guild Hall */}
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0b0a12]/35 via-transparent to-[#0b0a12]/45" />
+                    {reduced && <MobileTrustTowerFallback activeStep={3} />}
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0b0a12]/20 via-transparent to-[#0b0a12]/35" />
                   </div>
                 )}
+                {isMobile && <MobileTrustTowerFallback activeStep={activeFloor} />}
                 <div className="min-w-0 flex-1">
                   <TrustSteps reduced={reduced} />
                 </div>
