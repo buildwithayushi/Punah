@@ -31,6 +31,7 @@ export interface ListingApiDto {
   };
   sellerRatingAvg: number | null;
   sellerRatingCount: number;
+  sellerResponseRate: number | null;
 }
 
 export interface RawListingRow {
@@ -50,6 +51,7 @@ export interface RawListingRow {
   buyer_confirmed_at: number | null;
   created_at: number;
   seller_name: string;
+  seller_status: string;
   seller_avatar_url: string | null;
   seller_department: string | null;
   seller_batch_year: number | null;
@@ -58,6 +60,8 @@ export interface RawListingRow {
   seller_hostel_type: string | null;
   seller_rating_avg: number | null;
   seller_rating_count: number;
+  seller_res_total: number;
+  seller_res_responded: number;
 }
 
 export function buildImageUrl(env: Env, objectKey: string | null | undefined): string {
@@ -85,6 +89,7 @@ export const LISTING_SELECT_BASE = `
     l.buyer_confirmed_at,
     l.created_at,
     u.name AS seller_name,
+    u.status AS seller_status,
     u.avatar_url AS seller_avatar_url,
     u.department AS seller_department,
     u.batch_year AS seller_batch_year,
@@ -92,7 +97,9 @@ export const LISTING_SELECT_BASE = `
     h.name AS seller_hostel_name,
     h.type AS seller_hostel_type,
     (SELECT AVG(r.rating) FROM reviews r WHERE r.reviewee_id = l.seller_id AND r.counts_for_rating = 1) AS seller_rating_avg,
-    (SELECT COUNT(*) FROM reviews r WHERE r.reviewee_id = l.seller_id AND r.counts_for_rating = 1) AS seller_rating_count
+    (SELECT COUNT(*) FROM reviews r WHERE r.reviewee_id = l.seller_id AND r.counts_for_rating = 1) AS seller_rating_count,
+    (SELECT COUNT(*) FROM reservations res WHERE res.seller_id = l.seller_id) AS seller_res_total,
+    (SELECT COUNT(*) FROM reservations res WHERE res.seller_id = l.seller_id AND (res.accepted_at IS NOT NULL OR res.rejected_at IS NOT NULL OR res.status = 'completed')) AS seller_res_responded
   FROM listings l
   INNER JOIN users u ON u.id = l.seller_id
   LEFT JOIN categories c ON c.id = l.category_id
@@ -178,6 +185,10 @@ export async function hydrateListings(
       sellerRatingAvg:
         row.seller_rating_avg == null ? null : Number(Number(row.seller_rating_avg).toFixed(2)),
       sellerRatingCount: Number(row.seller_rating_count ?? 0),
+      sellerResponseRate:
+        Number(row.seller_res_total ?? 0) > 0
+          ? Math.round((Number(row.seller_res_responded ?? 0) / Number(row.seller_res_total)) * 100)
+          : null,
     };
   });
 }
@@ -185,7 +196,8 @@ export async function hydrateListings(
 export async function fetchListingById(
   env: Env,
   id: string,
-  viewerId: string | null
+  viewerId: string | null,
+  viewerIsAdmin = false
 ): Promise<ListingApiDto | null> {
   const row = await env.DB.prepare(
     `${LISTING_SELECT_BASE} WHERE l.id = ? AND l.deleted_at IS NULL LIMIT 1`
@@ -193,6 +205,13 @@ export async function fetchListingById(
     .bind(id)
     .first<RawListingRow>();
   if (!row) return null;
+
+  // Hide paused listings and suspended sellers' listings from other users (404)
+  const isOwner = viewerId != null && row.seller_id === viewerId;
+  if (!isOwner && !viewerIsAdmin && (row.status === "paused" || row.seller_status !== "active")) {
+    return null;
+  }
+
   const hydrated = await hydrateListings(env, [row], viewerId);
   return hydrated[0] ?? null;
 }

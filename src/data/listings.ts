@@ -65,4 +65,6 @@ export interface Listing {
   /** Aggregate of the reviews this seller has received (null when none yet). */
   sellerRatingAvg: number | null;
   sellerRatingCount: number;
+  /** Percentage (0–100) of reservations the seller responded to (null when none yet). */
+  sellerResponseRate?: number | null;
 }

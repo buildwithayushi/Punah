@@ -76,6 +76,7 @@ interface ApiListing {
   };
   sellerRatingAvg: number | null;
   sellerRatingCount: number;
+  sellerResponseRate?: number | null;
 }
 
 /** Human label for a listing timestamp, e.g. "Just now", "3h ago", "2d ago". */
@@ -130,6 +131,7 @@ export function mapApiListing(row: ApiListing): Listing {
     seller,
     sellerRatingAvg: row.sellerRatingAvg,
     sellerRatingCount: row.sellerRatingCount,
+    sellerResponseRate: row.sellerResponseRate ?? null,
   };
 }
 

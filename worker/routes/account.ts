@@ -338,14 +338,23 @@ accountRoutes.post("/admin/listings/:id/hide", async (c) => {
   return c.json({ ok: true, message: "Listing hidden." });
 });
 
-/** Admin: block (suspend) or unblock a user account. */
+/** Admin: block (suspend) or unblock a user account. Blocking immediately revokes all sessions. */
 accountRoutes.post("/admin/users/:id/block", async (c) => {
   requireAdmin(requireActiveUser(await getSessionUser(c)), c.env);
+  const userId = c.req.param("id");
   const body = await readJsonBody(c.req.raw, blockUserSchema);
-  await c.env.DB.prepare("UPDATE users SET status = ? WHERE id = ?")
-    .bind(body.blocked ? "suspended" : "active", c.req.param("id"))
-    .run();
-  return c.json({ ok: true, message: body.blocked ? "User blocked." : "User unblocked." });
+
+  if (body.blocked) {
+    await c.env.DB.batch([
+      c.env.DB.prepare("UPDATE users SET status = 'suspended' WHERE id = ?").bind(userId),
+      c.env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(userId),
+    ]);
+  } else {
+    await c.env.DB.prepare("UPDATE users SET status = 'active' WHERE id = ?")
+      .bind(userId)
+      .run();
+  }
+  return c.json({ ok: true, message: body.blocked ? "User blocked and signed out." : "User unblocked." });
 });
 
 /** Admin: list pending and disputed no-show reports. */

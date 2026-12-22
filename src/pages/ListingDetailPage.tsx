@@ -890,6 +890,14 @@ export function ListingDetailPage() {
                       {listing.sellerRatingCount === 1 ? "" : "s"})
                     </p>
                   )}
+                  {listing.sellerResponseRate != null && (
+                    <p className="mt-0.5 text-xs text-[#a1a1aa]">
+                      Response rate:{" "}
+                      <span className="font-semibold text-[#4ade80]">
+                        {listing.sellerResponseRate}%
+                      </span>
+                    </p>
+                  )}
                 </div>
               </div>
             </div>

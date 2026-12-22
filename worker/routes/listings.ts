@@ -6,6 +6,7 @@ import { newId, nowMs } from "../lib/db";
 import { ApiError } from "../lib/errors";
 import { getSessionUser, isAdminUser, requireActiveUser } from "../lib/session";
 import { getIstDayStartMs } from "../lib/reservationRules";
+import { stripJpegMetadata } from "../lib/imageSanitize";
 import { readJsonBody } from "../lib/validation";
 import {
   buildImageUrl,
@@ -99,7 +100,12 @@ listingRoutes.get("/listings", async (c) => {
   const viewer = await getSessionUser(c);
   const query = c.req.query();
 
+  const isAdmin = viewer ? isAdminUser(viewer, c.env) : false;
+  const viewingOwn = Boolean(viewer && query.sellerId && query.sellerId === viewer.id);
   const where: string[] = ["l.deleted_at IS NULL"];
+  if (!isAdmin && !viewingOwn) {
+    where.push("u.status = 'active'");
+  }
   const params: unknown[] = [];
 
   if (query.sellerId) {
@@ -200,10 +206,15 @@ listingRoutes.get("/listings", async (c) => {
   return c.json({ listings });
 });
 
-/** Single listing detail. */
+/** Single listing detail (404 for hidden/deleted/suspended-seller listings to others). */
 listingRoutes.get("/listings/:id", async (c) => {
   const viewer = await getSessionUser(c);
-  const listing = await fetchListingById(c.env, c.req.param("id"), viewer?.id ?? null);
+  const listing = await fetchListingById(
+    c.env,
+    c.req.param("id"),
+    viewer?.id ?? null,
+    viewer ? isAdminUser(viewer, c.env) : false
+  );
   if (!listing) {
     throw new ApiError("NOT_FOUND", "Listing not found.", 404);
   }
@@ -285,10 +296,24 @@ listingRoutes.patch("/listings/:id", async (c) => {
   const hasActiveHold =
     existing.status === "reserved" &&
     (existing.reserved_until == null || existing.reserved_until > nowMs());
+  const openReport = await c.env.DB.prepare(
+    "SELECT 1 AS ok FROM reports WHERE listing_id = ? AND status = 'open' LIMIT 1"
+  )
+    .bind(id)
+    .first<{ ok: number }>();
+  const locked = hasActiveHold || openReport?.ok === 1;
+
   if (hasActiveHold && body.price !== undefined && body.price !== existing.price) {
     throw new ApiError(
       "CONFLICT",
       "Price cannot be changed while a reservation is active.",
+      409
+    );
+  }
+  if (locked && (body.title !== undefined || body.category !== undefined)) {
+    throw new ApiError(
+      "CONFLICT",
+      "Title and category are locked while this listing has an active reservation or open report.",
       409
     );
   }
@@ -437,11 +462,13 @@ listingRoutes.post("/listings/:id/images", async (c) => {
     throw new ApiError("VALIDATION_ERROR", "Image exceeds 5 MB limit.", 400);
   }
 
-  const fullBytes = new Uint8Array(await fullFile.arrayBuffer());
-  const detectedFull = detectImageType(fullBytes);
+  const rawFullBytes = new Uint8Array(await fullFile.arrayBuffer());
+  const detectedFull = detectImageType(rawFullBytes);
   if (!detectedFull) {
     throw new ApiError("VALIDATION_ERROR", "Invalid image content. Upload a real JPG, PNG, or WebP file.", 400);
   }
+  // Strip EXIF/GPS/IPTC metadata segments from JPEG uploads on the server
+  const fullBytes = detectedFull === "image/jpeg" ? stripJpegMetadata(rawFullBytes) : rawFullBytes;
 
   const imageId = newId();
   const ext = detectedFull === "image/png" ? "png" : detectedFull === "image/jpeg" ? "jpg" : "webp";
@@ -452,9 +479,10 @@ listingRoutes.post("/listings/:id/images", async (c) => {
 
   let thumbKey = fullKey;
   if (thumbFile instanceof File && ALLOWED_IMAGE_TYPES.has(thumbFile.type) && thumbFile.size <= MAX_IMAGE_BYTES) {
-    const thumbBytes = new Uint8Array(await thumbFile.arrayBuffer());
-    const detectedThumb = detectImageType(thumbBytes);
+    const rawThumbBytes = new Uint8Array(await thumbFile.arrayBuffer());
+    const detectedThumb = detectImageType(rawThumbBytes);
     if (detectedThumb) {
+      const thumbBytes = detectedThumb === "image/jpeg" ? stripJpegMetadata(rawThumbBytes) : rawThumbBytes;
       const tExt = detectedThumb === "image/png" ? "png" : detectedThumb === "image/jpeg" ? "jpg" : "webp";
       thumbKey = `${user.id}/${listingId}/${imageId}-thumb.${tExt}`;
       await c.env.IMAGES.put(thumbKey, thumbBytes, {
@@ -482,12 +510,41 @@ listingRoutes.post("/listings/:id/images", async (c) => {
   );
 });
 
-/** Local-dev R2 object serving route (production serves via public IMAGE_BASE_URL). */
+/** Local-dev R2 object serving route; returns 404 for hidden/deleted/suspended-seller images. */
 listingRoutes.get("/images/*", async (c) => {
   const key = c.req.path.replace(/^\/api\/images\//, "");
   if (!key || key.includes("..")) {
     throw new ApiError("BAD_REQUEST", "Invalid image path.", 400);
   }
+
+  const viewer = await getSessionUser(c);
+  const ownerRow = await c.env.DB.prepare(
+    `SELECT l.seller_id, l.status, l.deleted_at, u.status AS seller_status
+     FROM listing_images li
+     INNER JOIN listings l ON l.id = li.listing_id
+     INNER JOIN users u ON u.id = l.seller_id
+     WHERE li.object_key = ? OR li.thumb_key = ?
+     LIMIT 1`
+  )
+    .bind(key, key)
+    .first<{
+      seller_id: string;
+      status: string;
+      deleted_at: number | null;
+      seller_status: string;
+    }>();
+
+  if (ownerRow) {
+    const isOwner = viewer != null && ownerRow.seller_id === viewer.id;
+    const isAdmin = viewer != null && isAdminUser(viewer, c.env);
+    if (ownerRow.deleted_at != null) {
+      throw new ApiError("NOT_FOUND", "Image not found.", 404);
+    }
+    if (!isOwner && !isAdmin && (ownerRow.status === "paused" || ownerRow.seller_status !== "active")) {
+      throw new ApiError("NOT_FOUND", "Image not found.", 404);
+    }
+  }
+
   const obj = await c.env.IMAGES.get(key);
   if (!obj) {
     throw new ApiError("NOT_FOUND", "Image not found.", 404);

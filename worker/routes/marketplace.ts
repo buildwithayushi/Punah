@@ -589,26 +589,52 @@ marketplaceRoutes.post("/listings/:id/sold", async (c) => {
     throw new ApiError("FORBIDDEN", "Only the seller can mark this listing sold.", 403);
   }
 
-  const buyerId = body.buyerId ?? listing.reserved_by ?? null;
+  // Rule: mark sold ONLY to a buyer with an ACCEPTED reservation, OR sold outside SpotDeal (buyerId null -> no reviews)
+  let verifiedBuyerId: string | null = null;
+  if (body.buyerId) {
+    const accepted = await c.env.DB.prepare(
+      `SELECT buyer_id FROM reservations
+       WHERE listing_id = ? AND buyer_id = ? AND status = 'active' AND accepted_at IS NOT NULL
+       LIMIT 1`
+    )
+      .bind(listingId, body.buyerId)
+      .first<{ buyer_id: string }>();
+    if (!accepted) {
+      return c.json(
+        {
+          ok: false,
+          code: "NO_ACCEPTED_RESERVATION",
+          message: "You can only mark sold to a buyer with an accepted reservation, or sell outside SpotDeal.",
+        },
+        409
+      );
+    }
+    verifiedBuyerId = accepted.buyer_id;
+  }
+
   await c.env.DB.batch([
     c.env.DB.prepare(
       "UPDATE listings SET status = 'sold', sold_to = ?, reserved_by = NULL, reserved_until = NULL, updated_at = ? WHERE id = ?"
-    ).bind(buyerId, now, listingId),
+    ).bind(verifiedBuyerId, now, listingId),
     c.env.DB.prepare(
-      "UPDATE reservations SET status = 'completed', updated_at = ? WHERE listing_id = ? AND status = 'active'"
-    ).bind(now, listingId),
+      "UPDATE reservations SET status = ?, updated_at = ? WHERE listing_id = ? AND status = 'active'"
+    ).bind(verifiedBuyerId ? "completed" : "cancelled", now, listingId),
   ]);
 
-  if (buyerId) {
+  if (verifiedBuyerId) {
     await c.env.DB.prepare(
       `INSERT INTO notifications (id, user_id, type, title, body, link_path, is_read, created_at)
        VALUES (?, ?, 'sold', ?, ?, ?, 0, ?)`
     )
-      .bind(newId(), buyerId, "Deal completed!", `"${listing.title}" was marked sold to you. Leave a review!`, `/listing/${listingId}`, now)
+      .bind(newId(), verifiedBuyerId, "Deal completed!", `"${listing.title}" was marked sold to you. Confirm receipt to leave a review!`, `/listing/${listingId}`, now)
       .run();
   }
 
-  return c.json({ ok: true, message: "Marked as sold." });
+  return c.json({
+    ok: true,
+    soldOutside: verifiedBuyerId === null,
+    message: verifiedBuyerId ? "Marked as sold." : "Marked as sold outside SpotDeal.",
+  });
 });
 
 marketplaceRoutes.post("/listings/:id/confirm-received", async (c) => {

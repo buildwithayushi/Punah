@@ -3,6 +3,7 @@ import type { AppVariables, Env } from "./types";
 import { checkD1Health } from "./lib/db";
 import { ApiError, jsonError } from "./lib/errors";
 import { verifySameOrigin } from "./lib/session";
+import { checkRateLimit } from "./lib/rateLimit";
 import { authRoutes } from "./routes/auth";
 import { listingRoutes } from "./routes/listings";
 import { marketplaceRoutes } from "./routes/marketplace";
@@ -41,9 +42,24 @@ app.use("/api/*", async (c, next) => {
   );
 });
 
-// Same-origin CSRF check on state-changing API routes
+// Same-origin CSRF check & per-IP/session rate limits on write APIs and login
 app.use("/api/*", async (c, next) => {
   verifySameOrigin(c);
+
+  const method = c.req.method.toUpperCase();
+  const isWrite = method === "POST" || method === "PUT" || method === "PATCH" || method === "DELETE";
+  const isLogin = c.req.path.startsWith("/api/auth/google");
+
+  if (isWrite || isLogin) {
+    const ip = c.req.header("CF-Connecting-IP") || c.req.header("X-Forwarded-For") || "local";
+    const limit = isLogin ? 15 : 40;
+    const rl = checkRateLimit(`${isLogin ? "login" : "write"}:ip:${ip}`, limit, 60_000);
+    if (!rl.allowed) {
+      c.header("Retry-After", String(rl.retryAfterSec));
+      return jsonError(c, "RATE_LIMITED", "Too many requests. Please slow down and try again.", 429);
+    }
+  }
+
   await next();
 });
 
