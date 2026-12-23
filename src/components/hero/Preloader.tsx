@@ -19,9 +19,9 @@ function shouldForceReplay(): boolean {
 }
 
 /**
- * Mintt-inspired minimal elastic 2D geometric intro (<1.2s total).
- * A glowing slate-blue pin bounces in with spring physics, expands into a
- * sleek hairline badge revealing the SpotDeal wordmark, and cross-fades out.
+ * Mintt + Marketplace Lottie style 2D geometric SVG preloader (<1.1s total).
+ * A minimal shopping-bag/price-tag outline draws in cleanly with elastic
+ * spring physics, snaps into the SpotDeal wordmark, and smoothly fades out.
  */
 export function Preloader({ onComplete }: PreloaderProps) {
   const reduced = usePrefersReducedMotion();
@@ -50,7 +50,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
       onComplete();
       return;
     }
-    const timer = window.setTimeout(finish, 1120);
+    const timer = window.setTimeout(finish, 1020);
     return () => window.clearTimeout(timer);
   }, [visible, finish, onComplete]);
 
@@ -70,82 +70,106 @@ export function Preloader({ onComplete }: PreloaderProps) {
     <AnimatePresence>
       {visible && (
         <motion.div
-          key="mintt-preloader"
+          key="spotdeal-preloader"
           initial={{ opacity: 1 }}
           exit={{
             opacity: 0,
-            transition: { duration: 0.36, ease: [0.22, 1, 0.36, 1] },
+            transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
           }}
           onClick={finish}
           role="dialog"
           aria-live="polite"
           aria-label="SpotDeal brand intro"
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#040915] cursor-pointer select-none overflow-hidden"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#09090B] cursor-pointer select-none overflow-hidden"
         >
-          {/* Ambient studio glow */}
+          {/* Subtle emerald ambient glow behind mark */}
           <motion.div
             aria-hidden="true"
-            initial={{ scale: 0.6, opacity: 0 }}
-            animate={{ scale: 1.15, opacity: 0.45 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none absolute h-72 w-72 rounded-full bg-[#375B87] blur-[110px]"
+            initial={{ scale: 0.5, opacity: 0 }}
+            animate={{ scale: 1.1, opacity: 0.22 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute h-56 w-56 rounded-full bg-[#10B981] blur-[100px]"
           />
 
-          <div className="relative z-10 flex items-center gap-3.5">
-            {/* Elastic bouncing slate-blue pin dot */}
+          <motion.div
+            layout
+            className="relative z-10 flex items-center gap-3.5"
+            transition={{ type: "spring", stiffness: 360, damping: 26 }}
+          >
+            {/* Minimal geometric shopping-bag + price-tag SVG draw-in */}
             <motion.svg
-              viewBox="0 0 36 36"
+              viewBox="0 0 40 40"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
               aria-hidden="true"
-              initial={{ scale: 0, y: -28, rotate: -14 }}
-              animate={{ scale: 1, y: 0, rotate: 0 }}
+              initial={{ scale: 0.72, opacity: 0, rotate: -8 }}
+              animate={{ scale: 1, opacity: 1, rotate: 0 }}
               transition={{
                 type: "spring",
                 stiffness: 420,
-                damping: 18,
-                mass: 0.8,
+                damping: 20,
+                mass: 0.7,
               }}
-              className="h-11 w-11 shrink-0 drop-shadow-[0_0_22px_rgba(55,91,135,0.85)]"
+              className="h-12 w-12 shrink-0"
             >
-              <rect
-                width="36"
-                height="36"
-                rx="11"
-                fill="url(#minttPinGrad)"
-                stroke="rgba(226,232,240,0.28)"
-                strokeWidth="1"
+              {/* Bag / tag body outline draws in */}
+              <motion.path
+                d="M11 13.5H29L31.5 32.5C31.7 33.9 30.6 35 29.2 35H10.8C9.4 35 8.3 33.9 8.5 32.5L11 13.5Z"
+                stroke="#FAFAFA"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray="100"
+                initial={{ strokeDashoffset: 100 }}
+                animate={{ strokeDashoffset: 0 }}
+                transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
               />
-              <path
-                d="M18 8.5C14.13 8.5 11 11.63 11 15.5C11 20.75 18 27 18 27C18 27 25 20.75 25 15.5C25 11.63 21.87 8.5 18 8.5Z"
-                fill="#040915"
+              {/* Bag handle */}
+              <motion.path
+                d="M15.5 13.5V10.5C15.5 8.01 17.51 6 20 6C22.49 6 24.5 8.01 24.5 10.5V13.5"
+                stroke="#FAFAFA"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeDasharray="40"
+                initial={{ strokeDashoffset: 40 }}
+                animate={{ strokeDashoffset: 0 }}
+                transition={{ duration: 0.36, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
               />
-              <circle cx="18" cy="15.2" r="2.8" fill="#E2E8F0" />
-              <defs>
-                <linearGradient id="minttPinGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#375B87" />
-                  <stop offset="1" stopColor="#24395B" />
-                </linearGradient>
-              </defs>
+              {/* Price-tag mint dot snaps in */}
+              <motion.circle
+                cx="20"
+                cy="24.5"
+                r="3.2"
+                fill="#10B981"
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{
+                  type: "spring",
+                  stiffness: 520,
+                  damping: 16,
+                  delay: 0.32,
+                }}
+              />
             </motion.svg>
 
-            {/* Wordmark mask reveal */}
+            {/* Wordmark snaps in from mask */}
             <div className="overflow-hidden">
               <motion.span
-                initial={{ x: -24, opacity: 0 }}
+                initial={{ x: -20, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 transition={{
-                  delay: 0.24,
-                  duration: 0.48,
-                  ease: [0.22, 1, 0.36, 1],
+                  type: "spring",
+                  stiffness: 380,
+                  damping: 26,
+                  delay: 0.28,
                 }}
                 className="inline-flex items-baseline font-display text-3xl sm:text-4xl font-bold tracking-[-0.04em]"
               >
-                <span className="text-[#A7B6CB]">{BRAND.prefix}</span>
-                <span className="text-[#E2E8F0]">{BRAND.suffix}</span>
+                <span className="text-[#FAFAFA]">{BRAND.prefix}</span>
+                <span className="text-[#10B981]">{BRAND.suffix}</span>
               </motion.span>
             </div>
-          </div>
+          </motion.div>
 
           {/* Subtle Skip button */}
           <button
@@ -154,7 +178,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
               e.stopPropagation();
               finish();
             }}
-            className="absolute bottom-8 rounded-full border border-white/15 bg-[#0D1526]/75 px-4 py-1.5 text-xs font-medium text-[#A7B6CB] backdrop-blur-md transition-colors hover:border-[#375B87] hover:text-[#E2E8F0]"
+            className="absolute bottom-8 rounded-full border border-white/[0.1] bg-[#121215] px-4 py-1.5 text-xs font-medium text-[#A1A1AA] transition-colors hover:border-white/25 hover:text-[#FAFAFA]"
           >
             Skip
           </button>

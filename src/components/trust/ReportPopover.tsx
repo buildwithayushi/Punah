@@ -132,15 +132,15 @@ export function ReportPopover({ reduced }: ReportPopoverProps) {
               >
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="flex items-center gap-2.5">
-                    <Bell className="h-4 w-4 text-[#ffd23f]" aria-hidden="true" />
+                    <Bell className="h-4 w-4 text-[#10B981]" aria-hidden="true" />
                     <div>
                       <h5
                         id="report-dialog-title"
-                        className="font-display text-base font-bold text-[#f4efe6]"
+                        className="font-display text-base font-bold text-[#FAFAFA]"
                       >
                         Report this listing
                       </h5>
-                      <p className="text-xs text-[#b9ad9f]">
+                      <p className="text-xs text-[#A1A1AA]">
                         UI demo only — press Esc to close
                       </p>
                     </div>
@@ -149,7 +149,7 @@ export function ReportPopover({ reduced }: ReportPopoverProps) {
                     type="button"
                     onClick={closePopover}
                     aria-label="Close report dialog"
-                    className="rounded-lg p-1.5 text-[#b9ad9f] hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd23f]"
+                    className="rounded-lg p-1.5 text-[#A1A1AA] hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -160,9 +160,9 @@ export function ReportPopover({ reduced }: ReportPopoverProps) {
                     initial={reduced ? false : { scale: 0.92, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ type: "spring", stiffness: 320, damping: 20 }}
-                    className="flex items-center gap-3 rounded-lg border-2 border-[#2ecc5f]/50 bg-[#13261b] px-4 py-3 text-sm text-[#eef4f8]"
+                    className="flex items-center gap-3 rounded-lg border-2 border-[#10B981]/50 bg-[#13261b] px-4 py-3 text-sm text-[#eef4f8]"
                   >
-                    <CheckCircle2 className="h-5 w-5 shrink-0 text-[#2ecc5f]" />
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-[#10B981]" />
                     <span>Thanks. Our moderators will review this.</span>
                   </motion.div>
                 ) : (
@@ -176,8 +176,8 @@ export function ReportPopover({ reduced }: ReportPopoverProps) {
                             key={reason}
                             className={`flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg border-2 px-3 py-2 text-xs font-medium transition-colors ${
                               active
-                                ? "border-[#ffd23f] bg-[#2a1d14] text-[#f4efe6]"
-                                : "border-[#5b4630] bg-[#0b0a12]/70 text-[#b9ad9f] hover:border-[#9b6a3a]"
+                                ? "border-[#10B981] bg-[#2a1d14] text-[#FAFAFA]"
+                                : "border-[rgba(255,255,255,0.08)] bg-[#09090B]/70 text-[#A1A1AA] hover:border-[#9b6a3a]"
                             }`}
                           >
                             <input
@@ -186,7 +186,7 @@ export function ReportPopover({ reduced }: ReportPopoverProps) {
                               value={reason}
                               checked={active}
                               onChange={() => setSelectedReason(reason)}
-                              className="accent-[#ffd23f]"
+                              className="accent-[#10B981]"
                             />
                             {reason}
                           </label>
@@ -219,20 +219,20 @@ export function ReportPopover({ reduced }: ReportPopoverProps) {
   return (
     <div className="relative mx-auto max-w-xl">
       {/* Mini Wooden Listing Notice Card */}
-      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border-2 border-[#7c5e3f] bg-gradient-to-b from-[#2b1f1a] to-[#17141d] p-4 sm:p-5 shadow-[inset_0_2px_0_rgba(255,224,182,0.16)]">
+      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border-2 border-[#7c5e3f] bg-gradient-to-b from-[#2b1f1a] to-[#121215] p-4 sm:p-5 shadow-[inset_0_2px_0_rgba(255,224,182,0.16)]">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-[#9b6a3a] bg-[#0b0a12] text-[#ff8a2b]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-[#9b6a3a] bg-[#09090B] text-[#10B981]">
             <Speaker className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <p className="font-pixel text-xs uppercase tracking-[0.06em] text-[#ffd23f]">
+            <p className="font-pixel text-xs uppercase tracking-[0.06em] text-[#10B981]">
               Safety System Demo
             </p>
-            <h4 className="truncate font-display text-base font-bold text-[#f4efe6]">
+            <h4 className="truncate font-display text-base font-bold text-[#FAFAFA]">
               {REPORT_DEMO_LISTING.title} · {REPORT_DEMO_LISTING.price}
             </h4>
-            <p className="flex items-center gap-1 text-xs text-[#b9ad9f]">
-              <MapPin className="h-3 w-3 text-[#ff8a2b]" aria-hidden="true" />
+            <p className="flex items-center gap-1 text-xs text-[#A1A1AA]">
+              <MapPin className="h-3 w-3 text-[#10B981]" aria-hidden="true" />
               {REPORT_DEMO_LISTING.seller} · {REPORT_DEMO_LISTING.hostelName}
             </p>
           </div>
@@ -244,7 +244,7 @@ export function ReportPopover({ reduced }: ReportPopoverProps) {
           onClick={handleOpen}
           aria-expanded={open}
           aria-haspopup="dialog"
-          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-lg border-2 border-[#d9534f]/60 bg-[#4a1f2b] px-4 py-2 font-pixel text-xs font-semibold text-[#f4efe6] transition-colors hover:border-[#ff6f91] hover:bg-[#5e2432] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd23f]"
+          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-lg border-2 border-[#d9534f]/60 bg-[#4a1f2b] px-4 py-2 font-pixel text-xs font-semibold text-[#FAFAFA] transition-colors hover:border-[#ff6f91] hover:bg-[#5e2432] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]"
         >
           <Flag className="h-3.5 w-3.5" aria-hidden="true" />
           Report

@@ -38,7 +38,7 @@ export function ProductCardMini({
 
       <h3
         className={cn(
-          "mt-3 font-display text-base sm:text-lg font-bold leading-snug text-[#F5F5F7] truncate",
+          "mt-3 font-display text-base sm:text-lg font-bold leading-snug text-[#FAFAFA] truncate",
           isSold && "line-through text-[#9CA3AF]"
         )}
       >
@@ -49,7 +49,7 @@ export function ProductCardMini({
         <span
           className={cn(
             "font-display text-xl font-bold",
-            isSold ? "text-[#71717A]" : "text-[#F5F5F7]"
+            isSold ? "text-[#71717A]" : "text-[#FAFAFA]"
           )}
         >
           {product.price}
@@ -60,7 +60,7 @@ export function ProductCardMini({
       </div>
 
       <div className="mt-3 flex items-center gap-1.5 text-[11px] text-[#A1A1AA] border-t border-white/[0.06] pt-2.5 min-w-0">
-        <MapPin className="h-3 w-3 shrink-0 text-[#FF7A18]" />
+        <MapPin className="h-3 w-3 shrink-0 text-[#10B981]" />
         <span className="truncate">
           {product.sellerName} · {product.hostel}
         </span>

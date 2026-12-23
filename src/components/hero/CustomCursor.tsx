@@ -2,13 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
 
 /**
- * Landing-page-only custom cursor for fine pointers (desktop mouse/trackpad).
- * - Hides the native OS pointer on the landing page wrapper while keeping it
- *   on text inputs, textareas, and selects.
- * - 6px dot tracks the pointer with zero lag via direct translate3d.
- * - 28px ring follows tightly (lerp 0.34 per frame, ~0.12s catch-up).
- * - On interactive elements, the ring becomes a subtle thin 34px outline with
- *   no fill so hovered text always stays readable.
+ * Minimal crisp monochrome + emerald cursor for fine pointers on the landing page.
  */
 export function CustomCursor() {
   const reduced = usePrefersReducedMotion();
@@ -33,7 +27,6 @@ export function CustomCursor() {
   useEffect(() => {
     if (!enabled) return;
 
-    // Add landing-cursor class on document.body while LandingPage is mounted
     document.body.classList.add("landing-custom-cursor");
 
     const target = { x: -100, y: -100 };
@@ -53,13 +46,13 @@ export function CustomCursor() {
           if (isHovering) {
             ringRef.current.style.width = "36px";
             ringRef.current.style.height = "36px";
-            ringRef.current.style.borderColor = "rgba(56, 189, 248, 0.72)";
-            ringRef.current.style.backgroundColor = "transparent";
+            ringRef.current.style.borderColor = "rgba(16, 185, 129, 0.7)";
+            ringRef.current.style.backgroundColor = "rgba(16, 185, 129, 0.06)";
           } else {
-            ringRef.current.style.width = "28px";
-            ringRef.current.style.height = "28px";
-            ringRef.current.style.borderColor = "rgba(125, 211, 252, 0.58)";
-            ringRef.current.style.backgroundColor = "rgba(56, 189, 248, 0.06)";
+            ringRef.current.style.width = "26px";
+            ringRef.current.style.height = "26px";
+            ringRef.current.style.borderColor = "rgba(250, 250, 250, 0.28)";
+            ringRef.current.style.backgroundColor = "transparent";
           }
         }
       }
@@ -81,9 +74,7 @@ export function CustomCursor() {
     };
 
     const onScroll = () => {
-      if (isVisible) {
-        updateHoverState(target.x, target.y);
-      }
+      if (isVisible) updateHoverState(target.x, target.y);
     };
 
     const onLeave = () => {
@@ -99,7 +90,6 @@ export function CustomCursor() {
     };
 
     const animate = () => {
-      // Fast, tight easing (~0.12s catch-up, minimal lag behind real pointer)
       ring.x += (target.x - ring.x) * 0.34;
       ring.y += (target.y - ring.y) * 0.34;
       if (ringRef.current) {
@@ -133,15 +123,13 @@ export function CustomCursor() {
         visible ? "opacity-100" : "opacity-0"
       }`}
     >
-      {/* 28px trailing frosted outline ring */}
       <div
         ref={ringRef}
-        className="fixed left-0 top-0 h-[28px] w-[28px] rounded-full border border-[#7dd3fc]/60 bg-[#38bdf8]/[0.06] transition-[width,height,border-color,background-color] duration-150 will-change-transform"
+        className="fixed left-0 top-0 h-[26px] w-[26px] rounded-full border border-[#FAFAFA]/28 transition-[width,height,border-color,background-color] duration-150 will-change-transform"
       />
-      {/* 6px exact-position ice dot */}
       <div
         ref={dotRef}
-        className="fixed left-0 top-0 h-[6px] w-[6px] rounded-full bg-[#e0f2fe] shadow-[0_0_10px_#38bdf8] will-change-transform"
+        className="fixed left-0 top-0 h-[5px] w-[5px] rounded-full bg-[#FAFAFA] will-change-transform"
       />
     </div>
   );

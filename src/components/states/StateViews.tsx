@@ -42,7 +42,7 @@ export function EmptyState({
       <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-[#ff9f43]/35 bg-[#ff9f43]/15 text-[#fde68a]">
         <Inbox className="h-6 w-6" aria-hidden="true" />
       </div>
-      <h3 className="font-display text-xl font-bold text-[#f5f5f7]">{title}</h3>
+      <h3 className="font-display text-xl font-bold text-[#FAFAFA]">{title}</h3>
       <p className="mx-auto mt-2 max-w-md text-sm text-[#a1a1aa]">{description}</p>
       {actionLabel && onAction && (
         <Button variant="gradient" size="sm" onClick={onAction} className="mt-5 rounded-full">
@@ -68,7 +68,7 @@ export function ErrorState({
       <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ef4444]/15 text-[#f87171]">
         <AlertTriangle className="h-6 w-6" aria-hidden="true" />
       </div>
-      <h3 className="font-display text-lg font-bold text-[#f5f5f7]">
+      <h3 className="font-display text-lg font-bold text-[#FAFAFA]">
         Could not load data
       </h3>
       <p className="mx-auto mt-1.5 max-w-md text-sm text-[#fca5a5]">{message}</p>

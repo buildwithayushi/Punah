@@ -366,7 +366,7 @@ export function ListingDetailPage() {
           {/* Left: Gallery & Description */}
           <div className="lg:col-span-7 space-y-6">
             <div className="space-y-3">
-              <div className="relative h-72 sm:h-96 overflow-hidden rounded-3xl border border-white/10">
+              <div className="relative h-72 sm:h-96 overflow-hidden rounded-3xl border border-white/[0.08]">
                 <CategoryIllustration
                   category={listing.category}
                   imageUrl={activeImageUrl}
@@ -388,7 +388,7 @@ export function ListingDetailPage() {
                       className={cn(
                         "h-16 w-16 shrink-0 overflow-hidden rounded-xl border transition-colors",
                         idx === activeImage
-                          ? "border-[#7c3aed]"
+                          ? "border-[#10B981]"
                           : "border-white/12 hover:border-white/30"
                       )}
                     >
@@ -399,9 +399,9 @@ export function ListingDetailPage() {
               )}
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-[#0D1526]/82 p-6 backdrop-blur-md">
+            <div className="rounded-2xl border border-white/[0.08] bg-[#121215]/82 p-6 backdrop-blur-md">
               <div className="flex flex-wrap items-center gap-2 text-xs text-[#a1a1aa]">
-                <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5">
+                <span className="rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-0.5">
                   {listing.category}
                 </span>
                 <span>•</span>
@@ -410,7 +410,7 @@ export function ListingDetailPage() {
                 <span>Posted {listing.postedLabel}</span>
               </div>
 
-              <h1 className="mt-3 font-display text-2xl sm:text-3xl font-bold text-[#f5f5f7]">
+              <h1 className="mt-3 font-display text-2xl sm:text-3xl font-bold text-[#FAFAFA]">
                 {listing.title}
               </h1>
 
@@ -418,8 +418,8 @@ export function ListingDetailPage() {
                 {listing.description}
               </p>
 
-              <div className="mt-5 flex items-center gap-2 text-sm text-[#E2E8F0] border-t border-white/[0.08] pt-4">
-                <MapPin className="h-4 w-4 text-[#A7B6CB]" />
+              <div className="mt-5 flex items-center gap-2 text-sm text-[#FAFAFA] border-t border-white/[0.08] pt-4">
+                <MapPin className="h-4 w-4 text-[#A1A1AA]" />
                 <span>Pickup: {listing.pickupPoint}</span>
               </div>
             </div>
@@ -427,14 +427,14 @@ export function ListingDetailPage() {
 
           {/* Right: Price, Actions, Seller, Safety */}
           <div className="lg:col-span-5 space-y-5">
-            <div className="rounded-2xl border border-white/10 bg-[#0D1526]/88 p-6 backdrop-blur-xl">
+            <div className="rounded-2xl border border-white/[0.08] bg-[#121215]/88 p-6 backdrop-blur-xl">
               {isOwner && (
-                <div className="mb-4 rounded-xl border border-[#375B87]/50 bg-[#24395B]/30 px-3.5 py-2.5">
-                  <p className="text-xs font-semibold text-[#A7B6CB]">
+                <div className="mb-4 rounded-xl border border-[#10B981]/50 bg-[#059669]/30 px-3.5 py-2.5">
+                  <p className="text-xs font-semibold text-[#A1A1AA]">
                     This is your listing
                   </p>
                   {stats && (
-                    <p className="mt-0.5 text-[11px] text-[#9B9FAB]">
+                    <p className="mt-0.5 text-[11px] text-[#A1A1AA]">
                       {stats.savedCount} saved · {stats.enquiriesCount} enquiries
                     </p>
                   )}
@@ -442,7 +442,7 @@ export function ListingDetailPage() {
               )}
 
               <div className="flex items-baseline gap-3">
-                <span className="font-display text-4xl font-bold text-[#f5f5f7]">
+                <span className="font-display text-4xl font-bold text-[#FAFAFA]">
                   ₹{listing.price}
                 </span>
                 {listing.originalPrice && (
@@ -628,7 +628,7 @@ export function ListingDetailPage() {
                 >
                   <Heart
                     className={`h-3.5 w-3.5 ${
-                      isSaved ? "fill-[#ff7a18] text-[#ff7a18]" : ""
+                      isSaved ? "fill-[#10B981] text-[#10B981]" : ""
                     }`}
                   />
                   {isSaved ? "Saved" : "Save"}
@@ -680,9 +680,9 @@ export function ListingDetailPage() {
 
               {/* Report panel */}
               {reportOpen && !isOwner && (
-                <div className="mt-3 rounded-xl border border-white/12 bg-[#0a0a0f]/80 p-3">
+                <div className="mt-3 rounded-xl border border-white/12 bg-[#09090B]/80 p-3">
                   <div className="mb-2 flex items-center justify-between">
-                    <p className="text-xs font-semibold text-[#f5f5f7]">
+                    <p className="text-xs font-semibold text-[#FAFAFA]">
                       Report this listing
                     </p>
                     <button
@@ -711,9 +711,9 @@ export function ListingDetailPage() {
 
               {/* Review panel */}
               {reviewOpen && !isOwner && (
-                <div className="mt-3 rounded-xl border border-white/12 bg-[#0a0a0f]/80 p-3">
+                <div className="mt-3 rounded-xl border border-white/12 bg-[#09090B]/80 p-3">
                   <div className="mb-2 flex items-center justify-between">
-                    <p className="text-xs font-semibold text-[#f5f5f7]">
+                    <p className="text-xs font-semibold text-[#FAFAFA]">
                       Rate this seller
                     </p>
                     <button
@@ -749,7 +749,7 @@ export function ListingDetailPage() {
                     value={reviewBody}
                     onChange={(e) => setReviewBody(e.target.value)}
                     placeholder="How was the deal?"
-                    className="w-full rounded-lg border border-white/12 bg-[#12121a] p-2.5 text-xs text-[#f5f5f7]"
+                    className="w-full rounded-lg border border-white/12 bg-[#121215] p-2.5 text-xs text-[#FAFAFA]"
                   />
                   <Button
                     variant="gradient"
@@ -766,9 +766,9 @@ export function ListingDetailPage() {
 
             {/* Owner edit form */}
             {isOwner && editing && (
-              <div className="rounded-2xl border border-white/10 bg-[#0D1526]/90 p-5 space-y-3 backdrop-blur-md">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#121215]/90 p-5 space-y-3 backdrop-blur-md">
                 <div className="flex items-center justify-between">
-                  <p className="font-display text-base font-bold text-[#f5f5f7]">
+                  <p className="font-display text-base font-bold text-[#FAFAFA]">
                     Edit listing
                   </p>
                   <button
@@ -784,21 +784,21 @@ export function ListingDetailPage() {
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
                   aria-label="Title"
-                  className="h-10 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3 text-sm text-[#f5f5f7]"
+                  className="h-10 w-full rounded-xl border border-white/12 bg-[#09090B] px-3 text-sm text-[#FAFAFA]"
                 />
                 <textarea
                   rows={3}
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
                   aria-label="Description"
-                  className="w-full rounded-xl border border-white/12 bg-[#0a0a0f] p-3 text-sm text-[#f5f5f7]"
+                  className="w-full rounded-xl border border-white/12 bg-[#09090B] p-3 text-sm text-[#FAFAFA]"
                 />
                 <div className="grid grid-cols-2 gap-3">
                   <select
                     value={editCategory}
                     onChange={(e) => setEditCategory(e.target.value)}
                     aria-label="Category"
-                    className="h-10 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-2.5 text-xs text-[#f5f5f7]"
+                    className="h-10 w-full rounded-xl border border-white/12 bg-[#09090B] px-2.5 text-xs text-[#FAFAFA]"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -810,7 +810,7 @@ export function ListingDetailPage() {
                     value={editCondition}
                     onChange={(e) => setEditCondition(e.target.value as ItemCondition)}
                     aria-label="Condition"
-                    className="h-10 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-2.5 text-xs text-[#f5f5f7]"
+                    className="h-10 w-full rounded-xl border border-white/12 bg-[#09090B] px-2.5 text-xs text-[#FAFAFA]"
                   >
                     {CONDITIONS.map((c) => (
                       <option key={c} value={c}>
@@ -825,13 +825,13 @@ export function ListingDetailPage() {
                     value={editPrice}
                     onChange={(e) => setEditPrice(e.target.value)}
                     aria-label="Price"
-                    className="h-10 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3 text-sm text-[#f5f5f7]"
+                    className="h-10 w-full rounded-xl border border-white/12 bg-[#09090B] px-3 text-sm text-[#FAFAFA]"
                   />
                   <select
                     value={editPickup}
                     onChange={(e) => setEditPickup(e.target.value)}
                     aria-label="Pickup point"
-                    className="h-10 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-2.5 text-xs text-[#f5f5f7]"
+                    className="h-10 w-full rounded-xl border border-white/12 bg-[#09090B] px-2.5 text-xs text-[#FAFAFA]"
                   >
                     {pickupOptions.map((p) => (
                       <option key={p} value={p}>
@@ -853,9 +853,9 @@ export function ListingDetailPage() {
             )}
 
             {/* Seller Card */}
-            <div className="rounded-2xl border border-white/10 bg-[#0D1526]/82 p-5 backdrop-blur-md">
+            <div className="rounded-2xl border border-white/[0.08] bg-[#121215]/82 p-5 backdrop-blur-md">
               <div className="flex items-center gap-3.5">
-                <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#375B87] to-[#24395B] font-display text-sm font-bold text-[#E2E8F0]">
+                <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#10B981] to-[#059669] font-display text-sm font-bold text-[#FAFAFA]">
                   {listing.seller.avatarUrl ? (
                     <img
                       src={listing.seller.avatarUrl}
@@ -869,7 +869,7 @@ export function ListingDetailPage() {
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <p className="truncate font-display text-base font-bold text-[#f5f5f7]">
+                    <p className="truncate font-display text-base font-bold text-[#FAFAFA]">
                       {listing.seller.name}
                       {isOwner ? " (you)" : ""}
                     </p>
@@ -883,7 +883,7 @@ export function ListingDetailPage() {
                   {listing.sellerRatingCount > 0 && (
                     <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-[#a1a1aa]">
                       <Star className="h-3.5 w-3.5 fill-[#ffb020] text-[#ffb020]" />
-                      <span className="font-semibold text-[#f5f5f7]">
+                      <span className="font-semibold text-[#FAFAFA]">
                         {listing.sellerRatingAvg?.toFixed(1)}
                       </span>
                       ({listing.sellerRatingCount} review
@@ -903,8 +903,8 @@ export function ListingDetailPage() {
             </div>
 
             {/* Safety tips */}
-            <div className="rounded-2xl border border-white/[0.08] bg-[#0D1526]/70 p-4 text-xs text-[#9B9FAB] flex items-start gap-2.5">
-              <ShieldAlert className="h-4 w-4 shrink-0 text-[#A7B6CB] mt-0.5" />
+            <div className="rounded-2xl border border-white/[0.08] bg-[#121215]/70 p-4 text-xs text-[#A1A1AA] flex items-start gap-2.5">
+              <ShieldAlert className="h-4 w-4 shrink-0 text-[#A1A1AA] mt-0.5" />
               <p>
                 Meet in public campus spots (Main Gate, Library, Canteen). Check
                 the item before paying. SpotDeal does not guarantee quality or
@@ -917,7 +917,7 @@ export function ListingDetailPage() {
         {/* Similar Items */}
         {similar.length > 0 && (
           <div className="mt-14">
-            <h2 className="font-display text-xl font-bold text-[#f5f5f7] mb-5">
+            <h2 className="font-display text-xl font-bold text-[#FAFAFA] mb-5">
               Similar items
             </h2>
             <div className="grid gap-4 sm:grid-cols-3">
@@ -925,13 +925,13 @@ export function ListingDetailPage() {
                 <Link
                   key={item.id}
                   to={`/listing/${item.id}`}
-                  className="rounded-2xl border border-white/10 bg-[#0D1526]/82 p-4 hover:border-[#375B87]/65 transition-colors"
+                  className="rounded-2xl border border-white/[0.08] bg-[#121215]/82 p-4 hover:border-[#10B981]/65 transition-colors"
                 >
                   <StatusBadge status={item.status} />
-                  <h3 className="mt-3 font-display text-base font-bold text-[#f5f5f7] truncate">
+                  <h3 className="mt-3 font-display text-base font-bold text-[#FAFAFA] truncate">
                     {item.title}
                   </h3>
-                  <p className="mt-1 font-display text-lg font-bold text-[#f5f5f7]">
+                  <p className="mt-1 font-display text-lg font-bold text-[#FAFAFA]">
                     ₹{item.price}
                   </p>
                 </Link>

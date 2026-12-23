@@ -32,13 +32,13 @@ function InfoShell({
           <ArrowLeft className="h-4 w-4" />
           Back to home
         </Link>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#c4b5fd]">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A1A1AA]">
           {eyebrow}
         </p>
-        <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-[#f5f5f7]">
+        <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-[#FAFAFA]">
           {title}
         </h1>
-        <div className="mt-6 space-y-5 rounded-2xl border border-white/10 bg-[#12121a]/80 p-6 sm:p-8 text-sm sm:text-base leading-relaxed text-[#d4d4d8]">
+        <div className="mt-6 space-y-5 rounded-2xl border border-white/10 bg-[#121215]/80 p-6 sm:p-8 text-sm sm:text-base leading-relaxed text-[#d4d4d8]">
           {children}
         </div>
       </div>
@@ -69,7 +69,7 @@ export function AboutPage() {
         </p>
         <div className="flex flex-col sm:flex-row sm:items-center gap-5">
           {/* Easy photo swap: add /src/assets/ayushi.jpg and it displays automatically */}
-          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-[#7c3aed] to-[#ff7a18] p-[2px]">
+          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-[#10B981] to-[#10B981] p-[2px]">
             {!imgError ? (
               <img
                 src="/src/assets/ayushi.jpg"
@@ -78,14 +78,14 @@ export function AboutPage() {
                 className="h-full w-full rounded-full object-cover"
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center rounded-full bg-[#0a0a0f] font-display text-xl font-bold text-[#f5f5f7]">
+              <div className="flex h-full w-full items-center justify-center rounded-full bg-[#09090B] font-display text-xl font-bold text-[#FAFAFA]">
                 {DEVELOPER.initials}
               </div>
             )}
           </div>
 
           <div className="space-y-1.5">
-            <h2 className="font-display text-xl font-bold text-[#f5f5f7]">
+            <h2 className="font-display text-xl font-bold text-[#FAFAFA]">
               {DEVELOPER.name}
             </h2>
             <p className="text-sm text-[#a1a1aa]">{DEVELOPER.role}</p>
@@ -95,7 +95,7 @@ export function AboutPage() {
                 href={DEVELOPER.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#0a0a0f] px-3 py-1.5 text-xs font-medium text-[#e4e4e7] hover:border-white/25 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#09090B] px-3 py-1.5 text-xs font-medium text-[#e4e4e7] hover:border-white/25 hover:text-white"
               >
                 <Github className="h-3.5 w-3.5" />
                 GitHub
@@ -104,7 +104,7 @@ export function AboutPage() {
                 href={DEVELOPER.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#0a0a0f] px-3 py-1.5 text-xs font-medium text-[#e4e4e7] hover:border-white/25 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#09090B] px-3 py-1.5 text-xs font-medium text-[#e4e4e7] hover:border-white/25 hover:text-white"
               >
                 <Linkedin className="h-3.5 w-3.5" />
                 LinkedIn
@@ -113,7 +113,7 @@ export function AboutPage() {
                 href={DEVELOPER.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#0a0a0f] px-3 py-1.5 text-xs font-medium text-[#e4e4e7] hover:border-white/25 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#09090B] px-3 py-1.5 text-xs font-medium text-[#e4e4e7] hover:border-white/25 hover:text-white"
               >
                 <Instagram className="h-3.5 w-3.5" />
                 Instagram
@@ -164,25 +164,25 @@ export function ContactPage() {
           href={DEVELOPER.linkedin}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#0a0a0f] px-3.5 py-2 text-xs font-medium text-[#e4e4e7] hover:border-white/25"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#09090B] px-3.5 py-2 text-xs font-medium text-[#e4e4e7] hover:border-white/25"
         >
-          <Linkedin className="h-4 w-4 text-[#c4b5fd]" />
+          <Linkedin className="h-4 w-4 text-[#A1A1AA]" />
           LinkedIn
         </a>
         <a
           href={DEVELOPER.instagram}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#0a0a0f] px-3.5 py-2 text-xs font-medium text-[#e4e4e7] hover:border-white/25"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#09090B] px-3.5 py-2 text-xs font-medium text-[#e4e4e7] hover:border-white/25"
         >
-          <Instagram className="h-4 w-4 text-[#ff7a18]" />
+          <Instagram className="h-4 w-4 text-[#10B981]" />
           Instagram
         </a>
         <a
           href={DEVELOPER.github}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#0a0a0f] px-3.5 py-2 text-xs font-medium text-[#e4e4e7] hover:border-white/25"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#09090B] px-3.5 py-2 text-xs font-medium text-[#e4e4e7] hover:border-white/25"
         >
           <Github className="h-4 w-4 text-[#e4e4e7]" />
           GitHub
@@ -191,7 +191,7 @@ export function ContactPage() {
 
       {/* UI-only Message Form */}
       <div className="mt-6 border-t border-white/[0.08] pt-6">
-        <h2 className="font-display text-lg font-bold text-[#f5f5f7] mb-3">
+        <h2 className="font-display text-lg font-bold text-[#FAFAFA] mb-3">
           Send a quick note
         </h2>
         {sent ? (
@@ -208,7 +208,7 @@ export function ContactPage() {
               onChange={(e) => setName(e.target.value)}
               placeholder="Your name"
               aria-label="Your name"
-              className="h-10 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3.5 text-sm text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none"
+              className="h-10 w-full rounded-xl border border-white/12 bg-[#09090B] px-3.5 text-sm text-[#FAFAFA] focus:border-[#10B981] focus:outline-none"
             />
             <textarea
               rows={3}
@@ -217,7 +217,7 @@ export function ContactPage() {
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Your message..."
               aria-label="Your message"
-              className="w-full rounded-xl border border-white/12 bg-[#0a0a0f] p-3.5 text-sm text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none"
+              className="w-full rounded-xl border border-white/12 bg-[#09090B] p-3.5 text-sm text-[#FAFAFA] focus:border-[#10B981] focus:outline-none"
             />
             <Button type="submit" variant="gradient" size="sm">
               Send message
@@ -277,7 +277,7 @@ export function NotFoundPage() {
     <AppLayout title="Page not found">
       <div className="mx-auto flex max-w-xl flex-col items-center justify-center px-4 py-24 text-center">
         <p className="font-display text-7xl font-bold text-gradient">404</p>
-        <h1 className="mt-4 font-display text-2xl sm:text-3xl font-bold text-[#f5f5f7]">
+        <h1 className="mt-4 font-display text-2xl sm:text-3xl font-bold text-[#FAFAFA]">
           This page got buried.
         </h1>
         <p className="mt-2 text-sm text-[#a1a1aa]">

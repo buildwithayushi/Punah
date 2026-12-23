@@ -1,16 +1,19 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, CheckCircle2, ChevronDown, MoveHorizontal, Pause, Play, Plus, Radio, RotateCcw, MessageSquareOff } from "lucide-react";
-import campusRefImg from "@/assets/campus-ref.jpg";
+import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import {
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  MessageSquareOff,
+  Plus,
+  Radio,
+} from "lucide-react";
 import { BRAND } from "@/config/brand";
 import { Button } from "@/components/ui/button";
 import { MagneticButton } from "@/components/motion/MagneticButton";
-import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
-
-gsap.registerPlugin(ScrollTrigger);
-
-const HeroScene3D = lazy(() => import("@/components/hero/HeroScene3D"));
+import { HeroProductShowcase } from "@/components/hero/HeroProductShowcase";
+import { usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
 
 interface CinematicHeroProps {
   ready: boolean;
@@ -19,455 +22,185 @@ interface CinematicHeroProps {
 const HEADLINE_WORDS = ["Stop", "scrolling.", "Start", "finding."];
 
 const BADGES = [
-  { label: "Verified students only", icon: CheckCircle2, color: "#A7B6CB" },
-  { label: "Live availability", icon: Radio, color: "#60A5FA" },
-  {
-    label: "No more buried WhatsApp messages",
-    icon: MessageSquareOff,
-    color: "#9B9FAB",
-  },
+  { label: "Verified students only", icon: CheckCircle2 },
+  { label: "Live availability", icon: Radio },
+  { label: "No buried WhatsApp messages", icon: MessageSquareOff },
 ];
 
 export function CinematicHero({ ready }: CinematicHeroProps) {
-  const isStacked = useIsMobile(900);
-  const isMobile = useIsMobile(768);
   const reduced = usePrefersReducedMotion();
-  const [heroActive, setHeroActive] = useState(true);
-  const [scrollPct, setScrollPct] = useState(0);
-  const hasPlayedEntranceRef = useRef(false);
-  const [paused, setPaused] = useState(() => {
-    try {
-      return window.sessionStorage.getItem("spotdeal_hero_paused") === "1";
-    } catch {
-      return false;
-    }
-  });
+  const heroRef = useRef<HTMLElement>(null);
 
-  const togglePause = () => {
-    setPaused((prev) => {
-      const next = !prev;
-      try {
-        window.sessionStorage.setItem("spotdeal_hero_paused", next ? "1" : "0");
-      } catch {
-        // ignore storage errors
-      }
-      return next;
-    });
-  };
-
-  const heroSectionRef = useRef<HTMLElement>(null);
-  const textLayerRef = useRef<HTMLDivElement>(null);
-  const canvasLayerRef = useRef<HTMLDivElement>(null);
-  const scrollIndicatorRef = useRef<HTMLDivElement>(null);
-  const scrollProgressRef = useRef(0);
-  const userYawRef = useRef(0);
-  const dragStateRef = useRef<{ active: boolean; startX: number; startYaw: number }>({
-    active: false,
-    startX: 0,
-    startYaw: 0,
-  });
-  const [dragging, setDragging] = useState(false);
-  const [hasRotated, setHasRotated] = useState(false);
-
-  const resetView = () => {
-    userYawRef.current = 0;
-  };
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    dragStateRef.current = {
-      active: true,
-      startX: e.clientX,
-      startYaw: userYawRef.current,
-    };
-    setDragging(true);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragStateRef.current.active || paused || reduced) return;
-    const dx = e.clientX - dragStateRef.current.startX;
-    if (Math.abs(dx) > 6 && !hasRotated) setHasRotated(true);
-    userYawRef.current = dragStateRef.current.startYaw + dx * 0.008;
-  };
-
-  const handlePointerUp = () => {
-    dragStateRef.current.active = false;
-    setDragging(false);
-  };
-
-  const handleCanvasKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      setHasRotated(true);
-      userYawRef.current -= 0.25;
-    } else if (e.key === "ArrowRight") {
-      e.preventDefault();
-      setHasRotated(true);
-      userYawRef.current += 0.25;
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      resetView();
-    }
-  };
-
-  // Split-text entrance animation runs once after preloader finishes (never replays on resize/rotate)
   useEffect(() => {
-    if (!ready || reduced || hasPlayedEntranceRef.current) return;
-    hasPlayedEntranceRef.current = true;
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-      tl.fromTo(
-        ".hero-word",
-        { yPercent: 115, opacity: 0 },
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 0.78,
-          stagger: 0.085,
-        }
-      )
-        .fromTo(
-          ".hero-subtitle",
-          { y: 18, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.55 },
-          "-=0.4"
-        )
-        .fromTo(
-          ".hero-cta-group",
-          { y: 20, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.52 },
-          "-=0.35"
-        )
-        .fromTo(
-          ".hero-badge",
-          { y: 14, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.45, stagger: 0.07 },
-          "-=0.32"
-        )
-        .fromTo(
-          scrollIndicatorRef.current,
-          { opacity: 0, y: 8 },
-          { opacity: 1, y: 0, duration: 0.45 },
-          "-=0.2"
-        );
-    }, heroSectionRef);
-
-    return () => ctx.revert();
-  }, [ready, reduced]);
-
-  // GSAP ScrollTrigger scrub: pin hero, fade out both text & 3D canvas completely before Problem enters
-  useEffect(() => {
-    if (reduced || !heroSectionRef.current) return;
-
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: heroSectionRef.current,
-        start: "top top",
-        end: "+=105%",
-        pin: true,
-        scrub: 0.9,
-        anticipatePin: 1,
-        onUpdate: (self) => {
-          scrollProgressRef.current = self.progress;
-          setScrollPct(self.progress);
-        },
-        onLeave: () => setHeroActive(false),
-        onEnterBack: () => setHeroActive(true),
-      });
-
-      if (textLayerRef.current) {
-        gsap.to(textLayerRef.current, {
-          y: -80,
-          autoAlpha: 0,
-          ease: "power1.in",
-          scrollTrigger: {
-            trigger: heroSectionRef.current,
-            start: "top top",
-            end: "+=62%",
-            scrub: 0.8,
-          },
-        });
-      }
-
-      if (canvasLayerRef.current) {
-        gsap.to(canvasLayerRef.current, {
-          autoAlpha: 0,
-          ease: "power2.in",
-          scrollTrigger: {
-            trigger: heroSectionRef.current,
-            start: "top top",
-            end: "+=88%",
-            scrub: 0.8,
-          },
-        });
-      }
-
-      if (scrollIndicatorRef.current) {
-        gsap.to(scrollIndicatorRef.current, {
-          autoAlpha: 0,
-          y: 16,
-          scrollTrigger: {
-            trigger: heroSectionRef.current,
-            start: "top top",
-            end: "+=22%",
-            scrub: true,
-          },
-        });
-      }
-    }, heroSectionRef);
-
-    return () => ctx.revert();
-  }, [reduced]);
+    // Keep hero clean and accessible without heavy scroll-pinning lag
+  }, []);
 
   return (
     <section
       id="hero"
-      ref={heroSectionRef}
-      style={{ isolation: "isolate", transform: "translateZ(0)" }}
-      className={`relative flex w-full overflow-hidden bg-[#040915] ${
-        isStacked
-          ? "min-h-[100svh] flex-col justify-between pt-20 pb-10"
-          : "h-[100svh] items-center"
-      }`}
+      ref={heroRef}
+      className="relative flex min-h-[100svh] w-full items-center overflow-hidden bg-[#09090B] pt-24 pb-16 sm:pt-28 sm:pb-20"
     >
-      {/* Midnight-navy studio radial glow backdrop */}
+      {/* Subtle architectural hairline grid & studio vignette */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#040915]"
-      >
-        <img
-          src={campusRefImg}
-          alt=""
-          className="h-full w-full object-cover object-right opacity-[0.04] scale-105"
-          style={{ filter: "blur(6px) grayscale(0.75) contrast(1.08)" }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 64% 58% at 76% 52%, rgba(55, 91, 135, 0.28), transparent 64%), radial-gradient(ellipse 52% 48% at 58% 72%, rgba(36, 57, 91, 0.24), transparent 66%), radial-gradient(ellipse 50% 46% at 14% 22%, rgba(55, 91, 135, 0.14), transparent 70%)",
-          }}
-        />
-        {/* Deep fade behind center-left copy for razor-sharp readability */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#040915]/96 via-[#040915]/68 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#040915] via-transparent to-[#040915]/60" />
-      </div>
-
-      {/* Foreground Text Content (sits cleanly ABOVE scene on <900px, left half on >=900px) */}
+        className="pointer-events-none absolute inset-0 subtle-grid-bg opacity-60"
+      />
       <div
-        ref={textLayerRef}
-        className={`relative z-10 w-full pointer-events-none ${
-          isStacked
-            ? "px-5 sm:px-8 pt-2 pb-4"
-            : "mx-auto max-w-7xl px-6 lg:px-8 pt-16"
-        }`}
-      >
-        <div className={isStacked ? "mx-auto max-w-xl text-center" : "max-w-[44%] lg:max-w-[46%] xl:max-w-xl"}>
-          {/* Headline with split-text word reveal from mask */}
-          <h1
-            className="font-display font-bold leading-[1.15] tracking-tight text-[#f5f5f7]"
-            style={{
-              fontSize: isStacked
-                ? "clamp(2.1rem, 8vw, 3.25rem)"
-                : "clamp(2.5rem, 4.5vw, 4.75rem)",
-            }}
-          >
-            {HEADLINE_WORDS.map((word, idx) => (
-              <span
-                key={word}
-                className="inline-block overflow-hidden align-bottom mr-[0.22em] pb-1.5"
-              >
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 65% 55% at 72% 48%, rgba(16, 185, 129, 0.065), transparent 65%), radial-gradient(ellipse 55% 45% at 22% 30%, rgba(250, 250, 250, 0.03), transparent 70%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#09090B] to-transparent"
+      />
+
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          {/* Left Side: Editorial Typography & CTAs */}
+          <div className="lg:col-span-6 text-center lg:text-left">
+            {/* Subtle campus badge */}
+            <motion.div
+              initial={reduced ? false : { opacity: 0, y: 12 }}
+              animate={ready || reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#121215] px-3.5 py-1.5 text-xs font-medium text-[#A1A1AA]"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+              IIT (BHU) Student Marketplace
+            </motion.div>
+
+            {/* Tight Editorial Headline */}
+            <h1
+              className="font-display font-bold leading-[1.06] tracking-[-0.04em] text-[#FAFAFA]"
+              style={{ fontSize: "clamp(2.6rem, 5.4vw, 4.9rem)" }}
+            >
+              {HEADLINE_WORDS.map((word, idx) => (
                 <span
-                  className={`hero-word inline-block will-change-transform ${
-                    idx >= 2 ? "text-gradient" : ""
-                  }`}
-                  style={reduced ? undefined : { opacity: 0 }}
+                  key={word}
+                  className="inline-block overflow-hidden align-bottom mr-[0.2em] pb-1"
                 >
-                  {word}
+                  <motion.span
+                    initial={reduced ? false : { y: "105%", opacity: 0 }}
+                    animate={
+                      ready || reduced
+                        ? { y: "0%", opacity: 1 }
+                        : { y: "105%", opacity: 0 }
+                    }
+                    transition={{
+                      duration: 0.62,
+                      delay: reduced ? 0 : 0.06 + idx * 0.07,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className={`inline-block ${
+                      idx >= 2 ? "text-[#10B981]" : "text-[#FAFAFA]"
+                    }`}
+                  >
+                    {word}
+                  </motion.span>
                 </span>
-              </span>
-            ))}
-          </h1>
+              ))}
+            </h1>
 
-          {/* One-line subtitle (always >=16px for mobile readability) */}
-          <p
-            className={`hero-subtitle mt-3 sm:mt-5 text-[16px] sm:text-lg leading-relaxed text-[#c4c4cc] ${
-              isStacked ? "mx-auto max-w-md" : "max-w-lg"
-            }`}
-            style={reduced ? undefined : { opacity: 0 }}
-          >
-            {BRAND.heroSubtext}
-          </p>
+            {/* Subtext */}
+            <motion.p
+              initial={reduced ? false : { opacity: 0, y: 16 }}
+              animate={ready || reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+              transition={{
+                duration: 0.5,
+                delay: reduced ? 0 : 0.28,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="mx-auto mt-5 max-w-lg text-[16px] sm:text-lg leading-relaxed text-[#A1A1AA] lg:mx-0"
+            >
+              {BRAND.heroSubtext}
+            </motion.p>
 
-          {/* Magnetic Buttons (>=44px tap targets) */}
-          <div
-            className={`hero-cta-group mt-6 sm:mt-8 flex flex-wrap items-center gap-3 sm:gap-4 pointer-events-auto ${
-              isStacked ? "justify-center" : ""
-            }`}
-            style={reduced ? undefined : { opacity: 0 }}
-          >
-            <MagneticButton>
-              <a href="#browse">
-                <Button
-                  size="lg"
-                  className="min-h-[46px] px-6 sm:px-7 rounded-full border border-white/15 bg-gradient-to-r from-[#375B87] to-[#24395B] text-[#E2E8F0] font-semibold shadow-[0_8px_28px_-6px_rgba(55,91,135,0.6)] hover:shadow-[0_12px_36px_-4px_rgba(55,91,135,0.82)] hover:brightness-110 transition-all"
-                >
-                  Browse items
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </a>
-            </MagneticButton>
+            {/* Primary CTA (solid white, black text) + Secondary Outline CTA */}
+            <motion.div
+              initial={reduced ? false : { opacity: 0, y: 16 }}
+              animate={ready || reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+              transition={{
+                duration: 0.48,
+                delay: reduced ? 0 : 0.36,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="mt-8 flex flex-wrap items-center justify-center gap-3.5 lg:justify-start"
+            >
+              <MagneticButton>
+                <Link to="/browse">
+                  <Button
+                    size="lg"
+                    className="min-h-[48px] px-7 rounded-full bg-[#FAFAFA] text-[#09090B] font-semibold hover:bg-[#E4E4E7]"
+                  >
+                    Browse Items
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
+              </MagneticButton>
 
-            <MagneticButton>
-              <a href="#requests">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="min-h-[46px] px-6 sm:px-7 rounded-full border-white/20 bg-white/[0.03] backdrop-blur-md hover:border-white/40 hover:bg-white/[0.08]"
-                >
-                  <Plus className="h-4 w-4" />
-                  Post a request
-                </Button>
-              </a>
-            </MagneticButton>
+              <MagneticButton>
+                <Link to="/requests">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="min-h-[48px] px-7 rounded-full border-white/[0.14] bg-[#121215]/60 text-[#FAFAFA] hover:border-white/30 hover:bg-[#121215]"
+                  >
+                    <Plus className="h-4 w-4" />
+                    Post a request
+                  </Button>
+                </Link>
+              </MagneticButton>
+            </motion.div>
+
+            {/* Minimal Status Badges */}
+            <motion.div
+              initial={reduced ? false : { opacity: 0, y: 12 }}
+              animate={ready || reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+              transition={{
+                duration: 0.45,
+                delay: reduced ? 0 : 0.44,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 lg:justify-start"
+            >
+              {BADGES.map((badge) => {
+                const Icon = badge.icon;
+                return (
+                  <span
+                    key={badge.label}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA]"
+                  >
+                    <Icon className="h-3.5 w-3.5 text-[#10B981]" />
+                    {badge.label}
+                  </span>
+                );
+              })}
+            </motion.div>
           </div>
 
-          {/* Floating Status Badges */}
-          <div
-            className={`mt-5 sm:mt-7 flex flex-wrap items-center gap-2 pointer-events-auto ${
-              isStacked ? "justify-center" : ""
-            }`}
-          >
-            {BADGES.map((badge, idx) => {
-              const Icon = badge.icon;
-              return (
-                <div
-                  key={badge.label}
-                  className={`hero-badge inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0D1526]/78 px-3 py-1.5 text-xs font-medium text-[#E2E8F0] backdrop-blur-md ${
-                    reduced ? "" : "animate-float-slow"
-                  }`}
-                  style={{
-                    animationDelay: `${idx * 0.6}s`,
-                    opacity: reduced ? 1 : 0,
-                  }}
-                >
-                  <Icon className="h-3.5 w-3.5" style={{ color: badge.color }} />
-                  {badge.label}
-                </div>
-              );
-            })}
+          {/* Right Side: Studio-lit layered 2.5D Product Showcase */}
+          <div className="lg:col-span-6">
+            <HeroProductShowcase ready={ready} reduced={reduced} />
           </div>
         </div>
       </div>
 
-      {/* Interactive 3D Scene (own slot BELOW text on <900px, right half on >=900px — zero overlap) */}
-      <div
-        ref={canvasLayerRef}
-        tabIndex={0}
-        role="region"
-        aria-label="Interactive 3D campus island. Use the left and right arrow keys to rotate, Home to reset"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerLeave={handlePointerUp}
-        onDoubleClick={resetView}
-        onKeyDown={handleCanvasKeyDown}
-        style={{
-          touchAction: "pan-y",
-          maskImage: isStacked
-            ? "linear-gradient(to bottom, transparent 0%, black 10%, black 100%)"
-            : "linear-gradient(to right, transparent 0%, black 16%, black 100%)",
-          WebkitMaskImage: isStacked
-            ? "linear-gradient(to bottom, transparent 0%, black 10%, black 100%)"
-            : "linear-gradient(to right, transparent 0%, black 16%, black 100%)",
-        }}
-        className={`pointer-events-auto will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4ade80] ${
-          isStacked
-            ? "relative z-[2] h-[46svh] min-h-[230px] max-h-[420px] w-full shrink-0"
-            : "absolute inset-y-0 right-0 z-[2] w-[55%] xl:w-[58%]"
-        } ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+      {/* Minimal Scroll Cue */}
+      <a
+        href="#problem-solution"
+        aria-label="Scroll to explore"
+        className="hidden sm:flex absolute bottom-6 left-1/2 -translate-x-1/2 flex-col items-center gap-1 text-[#71717A] transition-colors hover:text-[#FAFAFA]"
       >
-        {heroActive && (
-          <Suspense fallback={null}>
-            <HeroScene3D
-              scrollProgressRef={scrollProgressRef}
-              isMobile={isMobile || isStacked}
-              enableBloom={!isMobile && !isStacked && !reduced}
-              paused={paused || reduced}
-              userYawRef={userYawRef}
-            />
-          </Suspense>
-        )}
-      </div>
-
-      {/* Animated Scroll Indicator */}
-      <div
-        ref={scrollIndicatorRef}
-        style={reduced ? undefined : { opacity: 0 }}
-        className="pointer-events-none absolute bottom-9 left-1/2 z-10 -translate-x-1/2 flex flex-col items-center gap-1.5 text-[#9B9FAB]"
-      >
-        <span className="text-[10px] font-semibold uppercase tracking-[0.35em]">
+        <span className="text-[10px] font-medium uppercase tracking-[0.28em]">
           Scroll
         </span>
-        <div className="h-7 w-px bg-gradient-to-b from-white/55 to-transparent" />
-        <ChevronDown className="h-3.5 w-3.5 -mt-1.5 text-[#A7B6CB] animate-bounce" />
-      </div>
-
-      {/* Bottom-left controls: Pause/Play + Reset View + subtle Drag hint */}
-      <div className="absolute bottom-6 left-5 z-20 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={togglePause}
-          aria-label={paused ? "Play hero animation" : "Pause hero animation"}
-          title={paused ? "Play animation" : "Pause animation"}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-[#0D1526]/82 text-[#E2E8F0] backdrop-blur-md transition-colors hover:border-[#375B87] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#375B87]"
-        >
-          {paused ? (
-            <Play className="h-3.5 w-3.5 ml-0.5" aria-hidden="true" />
-          ) : (
-            <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={resetView}
-          aria-label="Reset island view"
-          title="Reset view"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-[#0D1526]/82 text-[#E2E8F0] backdrop-blur-md transition-colors hover:border-[#375B87] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#375B87]"
-        >
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-
-        {!hasRotated && !reduced && (
-          <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#0D1526]/75 px-3 py-1 font-pixel text-[10px] text-[#A7B6CB] backdrop-blur-md pointer-events-none">
-            <MoveHorizontal className="h-3 w-3 text-[#60A5FA]" aria-hidden="true" />
-            Drag to rotate
-          </span>
-        )}
-      </div>
-
-      {/* Thin Segmented Scroll Progress Bar (steel blue to slate mist) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex gap-1 px-4 pb-1.5"
-      >
-        {Array.from({ length: 12 }).map((_, i) => {
-          const filled = scrollPct >= (i + 1) / 12;
-          return (
-            <div
-              key={i}
-              className="h-1 flex-1 rounded-full transition-opacity duration-200"
-              style={{
-                background:
-                  "linear-gradient(90deg, #375B87 0%, #A7B6CB 100%)",
-                opacity: filled ? 0.92 : 0.16,
-              }}
-            />
-          );
-        })}
-      </div>
+        <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
+      </a>
     </section>
   );
 }

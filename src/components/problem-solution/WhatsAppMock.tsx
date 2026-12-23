@@ -30,7 +30,7 @@ export const WhatsAppMock = forwardRef<HTMLDivElement, WhatsAppMockProps>(
                 <Users className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="truncate text-xs font-semibold text-[#F5F5F7]">
+                <p className="truncate text-xs font-semibold text-[#FAFAFA]">
                   Campus Buy/Sell Group
                 </p>
                 <p className="text-[10px] text-[#FF6B6B] font-medium">

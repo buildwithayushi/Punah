@@ -27,16 +27,16 @@ function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid min-h-screen bg-[#0a0a0f] text-[#f5f5f7] lg:grid-cols-2">
+    <div className="grid min-h-screen bg-[#09090B] text-[#FAFAFA] lg:grid-cols-2">
       {/* Left branded panel (desktop only) */}
-      <div className="relative hidden lg:flex flex-col justify-between overflow-hidden border-r border-white/[0.08] bg-[#12121a] p-12">
+      <div className="relative hidden lg:flex flex-col justify-between overflow-hidden border-r border-white/[0.08] bg-[#121215] p-12">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/4 h-80 w-80 rounded-full bg-[#7c3aed]/30 blur-[120px]"
+          className="pointer-events-none absolute -top-24 left-1/4 h-80 w-80 rounded-full bg-[#10B981]/30 blur-[120px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 right-1/4 h-80 w-80 rounded-full bg-[#ff7a18]/25 blur-[120px]"
+          className="pointer-events-none absolute -bottom-24 right-1/4 h-80 w-80 rounded-full bg-[#10B981]/25 blur-[120px]"
         />
         <Link to="/" className="relative z-10 w-fit">
           <Wordmark size="lg" />
@@ -75,7 +75,7 @@ function AuthShell({
 function FullPageSpinner({ label }: { label: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-16 text-[#a1a1aa]">
-      <Loader2 className="h-6 w-6 animate-spin text-[#c4b5fd]" aria-hidden="true" />
+      <Loader2 className="h-6 w-6 animate-spin text-[#A1A1AA]" aria-hidden="true" />
       <p className="text-sm">{label}</p>
     </div>
   );
@@ -232,7 +232,7 @@ function GoogleAuthScreen({
       <Button
         variant="default"
         size="lg"
-        className="w-full bg-white text-[#0a0a0f] hover:bg-[#f0f0f2]"
+        className="w-full bg-white text-[#09090B] hover:bg-[#f0f0f2]"
         onClick={handleGoogle}
         disabled={loading || Boolean(configError)}
       >
@@ -414,7 +414,7 @@ export function OnboardingPage() {
             id="ob-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="h-11 w-full rounded-xl border border-white/12 bg-[#12121a] px-3.5 text-sm text-[#f5f5f7]"
+            className="h-11 w-full rounded-xl border border-white/12 bg-[#121215] px-3.5 text-sm text-[#FAFAFA]"
           />
         </div>
 
@@ -427,7 +427,7 @@ export function OnboardingPage() {
               id="ob-dept"
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
-              className="h-11 w-full rounded-xl border border-white/12 bg-[#12121a] px-2.5 text-xs text-[#f5f5f7]"
+              className="h-11 w-full rounded-xl border border-white/12 bg-[#121215] px-2.5 text-xs text-[#FAFAFA]"
             >
               <option value="">Select department</option>
               {departments.map((d) => (
@@ -445,7 +445,7 @@ export function OnboardingPage() {
               id="ob-batch"
               value={batchYear}
               onChange={(e) => setBatchYear(e.target.value)}
-              className="h-11 w-full rounded-xl border border-white/12 bg-[#12121a] px-2.5 text-xs text-[#f5f5f7]"
+              className="h-11 w-full rounded-xl border border-white/12 bg-[#121215] px-2.5 text-xs text-[#FAFAFA]"
             >
               <option value="">Select year</option>
               {batchYears.map((y) => (
@@ -459,7 +459,7 @@ export function OnboardingPage() {
 
         {yearOfStudy && (
           <p className="-mt-2 text-[11px] text-[#a1a1aa]">
-            That makes you a <span className="text-[#c4b5fd]">{yearOfStudy}</span> student.
+            That makes you a <span className="text-[#A1A1AA]">{yearOfStudy}</span> student.
           </p>
         )}
 
@@ -486,7 +486,7 @@ export function OnboardingPage() {
             value={whatsapp}
             onChange={(e) => setWhatsapp(e.target.value)}
             placeholder="+91 ..."
-            className="h-11 w-full rounded-xl border border-white/12 bg-[#12121a] px-3.5 text-sm text-[#f5f5f7]"
+            className="h-11 w-full rounded-xl border border-white/12 bg-[#121215] px-3.5 text-sm text-[#FAFAFA]"
           />
           <p className="mt-1.5 text-[11px] leading-relaxed text-[#71717a]">
             Shared only with the person you reserve or sell to. It is never shown

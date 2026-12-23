@@ -111,7 +111,7 @@ export function RequestsPage() {
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#f5f5f7]">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#FAFAFA]">
               Can&apos;t find it? Ask campus.
             </h1>
             <p className="mt-1 text-sm text-[#a1a1aa]">
@@ -136,7 +136,7 @@ export function RequestsPage() {
 
         {/* Tabs & Controls */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-full border border-white/10 bg-[#12121a] p-1">
+          <div className="inline-flex rounded-full border border-white/10 bg-[#121215] p-1">
             {[
               { id: "all", label: "All requests" },
               { id: "mine", label: "My requests" },
@@ -162,7 +162,7 @@ export function RequestsPage() {
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               aria-label="Filter requests by category"
-              className="h-9 rounded-xl border border-white/12 bg-[#12121a] px-3 text-xs text-[#f5f5f7]"
+              className="h-9 rounded-xl border border-white/12 bg-[#121215] px-3 text-xs text-[#FAFAFA]"
             >
               <option value="All">All categories</option>
               {CATEGORIES.map((c) => (
@@ -177,7 +177,7 @@ export function RequestsPage() {
                 setSort(e.target.value as "newest" | "budget_desc" | "expiring")
               }
               aria-label="Sort requests"
-              className="h-9 rounded-xl border border-white/12 bg-[#12121a] px-3 text-xs text-[#f5f5f7]"
+              className="h-9 rounded-xl border border-white/12 bg-[#121215] px-3 text-xs text-[#FAFAFA]"
             >
               <option value="newest">Newest</option>
               <option value="budget_desc">Highest budget</option>
@@ -201,7 +201,7 @@ export function RequestsPage() {
               {requests.map((req) => (
                 <article
                   key={req.id}
-                  className="rounded-2xl border border-white/10 bg-[#12121a]/85 p-5 backdrop-blur-xl flex flex-col justify-between"
+                  className="rounded-2xl border border-white/10 bg-[#121215]/85 p-5 backdrop-blur-xl flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -213,14 +213,14 @@ export function RequestsPage() {
                           "rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase",
                           req.status === "matched"
                             ? "border-[#22c55e]/35 bg-[#22c55e]/12 text-[#4ade80]"
-                            : "border-[#7c3aed]/35 bg-[#7c3aed]/15 text-[#c4b5fd]"
+                            : "border-[#10B981]/35 bg-[#10B981]/15 text-[#A1A1AA]"
                         )}
                       >
                         {req.status}
                       </span>
                     </div>
 
-                    <h2 className="mt-3 font-display text-lg font-bold text-[#f5f5f7]">
+                    <h2 className="mt-3 font-display text-lg font-bold text-[#FAFAFA]">
                       {req.title}
                     </h2>
                     <p className="mt-1.5 text-xs sm:text-sm text-[#a1a1aa]">
@@ -228,11 +228,11 @@ export function RequestsPage() {
                     </p>
 
                     <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-[#d4d4d8]">
-                      <span className="rounded-lg bg-[#ff7a18]/15 px-2.5 py-1 font-semibold text-[#ff9b54]">
+                      <span className="rounded-lg bg-[#10B981]/15 px-2.5 py-1 font-semibold text-[#ff9b54]">
                         Budget: ₹{req.budget}
                       </span>
                       <span className="inline-flex items-center gap-1 text-[#a1a1aa]">
-                        <MapPin className="h-3.5 w-3.5 text-[#ff7a18]" />
+                        <MapPin className="h-3.5 w-3.5 text-[#10B981]" />
                         {req.requesterName} · {req.hostelName}
                       </span>
                     </div>
@@ -255,7 +255,7 @@ export function RequestsPage() {
                           size="sm"
                           onClick={() => openMatchPicker(req)}
                         >
-                          <Sparkles className="h-3.5 w-3.5 text-[#ff7a18]" />
+                          <Sparkles className="h-3.5 w-3.5 text-[#10B981]" />
                           I have this
                         </Button>
                       ) : null
@@ -275,9 +275,9 @@ export function RequestsPage() {
       {/* Slide-over Post Request Drawer */}
       {drawerOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/70">
-          <div className="h-full w-full max-w-md border-l border-white/12 bg-[#12121a] p-6 overflow-y-auto">
+          <div className="h-full w-full max-w-md border-l border-white/12 bg-[#121215] p-6 overflow-y-auto">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="font-display text-xl font-bold text-[#f5f5f7]">
+              <h2 className="font-display text-xl font-bold text-[#FAFAFA]">
                 Post a request
               </h2>
               <button
@@ -301,7 +301,7 @@ export function RequestsPage() {
                   value={item}
                   onChange={(e) => setItem(e.target.value)}
                   placeholder="e.g. Casio fx-991EX calculator"
-                  className="h-11 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3.5 text-sm text-[#f5f5f7]"
+                  className="h-11 w-full rounded-xl border border-white/12 bg-[#09090B] px-3.5 text-sm text-[#FAFAFA]"
                 />
               </div>
 
@@ -315,7 +315,7 @@ export function RequestsPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Condition preference, deadline, pickup area..."
-                  className="w-full rounded-xl border border-white/12 bg-[#0a0a0f] p-3 text-sm text-[#f5f5f7]"
+                  className="w-full rounded-xl border border-white/12 bg-[#09090B] p-3 text-sm text-[#FAFAFA]"
                 />
               </div>
 
@@ -328,7 +328,7 @@ export function RequestsPage() {
                     id="req-cat-input"
                     value={reqCat}
                     onChange={(e) => setReqCat(e.target.value as Category)}
-                    className="h-11 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3 text-sm text-[#f5f5f7]"
+                    className="h-11 w-full rounded-xl border border-white/12 bg-[#09090B] px-3 text-sm text-[#FAFAFA]"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -347,7 +347,7 @@ export function RequestsPage() {
                     min={50}
                     value={budget}
                     onChange={(e) => setBudget(e.target.value)}
-                    className="h-11 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3 text-sm text-[#f5f5f7]"
+                    className="h-11 w-full rounded-xl border border-white/12 bg-[#09090B] px-3 text-sm text-[#FAFAFA]"
                   />
                 </div>
               </div>
@@ -365,8 +365,8 @@ export function RequestsPage() {
                       className={cn(
                         "rounded-xl border py-2 text-xs font-semibold",
                         daysTotal === d
-                          ? "border-[#7c3aed] bg-[#7c3aed]/20 text-white"
-                          : "border-white/10 bg-[#0a0a0f] text-[#a1a1aa]"
+                          ? "border-[#10B981] bg-[#10B981]/20 text-white"
+                          : "border-white/10 bg-[#09090B] text-[#a1a1aa]"
                       )}
                     >
                       {d} days
@@ -386,9 +386,9 @@ export function RequestsPage() {
       {/* "I have this" listing picker */}
       {matchTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-white/12 bg-[#12121a] p-6">
+          <div className="w-full max-w-md rounded-2xl border border-white/12 bg-[#121215] p-6">
             <div className="mb-1 flex items-center justify-between">
-              <h2 className="font-display text-lg font-bold text-[#f5f5f7]">
+              <h2 className="font-display text-lg font-bold text-[#FAFAFA]">
                 Offer a listing
               </h2>
               <button
@@ -412,7 +412,7 @@ export function RequestsPage() {
                 Loading your listings...
               </p>
             ) : myListings.length === 0 ? (
-              <p className="rounded-xl border border-white/10 bg-[#0a0a0f] p-3 text-xs text-[#a1a1aa]">
+              <p className="rounded-xl border border-white/10 bg-[#09090B] p-3 text-xs text-[#a1a1aa]">
                 You have no available listings to offer. Post one first, then come
                 back.
               </p>
@@ -421,10 +421,10 @@ export function RequestsPage() {
                 {myListings.map((l) => (
                   <div
                     key={l.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0a0a0f] p-3"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#09090B] p-3"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[#f5f5f7]">
+                      <p className="truncate text-sm font-semibold text-[#FAFAFA]">
                         {l.title}
                       </p>
                       <p className="text-[11px] text-[#a1a1aa]">

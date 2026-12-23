@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { BRAND } from "@/config/brand";
 import { cn } from "@/lib/utils";
 
@@ -8,8 +7,6 @@ interface WordmarkProps {
 }
 
 export function Wordmark({ className, size = "md" }: WordmarkProps) {
-  const gradId = useId();
-
   const textSize = {
     sm: "text-lg",
     md: "text-xl sm:text-2xl",
@@ -19,7 +16,7 @@ export function Wordmark({ className, size = "md" }: WordmarkProps) {
   const iconSize = {
     sm: "h-6 w-6",
     md: "h-7 w-7 sm:h-8 sm:w-8",
-    lg: "h-10 w-10 sm:h-11 sm:w-11",
+    lg: "h-9 w-9 sm:h-10 sm:w-10",
   }[size];
 
   const gapClass = {
@@ -38,46 +35,39 @@ export function Wordmark({ className, size = "md" }: WordmarkProps) {
       )}
       aria-label={BRAND.name}
     >
-      {/* Sleek studio rounded-square mark with location-pin glyph */}
-      <svg
-        viewBox="0 0 32 32"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className={cn("shrink-0", iconSize)}
+      {/* Crisp geometric shopping-bag mark */}
+      <span
+        className={cn(
+          "inline-flex shrink-0 items-center justify-center rounded-lg border border-white/[0.12] bg-[#121215]",
+          iconSize
+        )}
         aria-hidden="true"
       >
-        <defs>
-          <linearGradient
-            id={gradId}
-            x1="0"
-            y1="0"
-            x2="32"
-            y2="32"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0%" stopColor="#375B87" />
-            <stop offset="100%" stopColor="#24395B" />
-          </linearGradient>
-        </defs>
-        <rect
-          width="32"
-          height="32"
-          rx="8"
-          fill={`url(#${gradId})`}
-          stroke="rgba(226,232,240,0.2)"
-          strokeWidth="1"
-        />
-        <path
-          d="M16 7.5C12.41 7.5 9.5 10.41 9.5 14C9.5 18.88 16 24.5 16 24.5C16 24.5 22.5 18.88 22.5 14C22.5 10.41 19.59 7.5 16 7.5Z"
-          fill="#040915"
-        />
-        <circle cx="16" cy="13.8" r="2.6" fill="#E2E8F0" />
-      </svg>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="h-[68%] w-[68%]"
+        >
+          <path
+            d="M6.5 8.5H17.5L19 19.5C19.1 20.3 18.5 21 17.7 21H6.3C5.5 21 4.9 20.3 5 19.5L6.5 8.5Z"
+            stroke="#FAFAFA"
+            strokeWidth="1.9"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M9 8.5V6.7C9 5.21 10.34 4 12 4C13.66 4 15 5.21 15 6.7V8.5"
+            stroke="#FAFAFA"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+          />
+          <circle cx="12" cy="14.5" r="2.2" fill="#10B981" />
+        </svg>
+      </span>
 
-      {/* Clean tight wordmark */}
       <span className="inline-flex items-baseline">
-        <span className="text-[#A7B6CB]">{BRAND.prefix}</span>
-        <span className="text-[#E2E8F0]">{BRAND.suffix}</span>
+        <span className="text-[#FAFAFA]">{BRAND.prefix}</span>
+        <span className="text-[#10B981]">{BRAND.suffix}</span>
       </span>
     </span>
   );

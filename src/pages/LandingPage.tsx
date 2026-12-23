@@ -14,9 +14,7 @@ import { StatsSection } from "@/components/landing/StatsSection";
 import { FinalCtaSection } from "@/components/landing/FinalCtaSection";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { BackToTopButton } from "@/components/ui/BackToTopButton";
-import { VoxelMiniMap } from "@/components/world/VoxelMiniMap";
-import { SharedWorldCanvas } from "@/world/SharedWorldCanvas";
-import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
+import { usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,7 +22,6 @@ export function LandingPage() {
   const [ready, setReady] = useState(false);
   const pageRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
-  const isMobile = useIsMobile(768);
   const reduced = usePrefersReducedMotion();
 
   const handlePreloaderComplete = useCallback(() => {
@@ -52,7 +49,7 @@ export function LandingPage() {
     }
 
     lenis.scrollTo(0, {
-      duration: 1.1,
+      duration: 0.9,
       easing: (t) => 1 - Math.pow(1 - t, 3),
       onComplete: () => {
         ScrollTrigger.refresh();
@@ -68,7 +65,7 @@ export function LandingPage() {
     if (reduced) return;
 
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.05,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
@@ -114,9 +111,8 @@ export function LandingPage() {
   return (
     <div
       ref={pageRef}
-      className="relative min-h-screen bg-[#0b0a12] text-[#f4efe6] overflow-x-clip"
+      className="relative min-h-screen bg-[#09090B] text-[#FAFAFA] overflow-x-clip"
     >
-      <div className="film-grain" aria-hidden="true" />
       <CustomCursor />
       <Preloader onComplete={handlePreloaderComplete} />
       <HeroNavbar onScrollTop={scrollToTopFast} />
@@ -129,13 +125,7 @@ export function LandingPage() {
         <FinalCtaSection />
       </main>
       <SiteFooter />
-      <VoxelMiniMap />
       <BackToTopButton onScrollTop={scrollToTopFast} />
-
-      {/* ONE shared R3F Canvas for all below-hero Views (desktop only, prewarms after hero intro) */}
-      {ready && !isMobile && !reduced && (
-        <SharedWorldCanvas eventSource={pageRef} />
-      )}
     </div>
   );
 }

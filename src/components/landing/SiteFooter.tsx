@@ -4,7 +4,6 @@ import { BRAND } from "@/config/brand";
 import { DEVELOPER } from "@/config/developer";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
-import { VoxelCampFooterArt } from "@/components/world/VoxelCampFooterArt";
 
 const LINK_COLUMNS = [
   {
@@ -55,30 +54,22 @@ const SOCIAL_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer
-      className="relative border-t border-white/10 pb-10 overflow-hidden"
-      style={{
-        background:
-          "linear-gradient(180deg, #040915 0%, #091020 55%, #0D1526 100%)",
-      }}
-    >
-      <VoxelCampFooterArt />
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12">
+    <footer className="relative border-t border-white/[0.08] bg-[#09090B] pb-10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14">
         <div className="grid gap-10 md:grid-cols-12 items-start">
-          {/* Brand Column (~40% width) */}
+          {/* Brand Column */}
           <div className="md:col-span-5 space-y-4">
             <Link
               to="/"
-              className="inline-flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed]"
+              className="inline-flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]"
             >
               <Wordmark size="md" />
             </Link>
-            <p className="max-w-xs text-sm leading-relaxed text-[#a1a1aa]">
+            <p className="max-w-xs text-sm leading-relaxed text-[#A1A1AA]">
               Your campus marketplace for second-hand gear—with live
               availability and instant request matching.
             </p>
 
-            {/* Social Row: GitHub, LinkedIn, Instagram, Copy Email Button */}
             <div className="flex items-center gap-2.5 pt-1">
               {SOCIAL_LINKS.map((social) => {
                 const Icon = social.icon;
@@ -90,7 +81,7 @@ export function SiteFooter() {
                     title={social.title}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#12121a] text-[#a1a1aa] transition-colors hover:border-white/25 hover:text-[#f5f5f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed]"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.08] bg-[#121215] text-[#A1A1AA] transition-colors hover:border-white/20 hover:text-[#FAFAFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]"
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </a>
@@ -105,10 +96,9 @@ export function SiteFooter() {
             {LINK_COLUMNS.map((col) => (
               <div
                 key={col.title}
-                className="rounded-2xl border border-white/10 bg-[#0D1526]/72 p-4 backdrop-blur-md transition-colors hover:border-[#375B87]/55"
+                className="rounded-2xl border border-white/[0.08] bg-[#121215] p-4 transition-colors hover:border-white/[0.15]"
               >
-                <div className="mb-2.5 h-0.5 w-8 rounded-full bg-[#375B87]" aria-hidden="true" />
-                <h3 className="font-display text-xs uppercase tracking-[0.08em] font-semibold text-[#A7B6CB]">
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FAFAFA]">
                   {col.title}
                 </h3>
                 <ul className="mt-3 space-y-2.5">
@@ -116,7 +106,7 @@ export function SiteFooter() {
                     <li key={link.label}>
                       <Link
                         to={link.href}
-                        className="text-sm text-[#9B9FAB] transition-colors hover:text-[#E2E8F0]"
+                        className="text-sm text-[#A1A1AA] transition-colors hover:text-[#FAFAFA]"
                       >
                         {link.label}
                       </Link>
@@ -128,28 +118,28 @@ export function SiteFooter() {
           </div>
         </div>
 
-        {/* Safety Tips & Disclaimer */}
+        {/* Safety Tips Banner */}
         <div
           id="safety-tips"
-          className="mt-12 rounded-2xl border border-white/10 bg-[#0D1526]/72 px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#9B9FAB] backdrop-blur-md"
+          className="mt-10 rounded-2xl border border-white/[0.08] bg-[#121215] px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#A1A1AA]"
         >
-          <p className="inline-flex items-center gap-2 text-[#A7B6CB]">
-            <ShieldAlert className="h-4 w-4 shrink-0 text-[#60A5FA]" aria-hidden="true" />
+          <p className="inline-flex items-center gap-2 text-[#FAFAFA]">
+            <ShieldAlert className="h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
             <span>
-              <strong className="font-semibold text-[#E2E8F0]">
-                Safety tips:
-              </strong>{" "}
-              meet at public campus spots and check the item before paying.
+              <strong className="font-semibold">Safety tips:</strong>{" "}
+              <span className="text-[#A1A1AA]">
+                meet at public campus spots and check the item before paying.
+              </span>
             </span>
           </p>
-          <p className="text-[#9B9FAB]">
+          <p className="text-[#71717A]">
             {BRAND.name} connects students. It does not guarantee product
             quality or transaction safety.
           </p>
         </div>
 
-        {/* Bottom Copyright Bar (extra right padding so Back-to-Top never overlaps text) */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-white/[0.06] pt-6 sm:pr-16 text-xs text-[#71717a] text-center sm:text-left">
+        {/* Copyright */}
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-white/[0.06] pt-6 sm:pr-16 text-xs text-[#71717A] text-center sm:text-left">
           <p>
             © 2026 {BRAND.name}. Designed and developed by {DEVELOPER.name}
           </p>

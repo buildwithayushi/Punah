@@ -29,7 +29,7 @@ export function SegmentedProgressBar({
             key={i}
             className="h-1 flex-1 rounded-full transition-opacity duration-200"
             style={{
-              background: "linear-gradient(90deg, #ff7a18 0%, #ec4899 100%)",
+              background: "linear-gradient(90deg, #10B981 0%, #ec4899 100%)",
               opacity: active ? 0.95 : 0.2,
             }}
           />

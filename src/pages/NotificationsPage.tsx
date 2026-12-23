@@ -46,7 +46,7 @@ export function NotificationsPage() {
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="font-display text-3xl font-bold text-[#f5f5f7]">
+            <h1 className="font-display text-3xl font-bold text-[#FAFAFA]">
               Notifications
             </h1>
             <p className="mt-1 text-sm text-[#a1a1aa]">
@@ -73,15 +73,15 @@ export function NotificationsPage() {
                 className={cn(
                   "cursor-pointer rounded-2xl border p-4 transition-colors",
                   n.read
-                    ? "border-white/[0.08] bg-[#12121a]/65"
-                    : "border-[#7c3aed]/40 bg-[#7c3aed]/12"
+                    ? "border-white/[0.08] bg-[#121215]/65"
+                    : "border-[#10B981]/40 bg-[#10B981]/12"
                 )}
               >
                 <div className="flex items-start gap-3">
                   <Bell className="mt-0.5 h-4 w-4 shrink-0 text-[#ff9b54]" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="font-display text-sm font-bold text-[#f5f5f7]">
+                      <p className="font-display text-sm font-bold text-[#FAFAFA]">
                         {n.title}
                       </p>
                       <span className="text-[11px] text-[#71717a]">{n.time}</span>

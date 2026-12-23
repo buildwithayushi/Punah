@@ -68,7 +68,7 @@ const STYLE_MAP: Record<
   Others: {
     icon: Package,
     gradient: "from-[#1e1b2d] via-[#14141f] to-[#1c1a28]",
-    accent: "#c4b5fd",
+    accent: "#A1A1AA",
   },
 };
 

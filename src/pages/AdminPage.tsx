@@ -91,7 +91,7 @@ export function AdminPage() {
           <Shield className="h-4 w-4" />
           Moderation
         </div>
-        <h1 className="mt-2 font-display text-3xl font-bold text-[#f5f5f7]">
+        <h1 className="mt-2 font-display text-3xl font-bold text-[#FAFAFA]">
           Moderation Queue
         </h1>
 
@@ -102,19 +102,19 @@ export function AdminPage() {
         )}
 
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-4">
-          <div className="rounded-2xl border border-white/10 bg-[#12121a] p-5">
+          <div className="rounded-2xl border border-white/10 bg-[#121215] p-5">
             <p className="text-xs text-[#a1a1aa]">Open reports</p>
             <p className="mt-1 font-display text-3xl font-bold">
               {counts ? counts.openReports : "—"}
             </p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-[#12121a] p-5">
+          <div className="rounded-2xl border border-white/10 bg-[#121215] p-5">
             <p className="text-xs text-[#a1a1aa]">Active students</p>
             <p className="mt-1 font-display text-3xl font-bold">
               {counts ? counts.students : "—"}
             </p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-[#12121a] p-5 col-span-2 sm:col-span-1">
+          <div className="rounded-2xl border border-white/10 bg-[#121215] p-5 col-span-2 sm:col-span-1">
             <p className="text-xs text-[#a1a1aa]">Categories</p>
             <p className="mt-1 font-display text-3xl font-bold">
               {counts ? counts.categories : "—"}
@@ -124,23 +124,23 @@ export function AdminPage() {
 
         <div className="mt-8 space-y-3">
           {loading ? (
-            <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-[#12121a] p-6 text-sm text-[#a1a1aa]">
+            <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-[#121215] p-6 text-sm text-[#a1a1aa]">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               Loading reports...
             </div>
           ) : reports.length === 0 ? (
-            <p className="rounded-2xl border border-white/10 bg-[#12121a] p-6 text-sm text-[#a1a1aa]">
+            <p className="rounded-2xl border border-white/10 bg-[#121215] p-6 text-sm text-[#a1a1aa]">
               No pending reports.
             </p>
           ) : (
             reports.map((r) => (
               <div
                 key={r.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#12121a] p-4"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#121215] p-4"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-display text-base font-bold text-[#f5f5f7]">
+                    <p className="font-display text-base font-bold text-[#FAFAFA]">
                       {r.listingTitle ?? r.reportedUserName ?? "Reported item"}
                     </p>
                     <span className="rounded-full border border-white/15 bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#d4d4d8]">
@@ -195,22 +195,22 @@ export function AdminPage() {
         </div>
 
         {/* No-show reports queue */}
-        <h2 className="mt-10 font-display text-xl font-bold text-[#f5f5f7]">
+        <h2 className="mt-10 font-display text-xl font-bold text-[#FAFAFA]">
           No-Show Reports
         </h2>
         <div className="mt-3 space-y-3">
           {noShows.length === 0 ? (
-            <p className="rounded-2xl border border-white/10 bg-[#12121a] p-6 text-sm text-[#a1a1aa]">
+            <p className="rounded-2xl border border-white/10 bg-[#121215] p-6 text-sm text-[#a1a1aa]">
               No pending no-show reports.
             </p>
           ) : (
             noShows.map((n) => (
               <div
                 key={n.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#12121a] p-4"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#121215] p-4"
               >
                 <div>
-                  <p className="font-display text-base font-bold text-[#f5f5f7]">
+                  <p className="font-display text-base font-bold text-[#FAFAFA]">
                     {n.buyerName} · {n.listingTitle}
                   </p>
                   <p className="text-xs text-[#a1a1aa]">

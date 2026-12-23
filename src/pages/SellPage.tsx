@@ -99,7 +99,7 @@ export function SellPage() {
   return (
     <AppLayout title="Sell an Item">
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#f5f5f7]">
+        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#FAFAFA]">
           Post a listing
         </h1>
         <p className="mt-1 text-sm text-[#a1a1aa]">
@@ -114,14 +114,14 @@ export function SellPage() {
                 className={cn(
                   "h-1.5 rounded-full transition-colors",
                   idx <= step
-                    ? "bg-gradient-to-r from-[#7c3aed] to-[#ff7a18]"
+                    ? "bg-gradient-to-r from-[#10B981] to-[#10B981]"
                     : "bg-white/10"
                 )}
               />
               <p
                 className={cn(
                   "text-[11px] font-medium",
-                  idx === step ? "text-[#f5f5f7]" : "text-[#71717a]"
+                  idx === step ? "text-[#FAFAFA]" : "text-[#71717a]"
                 )}
               >
                 {label}
@@ -130,7 +130,7 @@ export function SellPage() {
           ))}
         </div>
 
-        <div className="mt-6 rounded-2xl border border-white/10 bg-[#12121a]/85 p-6 sm:p-8 backdrop-blur-xl">
+        <div className="mt-6 rounded-2xl border border-white/10 bg-[#121215]/85 p-6 sm:p-8 backdrop-blur-xl">
           {error && (
             <p
               role="alert"
@@ -142,9 +142,9 @@ export function SellPage() {
 
           {step === 0 && (
             <div className="space-y-4">
-              <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-white/20 bg-[#0a0a0f]/60 p-10 text-center hover:border-[#7c3aed]/60 transition-colors">
-                <Upload className="h-7 w-7 text-[#c4b5fd]" />
-                <p className="mt-3 text-sm font-medium text-[#f5f5f7]">
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-white/20 bg-[#09090B]/60 p-10 text-center hover:border-[#10B981]/60 transition-colors">
+                <Upload className="h-7 w-7 text-[#A1A1AA]" />
+                <p className="mt-3 text-sm font-medium text-[#FAFAFA]">
                   Upload up to {MAX_IMAGES} photos
                 </p>
                 <p className="mt-1 text-xs text-[#71717a]">
@@ -204,7 +204,7 @@ export function SellPage() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Casio fx-991EX Scientific Calculator"
-                  className="h-11 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3.5 text-sm text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-white/12 bg-[#09090B] px-3.5 text-sm text-[#FAFAFA] focus:border-[#10B981] focus:outline-none"
                 />
               </div>
 
@@ -216,7 +216,7 @@ export function SellPage() {
                   id="sell-cat"
                   value={category}
                   onChange={(e) => setCategory(e.target.value as Category)}
-                  className="h-11 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3 text-sm text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-white/12 bg-[#09090B] px-3 text-sm text-[#FAFAFA] focus:border-[#10B981] focus:outline-none"
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -237,7 +237,7 @@ export function SellPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Mention edition, age, included accessories, or any minor marks."
-                  className="w-full rounded-xl border border-white/12 bg-[#0a0a0f] p-3.5 text-sm text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none"
+                  className="w-full rounded-xl border border-white/12 bg-[#09090B] p-3.5 text-sm text-[#FAFAFA] focus:border-[#10B981] focus:outline-none"
                 />
               </div>
 
@@ -252,8 +252,8 @@ export function SellPage() {
                       className={cn(
                         "rounded-xl border px-3 py-2 text-xs font-semibold transition-colors",
                         condition === cond
-                          ? "border-[#7c3aed] bg-[#7c3aed]/20 text-white"
-                          : "border-white/10 bg-[#0a0a0f] text-[#a1a1aa]"
+                          ? "border-[#10B981] bg-[#10B981]/20 text-white"
+                          : "border-white/10 bg-[#09090B] text-[#a1a1aa]"
                       )}
                     >
                       {cond}
@@ -279,7 +279,7 @@ export function SellPage() {
                     value={price}
                     onChange={(e) => setPrice(e.target.value)}
                     placeholder="600"
-                    className="h-11 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3.5 text-sm text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-white/12 bg-[#09090B] px-3.5 text-sm text-[#FAFAFA] focus:border-[#10B981] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -293,7 +293,7 @@ export function SellPage() {
                     value={originalPrice}
                     onChange={(e) => setOriginalPrice(e.target.value)}
                     placeholder="1450"
-                    className="h-11 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3.5 text-sm text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-white/12 bg-[#09090B] px-3.5 text-sm text-[#FAFAFA] focus:border-[#10B981] focus:outline-none"
                   />
                 </div>
               </div>
@@ -306,7 +306,7 @@ export function SellPage() {
                   id="sell-pickup"
                   value={pickupPoint}
                   onChange={(e) => setPickupPoint(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3 text-sm text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-white/12 bg-[#09090B] px-3 text-sm text-[#FAFAFA] focus:border-[#10B981] focus:outline-none"
                 >
                   {pickupOptions.map((p) => (
                     <option key={p} value={p}>
@@ -327,18 +327,18 @@ export function SellPage() {
                 <CheckCircle2 className="h-4 w-4" />
                 Ready to publish
               </div>
-              <div className="rounded-2xl border border-white/12 bg-[#0a0a0f]/80 p-5">
+              <div className="rounded-2xl border border-white/12 bg-[#09090B]/80 p-5">
                 <p className="text-xs text-[#a1a1aa]">
                   {category} · {condition}
                 </p>
-                <h3 className="mt-1 font-display text-xl font-bold text-[#f5f5f7]">
+                <h3 className="mt-1 font-display text-xl font-bold text-[#FAFAFA]">
                   {title || "Untitled item"}
                 </h3>
                 <p className="mt-2 text-sm text-[#d4d4d8]">
                   {description || "No description provided."}
                 </p>
                 <div className="mt-4 flex items-baseline gap-2">
-                  <span className="font-display text-2xl font-bold text-[#f5f5f7]">
+                  <span className="font-display text-2xl font-bold text-[#FAFAFA]">
                     ₹{price || 0}
                   </span>
                   {originalPrice && (

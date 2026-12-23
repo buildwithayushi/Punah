@@ -32,7 +32,7 @@ export function MatchBeam({ active, connected, reduced }: MatchBeamProps) {
           ease: [0.22, 1, 0.36, 1],
         }}
         style={{ transformOrigin: "left top" }}
-        className="absolute h-full w-[2px] sm:h-[2px] sm:w-full rounded-full bg-gradient-to-b sm:bg-gradient-to-r from-[#7c3aed] via-[#ff7a18] to-[#22c55e] shadow-[0_0_16px_rgba(255,122,24,0.85)] will-change-transform"
+        className="absolute h-full w-[2px] sm:h-[2px] sm:w-full rounded-full bg-gradient-to-b sm:bg-gradient-to-r from-[#10B981] via-[#10B981] to-[#22c55e] shadow-[0_0_16px_rgba(255,122,24,0.85)] will-change-transform"
       />
 
       {/* Center pulse orb when the two cards connect */}

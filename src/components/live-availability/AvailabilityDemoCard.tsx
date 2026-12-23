@@ -72,7 +72,7 @@ export function AvailabilityDemoCard({
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#a1a1aa]">
           Interactive Demo 01
         </p>
-        <h3 className="mt-1.5 font-display text-xl sm:text-2xl font-bold text-[#f5f5f7]">
+        <h3 className="mt-1.5 font-display text-xl sm:text-2xl font-bold text-[#FAFAFA]">
           Live Availability
         </h3>
 
@@ -120,7 +120,7 @@ export function AvailabilityDemoCard({
                 </div>
                 <div className="min-w-0">
                   <h4
-                    className={`truncate font-display text-base sm:text-lg font-bold text-[#f5f5f7] ${
+                    className={`truncate font-display text-base sm:text-lg font-bold text-[#FAFAFA] ${
                       isSold ? "line-through text-[#9ca3af]" : ""
                     }`}
                   >
@@ -137,7 +137,7 @@ export function AvailabilityDemoCard({
             </div>
 
             <div className="mt-3.5 flex items-center gap-1.5 text-xs text-[#d4d4d8]">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#ff7a18]" />
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#10B981]" />
               <span>
                 Pickup: {FEATURED_DEMO_PRODUCT.hostelName} (
                 {FEATURED_DEMO_PRODUCT.seller})
@@ -213,7 +213,7 @@ export function AvailabilityDemoCard({
                     damping: 20,
                     duration: reduced ? 0 : undefined,
                   }}
-                  className="pointer-events-none absolute right-5 bottom-4 rounded-md border-2 border-[#ef4444] bg-[#0a0a0f]/85 px-3 py-1 font-display text-sm font-bold tracking-[0.2em] text-[#ef4444] shadow-[0_0_24px_rgba(239,68,68,0.4)]"
+                  className="pointer-events-none absolute right-5 bottom-4 rounded-md border-2 border-[#ef4444] bg-[#09090B]/85 px-3 py-1 font-display text-sm font-bold tracking-[0.2em] text-[#ef4444] shadow-[0_0_24px_rgba(239,68,68,0.4)]"
                 >
                   SOLD
                 </motion.div>
@@ -241,9 +241,9 @@ export function AvailabilityDemoCard({
                 style={{
                   borderColor: active ? c : "rgba(255,255,255,0.1)",
                   backgroundColor: active ? `${c}22` : "rgba(255,255,255,0.03)",
-                  color: active ? "#f5f5f7" : "#a1a1aa",
+                  color: active ? "#FAFAFA" : "#a1a1aa",
                 }}
-                className="min-h-[44px] rounded-xl border px-2 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-200 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd23f]"
+                className="min-h-[44px] rounded-xl border px-2 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-200 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]"
               >
                 {opt.label}
               </button>

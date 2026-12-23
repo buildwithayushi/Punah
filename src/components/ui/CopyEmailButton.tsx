@@ -56,9 +56,9 @@ export function CopyEmailButton({
           onClick={handleCopy}
           aria-label="Copy email address"
           title="Copy email"
-          className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-[#12121a] px-3.5 py-2 text-xs sm:text-sm font-medium text-[#e4e4e7] transition-colors hover:border-[#ff7a18]/50 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed]"
+          className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-[#121215] px-3.5 py-2 text-xs sm:text-sm font-medium text-[#e4e4e7] transition-colors hover:border-[#10B981]/50 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]"
         >
-          <Mail className="h-4 w-4 text-[#ff7a18]" aria-hidden="true" />
+          <Mail className="h-4 w-4 text-[#10B981]" aria-hidden="true" />
           <span>{copied ? buildContactEmail() : DEVELOPER.maskedEmail}</span>
           {copied ? (
             <Check className="h-3.5 w-3.5 text-[#4ade80]" aria-hidden="true" />
@@ -90,7 +90,7 @@ export function CopyEmailButton({
         onClick={handleCopy}
         aria-label="Copy email address"
         title="Copy email"
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#12121a] text-[#a1a1aa] transition-colors hover:border-white/25 hover:text-[#f5f5f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed]"
+        className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#121215] text-[#a1a1aa] transition-colors hover:border-white/25 hover:text-[#FAFAFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]"
       >
         {copied ? (
           <Check className="h-4 w-4 text-[#4ade80]" aria-hidden="true" />

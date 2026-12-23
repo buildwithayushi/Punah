@@ -77,7 +77,7 @@ export function HostelSelect({
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-white/12 bg-[#0a0a0f] px-3.5 text-left text-sm text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none disabled:opacity-60"
+        className="flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-white/12 bg-[#09090B] px-3.5 text-left text-sm text-[#FAFAFA] focus:border-[#10B981] focus:outline-none disabled:opacity-60"
       >
         <span className={cn("truncate", !selected && "text-[#71717a]")}>
           {selected ? selected.name : placeholder}
@@ -95,7 +95,7 @@ export function HostelSelect({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search hostels..."
               aria-label="Search hostels"
-              className="h-9 w-full rounded-lg border border-white/10 bg-[#0a0a0f] pl-8 pr-3 text-xs text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none"
+              className="h-9 w-full rounded-lg border border-white/10 bg-[#09090B] pl-8 pr-3 text-xs text-[#FAFAFA] focus:border-[#10B981] focus:outline-none"
             />
           </div>
 

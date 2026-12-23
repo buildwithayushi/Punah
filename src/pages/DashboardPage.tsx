@@ -60,9 +60,9 @@ function CountCard({
   accent?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#12121a] p-5">
+    <div className="rounded-2xl border border-white/10 bg-[#121215] p-5">
       <p className="text-xs text-[#a1a1aa]">{label}</p>
-      <p className={cn("mt-1 font-display text-3xl font-bold text-[#f5f5f7]", accent)}>
+      <p className={cn("mt-1 font-display text-3xl font-bold text-[#FAFAFA]", accent)}>
         {value}
       </p>
     </div>
@@ -174,7 +174,7 @@ export function DashboardPage() {
                   className={cn(
                     "shrink-0 rounded-xl px-4 py-2.5 text-left text-sm font-medium transition-colors",
                     tab === t
-                      ? "bg-[#7c3aed]/20 text-white border border-[#7c3aed]/35"
+                      ? "bg-[#10B981]/20 text-white border border-[#10B981]/35"
                       : "text-[#a1a1aa] hover:bg-white/[0.04] hover:text-white"
                   )}
                 >
@@ -193,7 +193,7 @@ export function DashboardPage() {
             {tab === "Overview" && (
               <div className="space-y-6">
                 <div>
-                  <h1 className="font-display text-3xl font-bold text-[#f5f5f7]">
+                  <h1 className="font-display text-3xl font-bold text-[#FAFAFA]">
                     Hey, {user?.name.split(" ")[0] ?? "Student"}
                   </h1>
                   <p className="mt-1 text-sm text-[#a1a1aa]">
@@ -204,7 +204,7 @@ export function DashboardPage() {
                 </div>
 
                 {needsOnboarding && (
-                  <div className="flex flex-col gap-3 rounded-2xl border border-[#ff7a18]/35 bg-[#ff7a18]/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-3 rounded-2xl border border-[#10B981]/35 bg-[#10B981]/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-sm text-[#fed7aa]">
                       Finish your profile so buyers can find and trust you.
                     </p>
@@ -231,20 +231,20 @@ export function DashboardPage() {
                 </div>
 
                 {hasActions && (
-                  <div className="rounded-2xl border border-[#ff7a18]/35 bg-[#ff7a18]/[0.07] p-5">
-                    <h2 className="font-display text-lg font-bold text-[#f5f5f7]">
+                  <div className="rounded-2xl border border-[#10B981]/35 bg-[#10B981]/[0.07] p-5">
+                    <h2 className="font-display text-lg font-bold text-[#FAFAFA]">
                       Action needed
                     </h2>
                     <div className="mt-3 space-y-3">
                       {activeReservations.map((r) => (
                         <div
                           key={r.id}
-                          className="rounded-xl border border-white/10 bg-[#0a0a0f]/70 p-4"
+                          className="rounded-xl border border-white/10 bg-[#09090B]/70 p-4"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <Link
                               to={`/listing/${r.listingId}`}
-                              className="truncate font-display text-sm font-bold text-[#f5f5f7] hover:text-[#c4b5fd]"
+                              className="truncate font-display text-sm font-bold text-[#FAFAFA] hover:text-[#A1A1AA]"
                             >
                               {r.listing?.title ?? "Listing"}
                             </Link>
@@ -345,11 +345,11 @@ export function DashboardPage() {
                       {staleChecks.map((n) => (
                         <div
                           key={n.id}
-                          className="rounded-xl border border-white/10 bg-[#0a0a0f]/70 p-4"
+                          className="rounded-xl border border-white/10 bg-[#09090B]/70 p-4"
                         >
                           <Link
                             to={`/listing/${n.listingId}`}
-                            className="font-display text-sm font-bold text-[#f5f5f7] hover:text-[#c4b5fd]"
+                            className="font-display text-sm font-bold text-[#FAFAFA] hover:text-[#A1A1AA]"
                           >
                             Is this still available?
                           </Link>
@@ -401,7 +401,7 @@ export function DashboardPage() {
 
             {tab === "My Listings" && (
               <div className="space-y-3">
-                <h2 className="font-display text-2xl font-bold text-[#f5f5f7] mb-4">
+                <h2 className="font-display text-2xl font-bold text-[#FAFAFA] mb-4">
                   My Listings
                 </h2>
                 {listings.length === 0 ? (
@@ -419,14 +419,14 @@ export function DashboardPage() {
                     return (
                     <div
                       key={item.id}
-                      className="rounded-2xl border border-white/10 bg-[#12121a] p-4"
+                      className="rounded-2xl border border-white/10 bg-[#121215] p-4"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
                             <Link
                               to={`/listing/${item.id}`}
-                              className="truncate font-display text-base font-bold text-[#f5f5f7] hover:text-[#c4b5fd]"
+                              className="truncate font-display text-base font-bold text-[#FAFAFA] hover:text-[#A1A1AA]"
                             >
                               {item.title}
                             </Link>
@@ -435,7 +435,7 @@ export function DashboardPage() {
                           <p className="mt-1 text-xs text-[#a1a1aa] inline-flex items-center gap-1">
                             ₹{item.price}
                             <span aria-hidden="true">·</span>
-                            <MapPin className="h-3 w-3 text-[#ff7a18]" />
+                            <MapPin className="h-3 w-3 text-[#10B981]" />
                             {item.pickupPoint}
                           </p>
                         </div>
@@ -556,7 +556,7 @@ export function DashboardPage() {
 
             {tab === "Saved" && (
               <div>
-                <h2 className="font-display text-2xl font-bold text-[#f5f5f7] mb-4">
+                <h2 className="font-display text-2xl font-bold text-[#FAFAFA] mb-4">
                   Saved Items
                 </h2>
                 {saved.length === 0 ? (
@@ -570,13 +570,13 @@ export function DashboardPage() {
                       <Link
                         key={item.id}
                         to={`/listing/${item.id}`}
-                        className="rounded-2xl border border-white/10 bg-[#12121a] p-4 hover:border-white/25 transition-colors"
+                        className="rounded-2xl border border-white/10 bg-[#121215] p-4 hover:border-white/25 transition-colors"
                       >
                         <StatusBadge status={item.status} />
-                        <h3 className="mt-2 font-display text-base font-bold text-[#f5f5f7]">
+                        <h3 className="mt-2 font-display text-base font-bold text-[#FAFAFA]">
                           {item.title}
                         </h3>
-                        <p className="text-sm font-semibold text-[#f5f5f7] mt-1">
+                        <p className="text-sm font-semibold text-[#FAFAFA] mt-1">
                           ₹{item.price}
                         </p>
                       </Link>
@@ -588,7 +588,7 @@ export function DashboardPage() {
 
             {tab === "Requests" && (
               <div>
-                <h2 className="font-display text-2xl font-bold text-[#f5f5f7] mb-4">
+                <h2 className="font-display text-2xl font-bold text-[#FAFAFA] mb-4">
                   My Requests
                 </h2>
                 {requests.length === 0 ? (
@@ -605,10 +605,10 @@ export function DashboardPage() {
                     {requests.map((req) => (
                       <div
                         key={req.id}
-                        className="rounded-2xl border border-white/10 bg-[#12121a] p-4"
+                        className="rounded-2xl border border-white/10 bg-[#121215] p-4"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <h3 className="font-display text-base font-bold text-[#f5f5f7]">
+                          <h3 className="font-display text-base font-bold text-[#FAFAFA]">
                             {req.title}
                           </h3>
                           <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#d4d4d8]">
@@ -627,7 +627,7 @@ export function DashboardPage() {
 
             {tab === "Reservations" && (
               <div>
-                <h2 className="font-display text-2xl font-bold text-[#f5f5f7] mb-4">
+                <h2 className="font-display text-2xl font-bold text-[#FAFAFA] mb-4">
                   Reservations
                 </h2>
                 {reservations.length === 0 ? (
@@ -640,14 +640,14 @@ export function DashboardPage() {
                     {reservations.map((r) => (
                       <div
                         key={r.id}
-                        className="rounded-2xl border border-white/10 bg-[#12121a] p-4"
+                        className="rounded-2xl border border-white/10 bg-[#121215] p-4"
                       >
                         <Link
                           to={`/listing/${r.listingId}`}
-                          className="block hover:text-[#c4b5fd]"
+                          className="block hover:text-[#A1A1AA]"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <h3 className="font-display text-base font-bold text-[#f5f5f7]">
+                            <h3 className="font-display text-base font-bold text-[#FAFAFA]">
                               {r.listing?.title ?? "Listing"}
                             </h3>
                             <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#d4d4d8]">
@@ -686,9 +686,9 @@ export function DashboardPage() {
             )}
 
             {tab === "Profile" && (
-              <div className="rounded-2xl border border-white/10 bg-[#12121a] p-6 space-y-4 max-w-lg">
+              <div className="rounded-2xl border border-white/10 bg-[#121215] p-6 space-y-4 max-w-lg">
                 <div className="flex items-center gap-4">
-                  <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#7c3aed] to-[#ff7a18] font-display text-lg font-bold text-white">
+                  <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#10B981] to-[#10B981] font-display text-lg font-bold text-white">
                     {user?.avatarUrl ? (
                       <img
                         src={user.avatarUrl}
@@ -701,7 +701,7 @@ export function DashboardPage() {
                     )}
                   </div>
                   <div className="min-w-0">
-                    <h2 className="truncate font-display text-xl font-bold text-[#f5f5f7]">
+                    <h2 className="truncate font-display text-xl font-bold text-[#FAFAFA]">
                       {user?.name}
                     </h2>
                     <p className="truncate text-xs text-[#a1a1aa]">{user?.email}</p>

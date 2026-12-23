@@ -56,9 +56,9 @@ export function ReserveSheet({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-4">
-      <div className="w-full max-w-md rounded-t-3xl border border-white/12 bg-[#12121a] p-6 sm:rounded-2xl">
+      <div className="w-full max-w-md rounded-t-3xl border border-white/12 bg-[#121215] p-6 sm:rounded-2xl">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold text-[#f5f5f7]">
+          <h2 className="font-display text-lg font-bold text-[#FAFAFA]">
             Reserve {"\u201C"}
             {itemTitle}
             {"\u201D"}
@@ -87,14 +87,14 @@ export function ReserveSheet({
         </label>
         <div className="relative mb-4">
           <MapPin
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#ff7a18]"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#10B981]"
             aria-hidden="true"
           />
           <select
             id="reserve-spot"
             value={pickup}
             onChange={(e) => setPickup(e.target.value)}
-            className="h-11 w-full rounded-xl border border-white/12 bg-[#0a0a0f] pl-9 pr-3 text-sm text-[#f5f5f7]"
+            className="h-11 w-full rounded-xl border border-white/12 bg-[#09090B] pl-9 pr-3 text-sm text-[#FAFAFA]"
           >
             {pickupOptions.map((p) => (
               <option key={p} value={p}>
@@ -114,8 +114,8 @@ export function ReserveSheet({
               className={cn(
                 "rounded-xl border px-2 py-2 text-xs font-semibold transition-colors",
                 preference === opt.id
-                  ? "border-[#7c3aed] bg-[#7c3aed]/20 text-white"
-                  : "border-white/10 bg-[#0a0a0f] text-[#a1a1aa]"
+                  ? "border-[#10B981] bg-[#10B981]/20 text-white"
+                  : "border-white/10 bg-[#09090B] text-[#a1a1aa]"
               )}
             >
               {opt.label}
@@ -134,7 +134,7 @@ export function ReserveSheet({
                 setNoteError(null);
               }}
               placeholder="e.g. Tomorrow around 6pm near the library gate"
-              className="w-full rounded-xl border border-white/12 bg-[#0a0a0f] p-3 text-sm text-[#f5f5f7]"
+              className="w-full rounded-xl border border-white/12 bg-[#09090B] p-3 text-sm text-[#FAFAFA]"
             />
             <p className="mt-1 text-right text-[11px] text-[#71717a]">
               {customNote.trim().length}/{NOTE_MAX}

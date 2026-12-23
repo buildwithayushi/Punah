@@ -33,7 +33,7 @@ export function LiveFeedList({ isActive }: LiveFeedListProps) {
   );
 
   return (
-    <div className="mt-5 rounded-xl border border-white/[0.08] bg-[#0a0a0f]/75 p-3.5">
+    <div className="mt-5 rounded-xl border border-white/[0.08] bg-[#09090B]/75 p-3.5">
       <div className="mb-2.5 flex items-center justify-between">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-[#a1a1aa]">
           Live campus feed
@@ -54,13 +54,13 @@ export function LiveFeedList({ isActive }: LiveFeedListProps) {
           return (
             <li
               key={item.id}
-              className={`flex items-center justify-between gap-3 rounded-lg border border-white/[0.06] bg-[#12121a]/80 px-3 py-2 transition-opacity duration-300 ${
+              className={`flex items-center justify-between gap-3 rounded-lg border border-white/[0.06] bg-[#121215]/80 px-3 py-2 transition-opacity duration-300 ${
                 status === "sold" ? "opacity-55" : "opacity-100"
               }`}
             >
               <div className="min-w-0">
                 <p
-                  className={`truncate text-xs font-semibold text-[#f5f5f7] ${
+                  className={`truncate text-xs font-semibold text-[#FAFAFA] ${
                     status === "sold" ? "line-through text-[#9ca3af]" : ""
                   }`}
                 >
