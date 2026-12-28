@@ -79,15 +79,26 @@ export default {
         brass: "0 10px 26px -8px rgba(178, 138, 74, 0.38)",
         innerline: "inset 0 0 0 1px rgba(178, 138, 74, 0.28)",
       },
+      backgroundImage: {
+        "heritage-radial":
+          "radial-gradient(ellipse 80% 70% at 72% 46%, rgba(178, 138, 74, 0.16) 0%, rgba(85, 27, 43, 0.55) 45%, #35131F 100%)",
+        "ivory-grain":
+          "radial-gradient(circle at 20% 20%, rgba(200, 173, 135, 0.16), transparent 45%), radial-gradient(circle at 80% 0%, rgba(178, 138, 74, 0.1), transparent 40%)",
+      },
       animation: {
         marquee: "punahMarquee 36s linear infinite",
         "pulse-slow": "pulse 4.5s cubic-bezier(0.4, 0, 0.6, 1) infinite",
         "float-slow": "floatSlow 7s ease-in-out infinite",
+        "fade-in-up": "fadeInUp 0.6s ease-out both",
       },
       keyframes: {
         floatSlow: {
           "0%, 100%": { transform: "translateY(0px)" },
           "50%": { transform: "translateY(-8px)" },
+        },
+        fadeInUp: {
+          from: { opacity: "0", transform: "translateY(16px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
         },
       },
     },
