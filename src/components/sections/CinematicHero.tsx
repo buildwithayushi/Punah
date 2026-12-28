@@ -105,7 +105,7 @@ export function CinematicHero(_props: CinematicHeroProps) {
       />
 
       {/* Foreground Copy (visible by default, never gated on opacity:0) */}
-      <div className="pointer-events-none relative z-30 mx-auto flex min-h-[100svh] lg:h-full max-w-[1440px] flex-col justify-between px-5 pt-24 pb-7 sm:px-10 sm:pt-28">
+      <div className="pointer-events-none relative z-30 mx-auto flex min-h-[100svh] lg:h-full max-w-[1440px] flex-col justify-between px-5 pt-24 pb-7 sm:px-10 xl:px-20 sm:pt-28">
         <div className="flex items-center justify-between gap-4">
           <div className="font-mono text-[10px] uppercase tracking-[0.26em] text-brass-pale/90">
             01 / IIT (BHU) Varanasi — Est. 1919 Heritage
@@ -115,12 +115,12 @@ export function CinematicHero(_props: CinematicHeroProps) {
           </div>
         </div>
 
-        <div className="pointer-events-auto max-w-2xl my-auto py-8">
+        <div className="pointer-events-auto max-w-xl my-auto py-8">
           <div className="font-devanagari text-lg text-brass-pale/90 mb-3">
             पुनः — वस्तूनां पुनः उपयोगः
           </div>
 
-          <h1 className="font-editorial text-[44px] sm:text-6xl xl:text-[78px] font-medium leading-[0.95] tracking-[-0.03em] text-ivory">
+          <h1 className="font-editorial text-[42px] sm:text-6xl xl:text-[68px] font-medium leading-[0.96] tracking-[-0.03em] text-ivory">
             <span className="block overflow-hidden">
               <motion.span
                 initial={false}
