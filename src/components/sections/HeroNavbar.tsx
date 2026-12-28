@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Link, useNavigate } from "react-router-dom";
-import { Menu, Search, X } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Menu, Plus, Search, User } from "lucide-react";
 import { PunahMark } from "@/components/brand/PunahMark";
+import { FullScreenMenu } from "@/components/landing/FullScreenMenu";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 
@@ -10,9 +10,10 @@ const CENTER_LINKS: Array<
   | { label: string; href: string; sectionId: string; isRoute?: false }
   | { label: string; to: string; isRoute: true }
 > = [
+  { label: "Marketplace", to: "/browse", isRoute: true },
   { label: "Categories", href: "#categories", sectionId: "categories" },
-  { label: "How it works", href: "#how-it-works", sectionId: "how-it-works" },
-  { label: "Campus guide", href: "#trust", sectionId: "trust" },
+  { label: "How It Works", href: "#how-it-works", sectionId: "how-it-works" },
+  { label: "Campus Guide", href: "#trust", sectionId: "trust" },
   { label: "Requests", to: "/requests", isRoute: true },
 ];
 
@@ -20,59 +21,17 @@ interface HeroNavbarProps {
   onScrollTop?: () => void;
 }
 
-/**
- * Floating rounded pill navbar in Punah maroon / cream / gold design language.
- * Keeps existing anchors, routes, auth state (/login, /signup, /dashboard), and
- * search icon routing straight to /browse. No sample profile, no bottom mobile nav.
- */
 export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const mobileSheetRef = useRef<HTMLDivElement>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const { isLoggedIn } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const sheet = mobileSheetRef.current;
-    const focusables = sheet
-      ? Array.from(
-          sheet.querySelectorAll<HTMLElement>(
-            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-          )
-        )
-      : [];
-    focusables[0]?.focus();
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setMenuOpen(false);
-        menuTriggerRef.current?.focus();
-        return;
-      }
-      if (e.key === "Tab" && focusables.length > 0) {
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [menuOpen]);
+  const isHome = location.pathname === "/";
+  const isDarkHero = isHome && !scrolled;
 
   const goToAuth = (target: "/login" | "/signup") => {
     setMenuOpen(false);
@@ -80,10 +39,15 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
   };
 
   const handleTopClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!onScrollTop) return;
-    e.preventDefault();
     setMenuOpen(false);
     setActiveId(null);
+    if (!isHome) {
+      e.preventDefault();
+      navigate("/");
+      return;
+    }
+    if (!onScrollTop) return;
+    e.preventDefault();
     onScrollTop();
   };
 
@@ -94,6 +58,10 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
   ) => {
     e.preventDefault();
     setMenuOpen(false);
+    if (!isHome) {
+      navigate(`/${href}`);
+      return;
+    }
     setActiveId(sectionId);
     window.history.replaceState(null, "", href);
     document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
@@ -111,6 +79,10 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
   }, []);
 
   useEffect(() => {
+    if (!isHome) {
+      setActiveId(null);
+      return;
+    }
     const sectionLinks = CENTER_LINKS.filter(
       (l): l is { label: string; href: string; sectionId: string } => !l.isRoute
     );
@@ -134,219 +106,223 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
     updateActive();
     window.addEventListener("scroll", updateActive, { passive: true });
     return () => window.removeEventListener("scroll", updateActive);
-  }, []);
+  }, [isHome]);
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
-      <nav
-        aria-label="Primary navigation"
-        className={cn(
-          "pointer-events-auto mx-auto flex h-14 sm:h-[62px] max-w-6xl items-center justify-between rounded-full border border-sandstone/90 bg-ivory-pure/[0.96] px-4 sm:px-6 text-charcoal backdrop-blur-xl transition-shadow duration-200",
-          scrolled
-            ? "shadow-heritage"
-            : "shadow-[0_14px_38px_-14px_rgba(29,10,17,0.45)]"
-        )}
-      >
+    <header
+      style={!isDarkHero ? { backgroundColor: "rgba(250, 245, 236, 0.96)" } : undefined}
+      className={cn(
+        "fixed top-0 left-0 right-0 z-40 transition-all duration-300",
+        isDarkHero
+          ? "bg-maroon-deep/55 backdrop-blur-md border-b border-brass/20 text-ivory"
+          : "backdrop-blur-xl border-b border-sandstone/80 text-charcoal shadow-sm"
+      )}
+    >
+      <div className="mx-auto flex h-16 sm:h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* Left: Wordmark + Devanagari */}
         <a
           href="#hero"
           onClick={handleTopClick}
-          className="group flex items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
+          className="group flex items-center gap-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brass rounded-md"
         >
           <PunahMark
-            className="h-7 w-7 sm:h-8 sm:w-8 transition-transform duration-300 group-hover:scale-105"
-            variant="dark"
+            className="h-8 w-8 transition-transform duration-300 group-hover:scale-105"
+            variant={isDarkHero ? "brass" : "dark"}
           />
-          <span className="flex items-baseline gap-1.5 leading-none">
-            <span className="font-editorial text-xl sm:text-2xl font-semibold tracking-[0.06em] text-maroon-deep">
-              PUNAH
-            </span>
-            <span className="font-devanagari text-xs sm:text-sm text-brass-dark">
-              पुनः
-            </span>
-          </span>
+          <div className="leading-none">
+            <div className="flex items-baseline gap-2">
+              <span
+                className={cn(
+                  "font-editorial text-2xl font-semibold tracking-[0.06em]",
+                  isDarkHero ? "text-ivory" : "text-maroon-deep"
+                )}
+              >
+                PUNAH
+              </span>
+              <span
+                className={cn(
+                  "font-devanagari text-sm",
+                  isDarkHero ? "text-brass-pale" : "text-brass-dark"
+                )}
+              >
+                पुनः
+              </span>
+            </div>
+            <div
+              className={cn(
+                "hidden sm:block mt-0.5 text-[9px] font-mono uppercase tracking-[0.22em]",
+                isDarkHero ? "text-ivory/60" : "text-charcoal-muted"
+              )}
+            >
+              IIT (BHU) Community
+            </div>
+          </div>
         </a>
 
-        <div className="hidden md:flex items-center gap-6 lg:gap-7">
+        {/* Center: Navigation Links */}
+        <nav className="hidden lg:flex items-center gap-7" aria-label="Primary">
           {CENTER_LINKS.map((link) => {
             if (link.isRoute) {
+              const active = location.pathname === link.to;
               return (
                 <Link
                   key={link.label}
                   to={link.to}
-                  className="relative py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-charcoal-soft transition-colors hover:text-maroon"
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative py-1 text-[13px] font-medium tracking-[0.02em] transition-colors",
+                    isDarkHero
+                      ? active
+                        ? "text-brass-pale"
+                        : "text-ivory/80 hover:text-ivory"
+                      : active
+                      ? "text-maroon font-semibold"
+                      : "text-charcoal-soft hover:text-maroon"
+                  )}
                 >
                   {link.label}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "absolute inset-x-0 -bottom-1 h-[1.5px]",
+                        isDarkHero ? "bg-brass-light" : "bg-maroon"
+                      )}
+                    />
+                  )}
                 </Link>
               );
             }
-            const isActive = activeId === link.sectionId;
+            const active = isHome && activeId === link.sectionId;
             return (
               <a
                 key={link.label}
                 href={link.href}
                 onClick={(e) => handleNavClick(e, link.href, link.sectionId)}
-                aria-current={isActive ? "true" : undefined}
+                aria-current={active ? "true" : undefined}
                 className={cn(
-                  "relative py-1 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors",
-                  isActive
+                  "relative py-1 text-[13px] font-medium tracking-[0.02em] transition-colors",
+                  isDarkHero
+                    ? active
+                      ? "text-brass-pale"
+                      : "text-ivory/80 hover:text-ivory"
+                    : active
                     ? "text-maroon font-semibold"
-                    : "font-medium text-charcoal-soft hover:text-maroon"
+                    : "text-charcoal-soft hover:text-maroon"
                 )}
               >
                 {link.label}
-                {isActive && (
+                {active && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-0.5 h-[1.5px] bg-maroon"
+                    className={cn(
+                      "absolute inset-x-0 -bottom-1 h-[1.5px]",
+                      isDarkHero ? "bg-brass-light" : "bg-maroon"
+                    )}
                   />
                 )}
               </a>
             );
           })}
-        </div>
+        </nav>
 
-        <div className="flex items-center gap-2">
+        {/* Right: Actions */}
+        <div className="flex items-center gap-2 sm:gap-3">
           <Link
             to="/browse"
-            aria-label="Browse and search items"
-            title="Browse items"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-sandstone text-charcoal-soft transition-colors hover:border-maroon hover:bg-ivory-warm hover:text-maroon"
+            title="Search marketplace"
+            aria-label="Search marketplace"
+            className={cn(
+              "flex h-9 w-9 items-center justify-center rounded-full border transition-colors",
+              isDarkHero
+                ? "border-brass/30 text-ivory/85 hover:border-brass hover:bg-brass/15"
+                : "border-sandstone-light text-charcoal-soft hover:border-maroon/40 hover:bg-ivory-warm"
+            )}
           >
             <Search className="h-4 w-4" aria-hidden="true" />
+          </Link>
+
+          <Link
+            to="/sell"
+            className={cn(
+              "hidden sm:inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-semibold tracking-[0.01em] transition-all",
+              isDarkHero
+                ? "bg-brass text-maroon-deep hover:bg-brass-light shadow-brass"
+                : "bg-maroon text-ivory hover:bg-maroon-deep shadow-card"
+            )}
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>List an item</span>
           </Link>
 
           {isLoggedIn ? (
             <Link
               to="/dashboard"
-              className="hidden md:inline-flex items-center justify-center rounded-full bg-brass px-5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-maroon-deep shadow-brass transition-colors hover:bg-brass-light"
+              className={cn(
+                "hidden sm:inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[12px] font-semibold transition-colors",
+                isDarkHero
+                  ? "border-brass/45 bg-maroon-darker/60 text-ivory hover:border-brass hover:bg-brass/15"
+                  : "border-maroon/30 bg-ivory-pure text-maroon hover:bg-maroon/5"
+              )}
             >
-              Dashboard
+              <User className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Dashboard</span>
             </Link>
           ) : (
             <>
               <button
                 type="button"
                 onClick={() => goToAuth("/login")}
-                className="hidden md:inline-flex items-center rounded-full border border-maroon/35 px-4 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-maroon transition-colors hover:bg-maroon/5"
+                className={cn(
+                  "hidden sm:inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[12px] font-medium transition-colors",
+                  isDarkHero
+                    ? "border-brass/45 text-ivory hover:bg-brass/15"
+                    : "border-maroon/30 text-maroon hover:bg-maroon/5"
+                )}
               >
-                Login
+                <User className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Login</span>
               </button>
               <button
                 type="button"
                 onClick={() => goToAuth("/signup")}
-                className="hidden md:inline-flex items-center justify-center rounded-full bg-brass px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-maroon-deep shadow-brass transition-colors hover:bg-brass-light"
+                className={cn(
+                  "hidden sm:inline-flex items-center justify-center rounded-full px-4 py-2 text-[12px] font-semibold transition-all",
+                  isDarkHero
+                    ? "bg-ivory text-maroon-deep hover:bg-brass-pale"
+                    : "bg-brass text-maroon-deep hover:bg-brass-light shadow-brass"
+                )}
               >
                 Get Started
               </button>
             </>
           )}
 
+          {/* Fullscreen Editorial Menu Toggle */}
           <button
             ref={menuTriggerRef}
             type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            className="md:hidden flex h-9 w-9 items-center justify-center rounded-full border border-sandstone text-charcoal transition-colors hover:border-maroon hover:text-maroon"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            onClick={() => setMenuOpen(true)}
+            data-cursor="MENU"
+            aria-label="Open full navigation menu"
             aria-expanded={menuOpen}
-            aria-controls="mobile-nav-sheet"
+            className={cn(
+              "flex h-9 w-9 items-center justify-center rounded-full border transition-colors",
+              isDarkHero
+                ? "border-brass/35 text-ivory hover:bg-brass/15"
+                : "border-sandstone-light text-charcoal hover:border-maroon/40 hover:bg-ivory-warm"
+            )}
           >
-            {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            <Menu className="h-4 w-4" />
           </button>
         </div>
-      </nav>
+      </div>
 
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            id="mobile-nav-sheet"
-            ref={mobileSheetRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Mobile navigation"
-            initial={{ opacity: 0, x: "100%" }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: "100%" }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-auto md:hidden fixed inset-0 z-[80] flex flex-col justify-between bg-[#1D0A11] text-ivory px-6 pt-5 pb-8"
-          >
-            <div className="flex items-center justify-between border-b border-brass/25 pb-4">
-              <div className="flex items-center gap-2.5">
-                <PunahMark className="h-8 w-8" variant="brass" />
-                <span className="font-editorial text-2xl font-semibold tracking-[0.06em] text-ivory">
-                  PUNAH
-                </span>
-                <span className="font-devanagari text-sm text-brass-pale">पुनः</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  menuTriggerRef.current?.focus();
-                }}
-                aria-label="Close navigation menu"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-brass/35 text-ivory hover:bg-brass/15"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="flex flex-col gap-2 my-auto py-8">
-              <Link
-                to="/browse"
-                onClick={() => setMenuOpen(false)}
-                className="font-editorial flex min-h-[54px] items-center border-b border-ivory/10 px-2 text-3xl font-medium text-ivory hover:text-brass-pale"
-              >
-                Browse
-              </Link>
-              {CENTER_LINKS.map((link) => {
-                if (link.isRoute) {
-                  return (
-                    <Link
-                      key={link.label}
-                      to={link.to}
-                      onClick={() => setMenuOpen(false)}
-                      className="font-editorial flex min-h-[54px] items-center border-b border-ivory/10 px-2 text-3xl font-medium text-ivory hover:text-brass-pale"
-                    >
-                      {link.label}
-                    </Link>
-                  );
-                }
-                const isActive = activeId === link.sectionId;
-                return (
-                  <a
-                    key={link.label}
-                    href={link.href}
-                    onClick={(e) => handleNavClick(e, link.href, link.sectionId)}
-                    className={cn(
-                      "font-editorial flex min-h-[54px] items-center border-b border-ivory/10 px-2 text-3xl font-medium transition-colors",
-                      isActive ? "text-brass-pale italic" : "text-ivory hover:text-brass-pale"
-                    )}
-                  >
-                    {link.label}
-                  </a>
-                );
-              })}
-              <button
-                type="button"
-                onClick={() => goToAuth("/login")}
-                className="font-editorial flex min-h-[54px] items-center border-b border-ivory/10 px-2 text-left text-3xl font-medium text-ivory/75 hover:text-brass-pale"
-              >
-                {isLoggedIn ? "Dashboard" : "Login"}
-              </button>
-            </div>
-
-            <div className="border-t border-brass/25 pt-5">
-              <button
-                type="button"
-                onClick={() => goToAuth("/signup")}
-                className="flex min-h-[52px] w-full items-center justify-center rounded-full bg-brass text-sm font-semibold text-maroon-deep shadow-brass hover:bg-brass-light transition-colors"
-              >
-                {isLoggedIn ? "Open Dashboard" : "Get Started"}
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <FullScreenMenu
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        returnFocusRef={menuTriggerRef}
+      />
     </header>
   );
 }
