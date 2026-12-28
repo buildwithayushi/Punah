@@ -1,73 +1,58 @@
-import { BRAND } from "@/config/brand";
 import { cn } from "@/lib/utils";
+import { PunahMark } from "./PunahMark";
 
 interface WordmarkProps {
   className?: string;
   size?: "sm" | "md" | "lg";
+  tone?: "light" | "dark";
+  showSubtitle?: boolean;
 }
 
-export function Wordmark({ className, size = "md" }: WordmarkProps) {
-  const textSize = {
-    sm: "text-lg",
-    md: "text-xl sm:text-2xl",
-    lg: "text-3xl sm:text-4xl",
-  }[size];
-
-  const iconSize = {
-    sm: "h-6 w-6",
-    md: "h-7 w-7 sm:h-8 sm:w-8",
-    lg: "h-9 w-9 sm:h-10 sm:w-10",
-  }[size];
-
-  const gapClass = {
-    sm: "gap-2",
-    md: "gap-2.5",
-    lg: "gap-3",
-  }[size];
+export function Wordmark({
+  className,
+  size = "md",
+  tone = "dark",
+  showSubtitle = false,
+}: WordmarkProps) {
+  const iconSize = { sm: "h-7 w-7", md: "h-8 w-8", lg: "h-10 w-10" }[size];
+  const textSize = { sm: "text-xl", md: "text-2xl", lg: "text-3xl" }[size];
 
   return (
     <span
-      className={cn(
-        "inline-flex items-center font-display font-bold tracking-[-0.04em] select-none leading-none",
-        gapClass,
-        textSize,
-        className
-      )}
-      aria-label={BRAND.name}
+      className={cn("inline-flex items-center gap-2.5 text-left select-none leading-none", className)}
+      aria-label="Punah"
     >
-      {/* Crisp geometric shopping-bag mark */}
-      <span
-        className={cn(
-          "inline-flex shrink-0 items-center justify-center rounded-lg border border-white/[0.12] bg-[#121215]",
-          iconSize
+      <PunahMark className={cn(iconSize, "shrink-0")} variant={tone === "light" ? "brass" : "dark"} />
+      <span className="leading-none">
+        <span className="flex items-baseline gap-1.5">
+          <span
+            className={cn(
+              "font-editorial font-semibold tracking-[0.06em]",
+              tone === "light" ? "text-ivory" : "text-maroon-deep",
+              textSize
+            )}
+          >
+            PUNAH
+          </span>
+          <span
+            className={cn(
+              "font-devanagari text-xs sm:text-sm",
+              tone === "light" ? "text-brass-pale" : "text-brass-dark"
+            )}
+          >
+            पुनः
+          </span>
+        </span>
+        {showSubtitle && (
+          <span
+            className={cn(
+              "hidden sm:block mt-0.5 text-[9px] font-mono uppercase tracking-[0.22em]",
+              tone === "light" ? "text-ivory/60" : "text-charcoal-muted"
+            )}
+          >
+            IIT (BHU) Community
+          </span>
         )}
-        aria-hidden="true"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="h-[68%] w-[68%]"
-        >
-          <path
-            d="M6.5 8.5H17.5L19 19.5C19.1 20.3 18.5 21 17.7 21H6.3C5.5 21 4.9 20.3 5 19.5L6.5 8.5Z"
-            stroke="#FAFAFA"
-            strokeWidth="1.9"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M9 8.5V6.7C9 5.21 10.34 4 12 4C13.66 4 15 5.21 15 6.7V8.5"
-            stroke="#FAFAFA"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-          />
-          <circle cx="12" cy="14.5" r="2.2" fill="#10B981" />
-        </svg>
-      </span>
-
-      <span className="inline-flex items-baseline">
-        <span className="text-[#FAFAFA]">{BRAND.prefix}</span>
-        <span className="text-[#10B981]">{BRAND.suffix}</span>
       </span>
     </span>
   );

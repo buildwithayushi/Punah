@@ -3,161 +3,259 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    color-scheme: dark;
-    --bg: #09090B;
-    --bg-elevated: #0F0F12;
-    --surface: #121215;
-    --surface-2: #18181B;
-    --border-hairline: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.16);
-    --ink: #FAFAFA;
-    --muted: #A1A1AA;
-    --accent-mint: #10B981;
-    --accent-mint-soft: rgba(16, 185, 129, 0.14);
-    --status-available: #10B981;
-    --status-reserved: #F59E0B;
-    --status-sold: #EF4444;
-    --radius-card: 1rem;
-    --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
   html {
     scroll-behavior: smooth;
-    background-color: var(--bg);
-    color: var(--ink);
-    font-family: "Inter", system-ui, sans-serif;
+    background-color: #f3ebdd;
+    color: #201c1a;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
     overflow-x: clip;
   }
 
   body {
-    background-color: var(--bg);
-    color: var(--ink);
     overflow-x: clip;
+    background-color: #f3ebdd;
+    color: #201c1a;
     min-height: 100vh;
   }
 
-  #root,
-  .pin-spacer {
-    background-color: var(--bg);
+  /* Tactile editorial film/paper grain overlay (Punah preview warmth) */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 220px 220px;
   }
 
-  body.landing-custom-cursor,
-  body.landing-custom-cursor a,
-  body.landing-custom-cursor button,
-  body.landing-custom-cursor [role="button"] {
-    cursor: none !important;
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
   }
-
-  body.landing-custom-cursor input,
-  body.landing-custom-cursor textarea,
-  body.landing-custom-cursor select {
-    cursor: text !important;
+  ::-webkit-scrollbar-track {
+    background: #ede2cf;
   }
-
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    font-family: "Space Grotesk", system-ui, sans-serif;
-    letter-spacing: -0.03em;
+  ::-webkit-scrollbar-thumb {
+    background: rgba(178, 138, 74, 0.55);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #551b2b;
   }
 
   :focus-visible {
-    outline: 2px solid #10B981;
+    outline: 2px solid #b28a4a;
     outline-offset: 2px;
     border-radius: 6px;
   }
 }
 
 @layer utilities {
-  .font-pixel {
-    font-family: "Inter", system-ui, sans-serif;
-    letter-spacing: 0.06em;
+  .font-editorial {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    letter-spacing: -0.015em;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Multi-layered Banaras Chunar sandstone surface with delicate jali lattice & golden washes */
+  .sandstone-surface {
+    background-color: #f0e6d5;
+    background-image:
+      radial-gradient(ellipse 65% 55% at 88% 12%, rgba(178, 138, 74, 0.22) 0%, transparent 55%),
+      radial-gradient(ellipse 58% 48% at 12% 38%, rgba(110, 40, 59, 0.08) 0%, transparent 58%),
+      radial-gradient(ellipse 70% 50% at 62% 88%, rgba(200, 173, 135, 0.34) 0%, transparent 55%),
+      linear-gradient(135deg, rgba(250, 245, 236, 0.52) 0%, rgba(232, 217, 194, 0.38) 50%, rgba(240, 230, 213, 0.65) 100%),
+      url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M36 4 L68 36 L36 68 L4 36 Z' fill='none' stroke='%23B28A4A' stroke-opacity='0.14' stroke-width='0.8'/%3E%3Ccircle cx='36' cy='36' r='2' fill='%23B28A4A' fill-opacity='0.12'/%3E%3Cpath d='M0 36 H10 M62 36 H72 M36 0 V10 M36 62 V72' stroke='%23551B2B' stroke-opacity='0.08' stroke-width='0.7'/%3E%3C/svg%3E");
+    background-size: auto, auto, auto, auto, 72px 72px;
+  }
+
+  .heritage-grid {
+    background-image:
+      linear-gradient(to right, rgba(178, 138, 74, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(178, 138, 74, 0.08) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .brass-divider-left {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      rgba(178, 138, 74, 0.75) 0%,
+      rgba(178, 138, 74, 0.25) 60%,
+      transparent 100%
+    );
+  }
+
+  .perspective-1000 {
+    perspective: 1100px;
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .maroon-stage {
+    background-color: #1d0a11;
+    background-image:
+      radial-gradient(ellipse 72% 62% at 72% 44%, rgba(178, 138, 74, 0.22) 0%, rgba(85, 27, 43, 0.62) 45%, #1d0a11 92%),
+      radial-gradient(circle at 14% 18%, rgba(207, 168, 105, 0.1) 0%, transparent 45%);
+  }
+
+  .brass-divider {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(178, 138, 74, 0.55) 20%,
+      rgba(207, 168, 105, 0.9) 50%,
+      rgba(178, 138, 74, 0.55) 80%,
+      transparent 100%
+    );
   }
 
   .text-gradient {
-    background: linear-gradient(135deg, #FAFAFA 0%, #D4D4D8 55%, #10B981 100%);
+    background: linear-gradient(135deg, #551b2b 0%, #8c6932 60%, #b28a4a 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
-  .glass {
-    background: rgba(18, 18, 21, 0.78);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .glass-strong {
-    background: rgba(18, 18, 21, 0.94);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 24px 64px -20px rgba(0, 0, 0, 0.88);
-  }
-
-  .glow-warm {
-    box-shadow: 0 0 36px -12px rgba(16, 185, 129, 0.35);
-  }
-
-  .subtle-grid-bg {
-    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-    background-size: 64px 64px;
-  }
-
-  .pixel-block-bg {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-    background-size: 28px 28px;
-  }
-
-  /* High-contrast matte surface card */
-  .inventory-slot {
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: #121215;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    transition: border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
-  }
-
-  .inventory-slot:hover {
-    border-color: rgba(255, 255, 255, 0.16);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.07),
-      0 18px 40px -18px rgba(0, 0, 0, 0.8);
-  }
-
-  /* Crisp toast popup */
   .achievement-toast {
-    border: 1px solid rgba(16, 185, 129, 0.35);
-    background: rgba(18, 18, 21, 0.96);
-    backdrop-filter: blur(18px);
-    box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.8);
+    border: 1px solid rgba(70, 107, 104, 0.4);
+    background: #faf5ec;
+    box-shadow: 0 12px 32px -12px rgba(32, 28, 26, 0.16);
+  }
+
+  .animate-marquee {
+    display: flex;
+    width: max-content;
+    animation: punahMarquee 36s linear infinite;
+  }
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
+
+  .animate-marquee-left {
+    animation: punahMarquee 38s linear infinite;
+  }
+
+  .animate-marquee-right {
+    animation: punahMarqueeRev 42s linear infinite;
+  }
+
+  .marquee-paused {
+    animation-play-state: paused !important;
+  }
+
+  .marquee-row:hover .animate-marquee-left,
+  .marquee-row:hover .animate-marquee-right {
+    animation-play-state: paused;
   }
 }
 
-/* Opposite-direction infinite CSS marquees for reviews */
-.animate-marquee-left {
-  animation: marqueeLeft 38s linear infinite;
+/* Scoped visual theme bridge so ALL existing inner pages adopt the
+   warm cream / maroon / gold Punah aesthetic with zero logic changes. */
+.punah-app-theme {
+  color: #201c1a;
+}
+.punah-app-theme main .bg-\[\#09090B\],
+.punah-app-theme main .bg-\[\#09090B\]\/90,
+.punah-app-theme main .bg-\[\#09090B\]\/80,
+.punah-app-theme main .bg-\[\#09090B\]\/75,
+.punah-app-theme main .bg-\[\#09090B\]\/70,
+.punah-app-theme main .bg-\[\#0D0D10\] {
+  background-color: #f3ebdd !important;
+}
+.punah-app-theme main .bg-\[\#121215\],
+.punah-app-theme main .bg-\[\#121215\]\/82,
+.punah-app-theme main .bg-\[\#121215\]\/80,
+.punah-app-theme main .bg-\[\#121215\]\/70,
+.punah-app-theme main .bg-\[\#0F0F12\],
+.punah-app-theme main .bg-\[\#101014\],
+.punah-app-theme main .bg-\[\#18181B\],
+.punah-app-theme main .bg-\[\#18181B\]\/70 {
+  background-color: #faf5ec !important;
+}
+.punah-app-theme main .bg-white\/\[0\.04\],
+.punah-app-theme main .bg-white\/\[0\.05\],
+.punah-app-theme main .bg-white\/\[0\.06\],
+.punah-app-theme main .bg-white\/\[0\.08\],
+.punah-app-theme main .bg-white\/10 {
+  background-color: #ede2cf !important;
+}
+.punah-app-theme main .text-\[\#FAFAFA\],
+.punah-app-theme main .text-white,
+.punah-app-theme main .text-\[\#E4E4E7\],
+.punah-app-theme main .text-\[\#e4e4e7\],
+.punah-app-theme main .text-\[\#d4d4d8\],
+.punah-app-theme main .text-\[\#D4D4D8\] {
+  color: #201c1a !important;
+}
+.punah-app-theme main .text-\[\#A1A1AA\],
+.punah-app-theme main .text-\[\#a1a1aa\],
+.punah-app-theme main .text-\[\#71717A\],
+.punah-app-theme main .text-\[\#71717a\],
+.punah-app-theme main .text-\[\#9ca3af\] {
+  color: #665b53 !important;
+}
+.punah-app-theme main .text-\[\#10B981\],
+.punah-app-theme main .text-\[\#34D399\],
+.punah-app-theme main .text-\[\#4ade80\],
+.punah-app-theme main .text-\[\#3DE5C0\] {
+  color: #466b68 !important;
+}
+.punah-app-theme main .border-white\/\[0\.06\],
+.punah-app-theme main .border-white\/\[0\.08\],
+.punah-app-theme main .border-white\/\[0\.1\],
+.punah-app-theme main .border-white\/\[0\.12\],
+.punah-app-theme main .border-white\/\[0\.14\],
+.punah-app-theme main .border-white\/10,
+.punah-app-theme main .border-white\/12,
+.punah-app-theme main .border-white\/15,
+.punah-app-theme main .border-white\/20 {
+  border-color: rgba(200, 173, 135, 0.72) !important;
+}
+.punah-app-theme main h1,
+.punah-app-theme main h2,
+.punah-app-theme main h3 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  color: #35131f !important;
+  letter-spacing: -0.015em;
+}
+.punah-app-theme main input,
+.punah-app-theme main textarea,
+.punah-app-theme main select {
+  background-color: #faf5ec !important;
+  color: #201c1a !important;
+  border-color: rgba(200, 173, 135, 0.85) !important;
+}
+.punah-app-theme main input::placeholder,
+.punah-app-theme main textarea::placeholder {
+  color: #8e8278 !important;
+}
+.punah-app-theme main .bg-\[\#10B981\]\/10,
+.punah-app-theme main .bg-\[\#10B981\]\/12,
+.punah-app-theme main .bg-\[\#22c55e\]\/10 {
+  background-color: rgba(70, 107, 104, 0.1) !important;
+}
+.punah-app-theme main .border-\[\#10B981\]\/30,
+.punah-app-theme main .border-\[\#10B981\]\/40 {
+  border-color: rgba(70, 107, 104, 0.35) !important;
+}
+.punah-app-theme main .bg-maroon,
+.punah-app-theme main .bg-maroon-deep {
+  color: #faf5ec !important;
+}
+.punah-app-theme main .bg-brass {
+  color: #35131f !important;
 }
 
-.animate-marquee-right {
-  animation: marqueeRight 42s linear infinite;
-}
-
-.marquee-paused {
-  animation-play-state: paused !important;
-}
-
-.marquee-row:hover .animate-marquee-left,
-.marquee-row:hover .animate-marquee-right {
-  animation-play-state: paused;
-}
-
-@keyframes marqueeLeft {
+@keyframes punahMarquee {
   0% {
     transform: translate3d(0%, 0, 0);
   }
@@ -166,7 +264,7 @@
   }
 }
 
-@keyframes marqueeRight {
+@keyframes punahMarqueeRev {
   0% {
     transform: translate3d(-50%, 0, 0);
   }
@@ -175,19 +273,53 @@
   }
 }
 
-@keyframes pulseRing {
-  0%, 100% {
-    transform: scale(0.95);
-    opacity: 0.4;
+/* Deep maroon dot-grid + subtle hairline columns (muse.ai preview manifesto & footer) */
+.maroon-dot-grid {
+  background-color: #360c19;
+  background-image:
+    radial-gradient(rgba(207, 168, 105, 0.22) 1px, transparent 1px),
+    linear-gradient(to right, rgba(207, 168, 105, 0.06) 1px, transparent 1px);
+  background-size: 20px 20px, 200px 100%;
+}
+
+/* Warm cream editorial dot-grid + subtle vertical rules (muse.ai preview sections) */
+.cream-editorial-grid {
+  background-color: #f1e8d8;
+  background-image:
+    radial-gradient(rgba(138, 108, 72, 0.22) 0.9px, transparent 0.9px),
+    linear-gradient(to right, rgba(178, 138, 74, 0.09) 1px, transparent 1px);
+  background-size: 20px 20px, 240px 100%;
+}
+
+/* Animated hollow outlined PUNAH footer wordmark stroke shimmer */
+@keyframes punahStrokeFlow {
+  0% {
+    stroke-dashoffset: 1600;
   }
   50% {
-    transform: scale(1.06);
-    opacity: 0.9;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1600;
   }
 }
 
-.animate-pulse-ring {
-  animation: pulseRing 3.4s ease-in-out infinite;
+.punah-footer-stroke {
+  stroke-dasharray: 280 42;
+  animation: punahStrokeFlow 18s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .punah-footer-stroke {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}
+
+.roman-outline {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  color: transparent;
+  -webkit-text-stroke: 1.5px #6e283b;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -199,8 +331,7 @@
   .animate-marquee-left,
   .animate-marquee-right,
   .animate-pulse-slow,
-  .animate-float-slow,
-  .animate-pulse-ring {
+  .animate-float-slow {
     animation: none !important;
   }
 

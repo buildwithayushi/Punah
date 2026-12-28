@@ -84,7 +84,7 @@ export function BackToTopButton({ onScrollTop }: BackToTopButtonProps) {
             onFocus={() => setHovered(true)}
             onBlur={() => setHovered(false)}
             aria-label="Back to top"
-            className="group relative flex h-12 w-12 items-center justify-center rounded-full bg-[#121215]/82 text-[#FAFAFA] backdrop-blur-xl shadow-[0_12px_36px_-8px_rgba(0,0,0,0.75)] transition-shadow duration-200 hover:shadow-[0_0_26px_-2px_rgba(16,185,129,0.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090B]"
+            className="group relative flex h-12 w-12 items-center justify-center rounded-full bg-maroon-deep/92 text-brass-pale backdrop-blur-xl shadow-heritage transition-shadow duration-200 hover:bg-maroon focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
           >
             {/* Circular SVG Scroll Progress Ring */}
             <svg
@@ -94,8 +94,8 @@ export function BackToTopButton({ onScrollTop }: BackToTopButtonProps) {
             >
               <defs>
                 <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#10B981" />
-                  <stop offset="100%" stopColor="#ec4899" />
+                  <stop offset="0%" stopColor="#CFA869" />
+                  <stop offset="100%" stopColor="#E4CD9E" />
                 </linearGradient>
               </defs>
               {/* Faint track */}
