@@ -46,10 +46,10 @@ export async function sendAdminReportAlertEmail(
     return { sent: false, reason: "not_configured" };
   }
 
-  const from = env.RESEND_FROM_EMAIL?.trim() || "SpotDeal Alerts <onboarding@resend.dev>";
-  const subject = `[SpotDeal] New ${payload.reportType} report: ${payload.reason}`;
+  const from = env.RESEND_FROM_EMAIL?.trim() || "Punah Alerts <onboarding@resend.dev>";
+  const subject = `[Punah] New ${payload.reportType} report: ${payload.reason}`;
   const text = [
-    `A new ${payload.reportType} report was submitted on SpotDeal.`,
+    `A new ${payload.reportType} report was submitted on Punah.`,
     `Target: ${payload.targetLabel}`,
     `Reason: ${payload.reason}`,
     payload.details ? `Details: ${payload.details}` : null,
@@ -61,7 +61,7 @@ export async function sendAdminReportAlertEmail(
 
   const html = `
     <div style="font-family:system-ui,sans-serif;line-height:1.5;color:#111;">
-      <h2 style="margin:0 0 12px;">New ${escapeHtml(payload.reportType)} report on SpotDeal</h2>
+      <h2 style="margin:0 0 12px;">New ${escapeHtml(payload.reportType)} report on Punah</h2>
       <p style="margin:4px 0;"><strong>Target:</strong> ${escapeHtml(payload.targetLabel)}</p>
       <p style="margin:4px 0;"><strong>Reason:</strong> ${escapeHtml(payload.reason)}</p>
       ${payload.details ? `<p style="margin:4px 0;"><strong>Details:</strong> ${escapeHtml(payload.details)}</p>` : ""}

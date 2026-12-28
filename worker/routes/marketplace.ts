@@ -604,7 +604,7 @@ marketplaceRoutes.post("/listings/:id/sold", async (c) => {
         {
           ok: false,
           code: "NO_ACCEPTED_RESERVATION",
-          message: "You can only mark sold to a buyer with an accepted reservation, or sell outside SpotDeal.",
+          message: "You can only mark sold to a buyer with an accepted reservation, or sell outside Punah.",
         },
         409
       );
@@ -633,7 +633,7 @@ marketplaceRoutes.post("/listings/:id/sold", async (c) => {
   return c.json({
     ok: true,
     soldOutside: verifiedBuyerId === null,
-    message: verifiedBuyerId ? "Marked as sold." : "Marked as sold outside SpotDeal.",
+    message: verifiedBuyerId ? "Marked as sold." : "Marked as sold outside Punah.",
   });
 });
 
@@ -739,7 +739,7 @@ marketplaceRoutes.get("/listings/:id/contact", async (c) => {
   return c.json({
     ok: true,
     party: isSeller ? "buyer" : "seller",
-    name: cp?.name ?? "SpotDeal user",
+    name: cp?.name ?? "Punah user",
     whatsapp_number: cp?.whatsapp_number ?? null,
     reservation_id: acceptedRes.id,
   });
