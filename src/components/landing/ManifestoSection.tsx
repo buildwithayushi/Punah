@@ -1,6 +1,20 @@
-import { useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { AmbientOrb3D } from "./AmbientOrb3D";
+
+const AmbientOrb3D = lazy(() =>
+  import("./AmbientOrb3D").then((m) => ({ default: m.AmbientOrb3D }))
+);
+
+function OrbFallback() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-55"
+    >
+      <div className="h-[420px] w-[420px] sm:h-[580px] sm:w-[580px] rounded-full border border-brass/25 opacity-60" />
+    </div>
+  );
+}
 
 function IlluminatedWord({
   word,
@@ -31,10 +45,31 @@ function IlluminatedWord({
  */
 export function ManifestoSection() {
   const ref = useRef<HTMLDivElement>(null);
+  const [shouldLoadOrb, setShouldLoadOrb] = useState(false);
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start 0.85", "end 0.45"],
   });
+
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setShouldLoadOrb(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setShouldLoadOrb(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "300px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const words = [
     { text: "In", italic: false },
@@ -77,7 +112,13 @@ export function ManifestoSection() {
       />
 
       {/* Banaras Man Singh Observatory inspired 3D Brass Armillary Relic */}
-      <AmbientOrb3D />
+      {shouldLoadOrb ? (
+        <Suspense fallback={<OrbFallback />}>
+          <AmbientOrb3D />
+        </Suspense>
+      ) : (
+        <OrbFallback />
+      )}
 
       <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
         <div className="inline-flex items-center gap-2 rounded-full border border-brass/35 bg-maroon-deep/70 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-brass-pale">

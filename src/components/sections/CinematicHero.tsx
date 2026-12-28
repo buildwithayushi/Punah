@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowRight } from "lucide-react";
@@ -44,8 +44,18 @@ function HeroFallback() {
  */
 export function CinematicHero(_props: CinematicHeroProps) {
   const reduced = usePrefersReducedMotion();
+  const [mount3D, setMount3D] = useState(false);
   const { isLoggedIn } = useAuth();
   const navigate = useNavigate();
+
+  // Let headline, navbar, and CTAs paint first before requesting the 3D chunk.
+  useEffect(() => {
+    if (reduced) return;
+    const raf = window.requestAnimationFrame(() => {
+      setMount3D(true);
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [reduced]);
 
   const handleSellClick = () => {
     if (isLoggedIn) {
@@ -77,7 +87,7 @@ export function CinematicHero(_props: CinematicHeroProps) {
 
       {/* 3D Stage */}
       <div className="absolute inset-0 z-10">
-        {reduced ? (
+        {reduced || !mount3D ? (
           <HeroFallback />
         ) : (
           <Suspense fallback={<HeroFallback />}>
