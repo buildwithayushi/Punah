@@ -110,21 +110,23 @@ export function BrowsePage() {
   const filtersPanel = (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-base font-bold text-[#FAFAFA]">
-          Filters
+        <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-maroon-deep">
+          Refine Feed
         </h2>
         <button
           type="button"
           onClick={clearFilters}
-          className="text-xs font-medium text-[#A1A1AA] hover:underline"
+          className="text-xs font-medium text-charcoal-muted hover:text-maroon hover:underline"
         >
           Clear all
         </button>
       </div>
 
       {/* Price range (blank = no limit) */}
-      <div>
-        <p className="mb-2 text-xs font-semibold text-[#A1A1AA]">Price range (₹)</p>
+      <div className="border-t border-sandstone-light/70 pt-5">
+        <p className="mb-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-charcoal-soft">
+          Price range (₹)
+        </p>
         <div className="grid grid-cols-2 gap-2">
           <input
             type="number"
@@ -135,7 +137,7 @@ export function BrowsePage() {
             onChange={(e) => setMinPrice(e.target.value)}
             placeholder="Min"
             aria-label="Minimum price"
-            className="h-9 w-full rounded-lg border border-white/[0.08] bg-[#09090B] px-2.5 text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:border-[#10B981] focus:outline-none"
+            className="h-9 w-full rounded-lg border border-sandstone bg-ivory px-2.5 text-xs text-charcoal placeholder:text-charcoal-light focus:border-maroon focus:outline-none"
           />
           <input
             type="number"
@@ -146,25 +148,27 @@ export function BrowsePage() {
             onChange={(e) => setMaxPrice(e.target.value)}
             placeholder="Max"
             aria-label="Maximum price"
-            className="h-9 w-full rounded-lg border border-white/[0.08] bg-[#09090B] px-2.5 text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:border-[#10B981] focus:outline-none"
+            className="h-9 w-full rounded-lg border border-sandstone bg-ivory px-2.5 text-xs text-charcoal placeholder:text-charcoal-light focus:border-maroon focus:outline-none"
           />
         </div>
       </div>
 
       {/* Condition */}
-      <div>
-        <p className="mb-2 text-xs font-semibold text-[#A1A1AA]">Condition</p>
+      <div className="border-t border-sandstone-light/70 pt-5">
+        <p className="mb-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-charcoal-soft">
+          Condition
+        </p>
         <div className="space-y-2">
           {CONDITIONS.map((cond) => (
             <label
               key={cond}
-              className="flex cursor-pointer items-center gap-2 text-xs text-[#A1A1AA] hover:text-[#FAFAFA]"
+              className="flex cursor-pointer items-center gap-2 text-xs text-charcoal-soft hover:text-maroon"
             >
               <input
                 type="checkbox"
                 checked={conditions.includes(cond)}
                 onChange={() => toggleCondition(cond)}
-                className="accent-[#10B981]"
+                className="h-4 w-4 accent-maroon"
               />
               {cond}
             </label>
@@ -173,10 +177,10 @@ export function BrowsePage() {
       </div>
 
       {/* Hostel */}
-      <div>
+      <div className="border-t border-sandstone-light/70 pt-5">
         <label
           htmlFor="hostel-filter"
-          className="mb-2 block text-xs font-semibold text-[#A1A1AA]"
+          className="mb-2 block font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-charcoal-soft"
         >
           Pickup hostel
         </label>
@@ -184,7 +188,7 @@ export function BrowsePage() {
           id="hostel-filter"
           value={hostelId}
           onChange={(e) => setHostelId(e.target.value)}
-          className="w-full rounded-xl border border-white/[0.08] bg-[#09090B] px-3 py-2 text-xs text-[#FAFAFA] focus:border-[#10B981] focus:outline-none"
+          className="w-full rounded-xl border border-sandstone bg-ivory px-3 py-2 text-xs text-charcoal focus:border-maroon focus:outline-none"
         >
           <option value="all">All hostels</option>
           {hostels.map((h) => (
@@ -196,13 +200,13 @@ export function BrowsePage() {
       </div>
 
       {/* Show sold toggle */}
-      <label className="flex cursor-pointer items-center justify-between text-xs text-[#A1A1AA]">
+      <label className="flex cursor-pointer items-center justify-between border-t border-sandstone-light/70 pt-5 text-xs text-charcoal-soft">
         <span>Include sold items</span>
         <input
           type="checkbox"
           checked={showSold}
           onChange={(e) => setShowSold(e.target.checked)}
-          className="accent-[#10B981]"
+          className="h-4 w-4 accent-maroon"
         />
       </label>
     </div>
@@ -212,12 +216,15 @@ export function BrowsePage() {
     <AppLayout title="Browse Items">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Top Header + Search */}
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-4 border-b border-sandstone-light pb-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#FAFAFA]">
+            <div className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-brass-dark">
+              Unified Campus Feed • IIT (BHU), Varanasi
+            </div>
+            <h1 className="mt-2 font-editorial text-4xl sm:text-5xl font-semibold text-maroon-deep">
               Browse campus listings
             </h1>
-            <p className="mt-1 text-sm text-[#a1a1aa]">
+            <p className="mt-1 text-sm text-charcoal-muted">
               {loading ? "Loading items..." : `${listings.length} items found`}
             </p>
           </div>
@@ -229,7 +236,7 @@ export function BrowsePage() {
                 setSort(e.target.value as "newest" | "price_asc" | "price_desc")
               }
               aria-label="Sort listings"
-              className="h-10 rounded-xl border border-white/[0.08] bg-[#121215] px-3 text-sm text-[#FAFAFA] focus:border-[#10B981] focus:outline-none"
+              className="h-10 rounded-full border border-sandstone bg-ivory-pure px-4 text-xs font-medium text-charcoal focus:border-maroon focus:outline-none"
             >
               <option value="newest">Newest</option>
               <option value="price_asc">Price: low to high</option>
@@ -239,7 +246,7 @@ export function BrowsePage() {
             <Button
               variant="ghost"
               size="sm"
-              className="lg:hidden h-10"
+              className="lg:hidden h-10 rounded-full"
               onClick={() => setMobileFiltersOpen(true)}
             >
               <SlidersHorizontal className="h-4 w-4" />
@@ -258,8 +265,8 @@ export function BrowsePage() {
               className={cn(
                 "shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
                 category === cat
-                  ? "border-[#10B981] bg-[#10B981]/30 text-[#FAFAFA]"
-                  : "border-white/[0.08] bg-[#121215]/80 text-[#A1A1AA] hover:text-[#FAFAFA]"
+                  ? "border-maroon bg-maroon text-ivory"
+                  : "border-sandstone-light bg-ivory-pure text-charcoal-soft hover:border-maroon/50 hover:text-maroon"
               )}
             >
               {cat}
@@ -270,7 +277,7 @@ export function BrowsePage() {
         {/* Main Layout: Sidebar + Grid */}
         <div className="mt-6 grid gap-8 lg:grid-cols-12">
           <aside className="hidden lg:block lg:col-span-3">
-            <div className="sticky top-24 rounded-2xl border border-white/[0.08] bg-[#121215]/82 p-5 backdrop-blur-xl">
+            <div className="sticky top-24 rounded-2xl border border-sandstone-light bg-ivory-pure p-5 shadow-card">
               {filtersPanel}
             </div>
           </aside>
@@ -298,21 +305,21 @@ export function BrowsePage() {
                     return (
                       <motion.article
                         key={item.id}
-                        initial={{ opacity: 0, y: 16 }}
+                        initial={false}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{
-                          duration: 0.32,
-                          delay: Math.min(idx * 0.045, 0.35),
+                          duration: 0.25,
+                          delay: Math.min(idx * 0.03, 0.2),
                           ease: [0.22, 1, 0.36, 1],
                         }}
                         className={cn(
-                          "group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121215]/82 backdrop-blur-md transition-all duration-250 hover:-translate-y-1 hover:border-[#10B981]/65 hover:shadow-[0_14px_36px_-10px_rgba(16,185,129,0.18)]",
-                          isSold && "opacity-60"
+                          "group relative flex flex-col overflow-hidden rounded-xl border border-sandstone-light bg-ivory-pure shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:border-brass/70 hover:shadow-card-hover",
+                          isSold && "opacity-65"
                         )}
                       >
                         <Link
                           to={`/listing/${item.id}`}
-                          className="relative block h-40 overflow-hidden"
+                          className="relative block h-44 overflow-hidden bg-ivory-warm"
                         >
                           <CategoryIllustration
                             category={item.category}
@@ -320,6 +327,7 @@ export function BrowsePage() {
                             alt={item.title}
                             size="md"
                           />
+                          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-charcoal/40 via-transparent to-transparent" />
                           <div className="absolute top-3 left-3">
                             <StatusBadge status={item.status} />
                           </div>
@@ -329,48 +337,53 @@ export function BrowsePage() {
                           type="button"
                           onClick={() => toggleSaved(item.id)}
                           aria-label={isSaved ? "Remove from saved" : "Save item"}
-                          className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#09090B]/75 text-[#A1A1AA] backdrop-blur-md hover:text-[#FAFAFA]"
+                          className={cn(
+                            "absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-colors",
+                            isSaved
+                              ? "bg-maroon text-brass-pale shadow-sm"
+                              : "bg-ivory-pure/90 text-charcoal-soft hover:bg-ivory-pure hover:text-maroon"
+                          )}
                         >
                           <Heart
                             className={cn(
                               "h-4 w-4 transition-colors",
-                              isSaved && "fill-[#10B981] text-[#10B981]"
+                              isSaved && "fill-current"
                             )}
                           />
                         </button>
 
                         <div className="flex flex-1 flex-col p-4">
                           <Link to={`/listing/${item.id}`}>
-                            <h3 className="font-display text-base font-bold text-[#FAFAFA] line-clamp-2 min-h-[2.75rem] group-hover:text-white transition-colors">
+                            <h3 className="font-editorial text-[21px] font-semibold leading-[1.2] text-charcoal line-clamp-2 min-h-[2.6rem] group-hover:text-maroon transition-colors">
                               {item.title}
                             </h3>
                           </Link>
-                          <div className="mt-2 flex items-baseline gap-2">
-                            <span className="font-display text-xl font-bold text-[#FAFAFA]">
+                          <div className="mt-2.5 flex items-baseline gap-2">
+                            <span className="font-mono text-lg font-semibold tabular-nums text-maroon-deep">
                               ₹{item.price}
                             </span>
                             {item.originalPrice && (
-                              <span className="text-xs text-[#71717A] line-through">
+                              <span className="font-mono text-xs tabular-nums text-charcoal-light line-through">
                                 ₹{item.originalPrice}
                               </span>
                             )}
-                            <span className="ml-auto rounded-full border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 text-[10px] text-[#A1A1AA]">
+                            <span className="ml-auto rounded-full border border-sandstone-light bg-ivory-warm px-2 py-0.5 font-mono text-[10px] text-charcoal-soft">
                               {item.condition}
                             </span>
                           </div>
-                          <div className="mt-auto pt-3 flex items-center justify-between text-[11px] text-[#A1A1AA] border-t border-white/[0.06] mt-3">
+                          <div className="mt-3 pt-3 flex items-center justify-between text-[11px] text-charcoal-muted border-t border-sandstone-light/70">
                             <span className="inline-flex items-center gap-1 truncate">
-                              <MapPin className="h-3 w-3 shrink-0 text-[#A1A1AA]" />
+                              <MapPin className="h-3 w-3 shrink-0 text-brass-dark" />
                               {item.pickupPoint}
                             </span>
                             <span className="shrink-0 inline-flex items-center gap-2">
                               {item.sellerRatingCount > 0 && (
-                                <span className="inline-flex items-center gap-0.5 text-[#ffb020]">
-                                  <Star className="h-3 w-3 fill-[#ffb020]" />
+                                <span className="inline-flex items-center gap-0.5 text-brass-dark">
+                                  <Star className="h-3 w-3 fill-brass text-brass" />
                                   {item.sellerRatingAvg?.toFixed(1)}
                                 </span>
                               )}
-                              <span>{item.postedLabel}</span>
+                              <span className="font-mono text-[10px]">{item.postedLabel}</span>
                             </span>
                           </div>
                         </div>
@@ -383,6 +396,7 @@ export function BrowsePage() {
                   <div className="mt-8 text-center">
                     <Button
                       variant="ghost"
+                      className="rounded-full"
                       onClick={() => setVisibleCount((c) => c + 6)}
                     >
                       Load more items
@@ -394,14 +408,14 @@ export function BrowsePage() {
 
             {/* Requested by students strip */}
             {requests.length > 0 && (
-              <div className="mt-12 rounded-2xl border border-white/[0.08] bg-[#121215]/78 p-5 backdrop-blur-md">
+              <div className="mt-12 rounded-2xl border border-sandstone-light bg-ivory-pure p-5 shadow-card">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="font-display text-lg font-bold text-[#FAFAFA]">
+                  <h2 className="font-editorial text-2xl font-semibold text-maroon-deep">
                     Requested by students
                   </h2>
                   <Link
                     to="/requests"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#A1A1AA] hover:underline"
+                    className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.14em] text-maroon hover:underline"
                   >
                     View all
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -412,12 +426,12 @@ export function BrowsePage() {
                     <Link
                       key={req.id}
                       to="/requests"
-                      className="min-w-[230px] shrink-0 rounded-xl border border-white/[0.08] bg-[#09090B]/75 p-3.5 hover:border-[#10B981]/65 transition-colors"
+                      className="min-w-[230px] shrink-0 rounded-xl border border-sandstone-light bg-ivory p-3.5 hover:border-brass transition-colors"
                     >
-                      <p className="text-xs font-semibold text-[#FAFAFA] truncate">
+                      <p className="text-xs font-semibold text-maroon-deep truncate">
                         {req.title}
                       </p>
-                      <p className="mt-1 text-[11px] text-[#A1A1AA]">
+                      <p className="mt-1 font-mono text-[11px] text-charcoal-muted">
                         Budget ₹{req.budget} · {req.hostelName}
                       </p>
                     </Link>
@@ -431,14 +445,23 @@ export function BrowsePage() {
 
       {/* Mobile Filters Sheet */}
       {mobileFiltersOpen && (
-        <div className="fixed inset-0 z-50 flex items-end bg-black/70 lg:hidden">
-          <div className="w-full rounded-t-3xl border-t border-white/[0.08] bg-[#121215] p-6">
-            <div className="mb-4 flex justify-end">
+        <div
+          className="fixed inset-0 z-50 flex items-end bg-maroon-darker/70 backdrop-blur-sm lg:hidden"
+          onClick={() => setMobileFiltersOpen(false)}
+        >
+          <div
+            className="w-full max-h-[85vh] overflow-y-auto rounded-t-3xl border-t border-sandstone bg-ivory-pure p-6 shadow-heritage"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-center justify-between border-b border-sandstone-light pb-3">
+              <span className="font-editorial text-2xl font-semibold text-maroon-deep">
+                Filters
+              </span>
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
                 aria-label="Close filters"
-                className="rounded-lg p-1.5 text-[#a1a1aa] hover:text-white"
+                className="rounded-full p-1.5 text-charcoal-muted hover:bg-ivory-warm hover:text-maroon"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -446,7 +469,7 @@ export function BrowsePage() {
             {filtersPanel}
             <Button
               variant="gradient"
-              className="mt-6 w-full"
+              className="mt-6 w-full rounded-full"
               onClick={() => setMobileFiltersOpen(false)}
             >
               Show results
