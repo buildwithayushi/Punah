@@ -27,44 +27,35 @@ function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid min-h-screen bg-[#09090B] text-[#FAFAFA] lg:grid-cols-2">
-      {/* Left branded panel (desktop only) */}
-      <div className="relative hidden lg:flex flex-col justify-between overflow-hidden border-r border-white/[0.08] bg-[#121215] p-12">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/4 h-80 w-80 rounded-full bg-[#10B981]/30 blur-[120px]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 right-1/4 h-80 w-80 rounded-full bg-[#10B981]/25 blur-[120px]"
-        />
+    <div className="grid min-h-screen bg-ivory text-charcoal lg:grid-cols-2">
+      <div className="relative hidden lg:flex flex-col justify-between overflow-hidden border-r border-brass/30 bg-[#1D0A11] p-12 text-ivory">
+        <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-1/4 h-80 w-80 rounded-full bg-brass/20 blur-[120px]" />
         <Link to="/" className="relative z-10 w-fit">
-          <Wordmark size="lg" />
+          <Wordmark size="lg" tone="light" showSubtitle />
         </Link>
         <div className="relative z-10 max-w-md space-y-4">
-          <h2 className="font-display text-4xl font-bold leading-tight">
-            Your campus. <span className="text-gradient">Zero buried chats.</span>
+          <p className="font-devanagari text-lg text-brass-pale">पुनः — वस्तूनां पुनः उपयोगः</p>
+          <h2 className="font-editorial text-5xl font-medium leading-[1.02]">
+            Used once. <span className="italic text-brass-pale">Useful again.</span>
           </h2>
-          <p className="text-sm leading-relaxed text-[#a1a1aa]">
-            Verified students only. Buy, sell, and request second-hand gear with
-            live availability across your hostels.
+          <p className="text-sm leading-relaxed text-ivory/75">
+            Verified IIT (BHU) students only. Buy, sell, and request second-hand gear with live availability across your hostels.
           </p>
         </div>
-        <p className="relative z-10 text-xs text-[#71717a]">
-          Made at IIT (BHU), Varanasi · Students only
+        <p className="relative z-10 font-mono text-[10.5px] uppercase tracking-[0.2em] text-ivory/50">
+          Made at IIT (BHU), Varanasi. · Students only
         </p>
       </div>
 
-      {/* Right panel */}
-      <div className="flex flex-col items-center justify-center px-5 py-12 sm:px-8">
-        <div className="w-full max-w-md">
+      <div className="sandstone-surface flex flex-col items-center justify-center px-5 py-12 sm:px-8">
+        <div className="w-full max-w-md rounded-2xl border border-sandstone bg-ivory-pure p-7 sm:p-8 shadow-heritage">
           <div className="mb-8 lg:hidden">
             <Link to="/">
-              <Wordmark size="md" />
+              <Wordmark size="md" tone="dark" showSubtitle />
             </Link>
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold">{title}</h1>
-          <p className="mt-1.5 text-sm text-[#a1a1aa]">{subtitle}</p>
+          <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-maroon-deep">{title}</h1>
+          <p className="mt-1.5 text-sm text-charcoal-muted">{subtitle}</p>
           <div className="mt-7">{children}</div>
         </div>
       </div>
@@ -74,8 +65,8 @@ function AuthShell({
 
 function FullPageSpinner({ label }: { label: string }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 py-16 text-[#a1a1aa]">
-      <Loader2 className="h-6 w-6 animate-spin text-[#A1A1AA]" aria-hidden="true" />
+    <div className="flex flex-col items-center justify-center gap-3 py-16 text-charcoal-muted">
+      <Loader2 className="h-6 w-6 animate-spin text-maroon" aria-hidden="true" />
       <p className="text-sm">{label}</p>
     </div>
   );
@@ -109,6 +100,46 @@ function GoogleMark() {
 // Shared sign-in screen (used by /login and /signup)
 // ---------------------------------------------------------------------------
 
+const RETURN_TO_KEY = "spotdeal_return_to";
+
+function safeReturnPath(path: string | null | undefined): string | null {
+  if (!path) return null;
+  if (!path.startsWith("/") || path.startsWith("//")) return null;
+  if (path === "/login" || path === "/signup" || path === "/auth/callback") {
+    return null;
+  }
+  return path;
+}
+
+function readReturnTo(): string | null {
+  try {
+    return safeReturnPath(window.sessionStorage.getItem(RETURN_TO_KEY));
+  } catch {
+    return null;
+  }
+}
+
+function saveReturnTo(path: string | null | undefined) {
+  const safe = safeReturnPath(path);
+  try {
+    if (safe) {
+      window.sessionStorage.setItem(RETURN_TO_KEY, safe);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function consumeReturnTo(fallback = "/browse"): string {
+  const stored = readReturnTo();
+  try {
+    window.sessionStorage.removeItem(RETURN_TO_KEY);
+  } catch {
+    // ignore storage errors
+  }
+  return stored ?? fallback;
+}
+
 function GoogleAuthScreen({
   heading,
   subheading,
@@ -127,19 +158,32 @@ function GoogleAuthScreen({
   } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from =
-    (location.state as { from?: string } | null)?.from ?? "/browse";
+  const stateFrom = safeReturnPath(
+    (location.state as { from?: string } | null)?.from
+  );
+  const from = stateFrom ?? readReturnTo() ?? "/browse";
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const domain = COLLEGES[0]?.emailDomain ?? "itbhu.ac.in";
 
+  // Persist return path across Google OAuth full-page redirect.
+  useEffect(() => {
+    if (stateFrom) {
+      saveReturnTo(stateFrom);
+    }
+  }, [stateFrom]);
+
   // If a session already exists, skip the sign-in screen entirely.
   useEffect(() => {
     if (status !== "ready") return;
     if (isLoggedIn) {
-      navigate(needsOnboarding ? "/onboarding" : from, { replace: true });
+      if (needsOnboarding) {
+        navigate("/onboarding", { replace: true });
+      } else {
+        navigate(consumeReturnTo(from), { replace: true });
+      }
     }
   }, [status, isLoggedIn, needsOnboarding, from, navigate]);
 
@@ -196,10 +240,10 @@ function GoogleAuthScreen({
   // Friendly block for a wrong-domain account or a suspended profile.
   if (accessDenied) {
     return (
-      <AuthShell title="Access restricted" subtitle="This account can't use SpotDeal.">
-        <div className="rounded-2xl border border-[#ef4444]/35 bg-[#ef4444]/10 p-6 text-center space-y-4">
-          <ShieldAlert className="mx-auto h-10 w-10 text-[#f87171]" />
-          <p className="text-sm leading-relaxed text-[#fecaca]">{accessDenied}</p>
+      <AuthShell title="Access restricted" subtitle="This account can't use Punah.">
+        <div className="rounded-2xl border border-maroon/40 bg-maroon/10 p-6 text-center space-y-4">
+          <ShieldAlert className="mx-auto h-10 w-10 text-maroon" />
+          <p className="text-sm leading-relaxed text-maroon-deep">{accessDenied}</p>
           <Button
             variant="gradient"
             className="w-full"
@@ -209,8 +253,8 @@ function GoogleAuthScreen({
             {loading ? "Opening Google..." : "Try again"}
           </Button>
         </div>
-        <p className="mt-6 text-center text-xs text-[#a1a1aa]">
-          <Link to="/" className="hover:underline">
+        <p className="mt-6 text-center text-xs text-charcoal-muted">
+          <Link to="/" className="text-maroon hover:underline">
             Back to home
           </Link>
         </p>
@@ -223,7 +267,7 @@ function GoogleAuthScreen({
       {(configError || error) && (
         <p
           role="alert"
-          className="mb-4 rounded-xl border border-[#ef4444]/35 bg-[#ef4444]/10 px-3 py-2 text-xs text-[#fca5a5]"
+          className="mb-4 rounded-xl border border-maroon/40 bg-maroon/10 px-3 py-2 text-xs text-maroon-deep"
         >
           {error ?? configError}
         </p>
@@ -232,7 +276,7 @@ function GoogleAuthScreen({
       <Button
         variant="default"
         size="lg"
-        className="w-full bg-white text-[#09090B] hover:bg-[#f0f0f2]"
+        className="w-full rounded-full"
         onClick={handleGoogle}
         disabled={loading || Boolean(configError)}
       >
@@ -244,7 +288,7 @@ function GoogleAuthScreen({
         Continue with your IIT BHU Google account
       </Button>
 
-      <p className="mt-4 text-center text-xs leading-relaxed text-[#71717a]">
+      <p className="mt-4 text-center text-xs leading-relaxed text-charcoal-muted">
         Use the Google account linked to your <strong>@{domain}</strong> email.
         Only IIT (BHU) students can join, so other accounts are not accepted.
       </p>
@@ -264,7 +308,7 @@ export function LoginPage() {
 export function SignupPage() {
   return (
     <GoogleAuthScreen
-      heading="Join SpotDeal"
+      heading="Join Punah"
       subheading="Student-only access with your institute Google account."
     />
   );
@@ -290,7 +334,11 @@ export function AuthCallbackPage() {
   useEffect(() => {
     if (status !== "ready") return;
     if (isLoggedIn) {
-      navigate(needsOnboarding ? "/onboarding" : "/browse", { replace: true });
+      if (needsOnboarding) {
+        navigate("/onboarding", { replace: true });
+      } else {
+        navigate(consumeReturnTo("/browse"), { replace: true });
+      }
     } else {
       // Either the sign-in failed or was rejected by our checks; /login shows
       // the right message (including the friendly student-only notice).
@@ -374,7 +422,7 @@ export function OnboardingPage() {
         hostelId: hostelId || null,
         whatsappNumber: whatsapp.trim() || null,
       });
-      navigate("/browse", { replace: true });
+      navigate(consumeReturnTo("/browse"), { replace: true });
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Could not save your details."
@@ -400,34 +448,34 @@ export function OnboardingPage() {
         {error && (
           <p
             role="alert"
-            className="rounded-xl border border-[#ef4444]/35 bg-[#ef4444]/10 px-3 py-2 text-xs text-[#fca5a5]"
+            className="rounded-xl border border-maroon/40 bg-maroon/10 px-3 py-2 text-xs text-maroon-deep"
           >
             {error}
           </p>
         )}
 
         <div>
-          <label htmlFor="ob-name" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
+          <label htmlFor="ob-name" className="mb-1 block text-xs font-semibold text-charcoal-soft">
             Full name
           </label>
           <input
             id="ob-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="h-11 w-full rounded-xl border border-white/12 bg-[#121215] px-3.5 text-sm text-[#FAFAFA]"
+            className="h-11 w-full rounded-xl border border-sandstone bg-ivory px-3.5 text-sm text-charcoal focus:border-maroon focus:outline-none"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label htmlFor="ob-dept" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
+            <label htmlFor="ob-dept" className="mb-1 block text-xs font-semibold text-charcoal-soft">
               Department
             </label>
             <select
               id="ob-dept"
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
-              className="h-11 w-full rounded-xl border border-white/12 bg-[#121215] px-2.5 text-xs text-[#FAFAFA]"
+              className="h-11 w-full rounded-xl border border-sandstone bg-ivory px-2.5 text-xs text-charcoal focus:border-maroon focus:outline-none"
             >
               <option value="">Select department</option>
               {departments.map((d) => (
@@ -438,14 +486,14 @@ export function OnboardingPage() {
             </select>
           </div>
           <div>
-            <label htmlFor="ob-batch" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
+            <label htmlFor="ob-batch" className="mb-1 block text-xs font-semibold text-charcoal-soft">
               Batch year (admission)
             </label>
             <select
               id="ob-batch"
               value={batchYear}
               onChange={(e) => setBatchYear(e.target.value)}
-              className="h-11 w-full rounded-xl border border-white/12 bg-[#121215] px-2.5 text-xs text-[#FAFAFA]"
+              className="h-11 w-full rounded-xl border border-sandstone bg-ivory px-2.5 text-xs text-charcoal focus:border-maroon focus:outline-none"
             >
               <option value="">Select year</option>
               {batchYears.map((y) => (
@@ -458,13 +506,13 @@ export function OnboardingPage() {
         </div>
 
         {yearOfStudy && (
-          <p className="-mt-2 text-[11px] text-[#a1a1aa]">
-            That makes you a <span className="text-[#A1A1AA]">{yearOfStudy}</span> student.
+          <p className="-mt-2 text-[11px] text-charcoal-muted">
+            That makes you a <span className="font-semibold text-maroon-deep">{yearOfStudy}</span> student.
           </p>
         )}
 
         <div>
-          <label htmlFor="ob-hostel" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
+          <label htmlFor="ob-hostel" className="mb-1 block text-xs font-semibold text-charcoal-soft">
             Hostel
           </label>
           <HostelSelect
@@ -476,8 +524,8 @@ export function OnboardingPage() {
         </div>
 
         <div>
-          <label htmlFor="ob-whatsapp" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
-            WhatsApp number <span className="text-[#71717a]">(optional)</span>
+          <label htmlFor="ob-whatsapp" className="mb-1 block text-xs font-semibold text-charcoal-soft">
+            WhatsApp number <span className="font-normal text-charcoal-light">(optional)</span>
           </label>
           <input
             id="ob-whatsapp"
@@ -486,9 +534,9 @@ export function OnboardingPage() {
             value={whatsapp}
             onChange={(e) => setWhatsapp(e.target.value)}
             placeholder="+91 ..."
-            className="h-11 w-full rounded-xl border border-white/12 bg-[#121215] px-3.5 text-sm text-[#FAFAFA]"
+            className="h-11 w-full rounded-xl border border-sandstone bg-ivory px-3.5 text-sm text-charcoal placeholder:text-charcoal-light focus:border-maroon focus:outline-none"
           />
-          <p className="mt-1.5 text-[11px] leading-relaxed text-[#71717a]">
+          <p className="mt-1.5 text-[11px] leading-relaxed text-charcoal-muted">
             Shared only with the person you reserve or sell to. It is never shown
             publicly on your listings.
           </p>
@@ -499,7 +547,7 @@ export function OnboardingPage() {
             type="submit"
             variant="gradient"
             size="lg"
-            className="w-full"
+            className="w-full rounded-full"
             disabled={saving}
           >
             {saving ? "Saving..." : "Save and continue"}
@@ -507,8 +555,8 @@ export function OnboardingPage() {
           <Button
             type="button"
             variant="ghost"
-            className="w-full"
-            onClick={() => navigate("/browse", { replace: true })}
+            className="w-full rounded-full"
+            onClick={() => navigate(consumeReturnTo("/browse"), { replace: true })}
             disabled={saving}
           >
             Skip for now
@@ -516,7 +564,7 @@ export function OnboardingPage() {
         </div>
       </form>
       {needsOnboarding && (
-        <p className="mt-4 text-center text-[11px] text-[#71717a]">
+        <p className="mt-4 text-center text-[11px] text-charcoal-muted">
           You can add or change these later from your dashboard.
         </p>
       )}
