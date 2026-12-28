@@ -3,16 +3,16 @@
  * Never hardcode the brand name anywhere else in the codebase.
  */
 export const BRAND = {
-  name: "SpotDeal",
-  prefix: "Spot",
-  suffix: "Deal",
-  tagline: "Built by students, for students.",
+  name: "Punah",
+  prefix: "Pun",
+  suffix: "ah",
+  tagline: "Used once. Useful again.",
   domain: "spotdeal.in",
   emailPlaceholder: "you@college.ac.in",
   heroSubtext:
-    "SpotDeal is where your campus buys, sells and asks for second-hand stuff, with live availability.",
+    "Buy, sell and request second-hand things within IIT BHU.",
   trustDisclaimer:
-    "Students arrange deals themselves. SpotDeal doesn't guarantee quality or payments.",
-  finalCtaTitle: "Your campus. Spot the deal.",
-  footerLine: "SpotDeal: built by students, for students.",
+    "Punah connects students and does not guarantee product quality or transaction safety; meet in public campus spots.",
+  finalCtaTitle: "Used once. Useful again.",
+  footerLine: "Punah: built by students, for students.",
 } as const;

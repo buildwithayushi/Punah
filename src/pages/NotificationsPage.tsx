@@ -44,16 +44,19 @@ export function NotificationsPage() {
   return (
     <AppLayout title="Notifications">
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between border-b border-sandstone-light pb-5 mb-6">
           <div>
-            <h1 className="font-display text-3xl font-bold text-[#f5f5f7]">
+            <div className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-brass-dark">
+              Activity Feed
+            </div>
+            <h1 className="mt-1 font-editorial text-4xl font-semibold text-maroon-deep">
               Notifications
             </h1>
-            <p className="mt-1 text-sm text-[#a1a1aa]">
+            <p className="mt-1 text-sm text-charcoal-muted">
               Request matches, enquiries, and live status updates.
             </p>
           </div>
-          <Button variant="ghost" size="sm" onClick={handleReadAll}>
+          <Button variant="ghost" size="sm" className="rounded-full" onClick={handleReadAll}>
             <CheckCheck className="h-4 w-4" />
             Mark all read
           </Button>
@@ -73,20 +76,22 @@ export function NotificationsPage() {
                 className={cn(
                   "cursor-pointer rounded-2xl border p-4 transition-colors",
                   n.read
-                    ? "border-white/[0.08] bg-[#12121a]/65"
-                    : "border-[#7c3aed]/40 bg-[#7c3aed]/12"
+                    ? "border-sandstone-light bg-ivory-pure/80 hover:bg-ivory-pure"
+                    : "border-brass/60 bg-ivory-warm shadow-card"
                 )}
               >
                 <div className="flex items-start gap-3">
-                  <Bell className="mt-0.5 h-4 w-4 shrink-0 text-[#ff9b54]" />
+                  <Bell className="mt-0.5 h-4 w-4 shrink-0 text-brass-dark" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="font-display text-sm font-bold text-[#f5f5f7]">
+                      <p className="font-editorial text-lg font-semibold text-maroon-deep">
                         {n.title}
                       </p>
-                      <span className="text-[11px] text-[#71717a]">{n.time}</span>
+                      <span className="font-mono text-[10.5px] text-charcoal-muted">
+                        {n.time}
+                      </span>
                     </div>
-                    <p className="mt-1 text-xs text-[#d4d4d8]">{n.body}</p>
+                    <p className="mt-1 text-xs text-charcoal-soft">{n.body}</p>
                   </div>
                 </div>
               </div>

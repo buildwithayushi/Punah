@@ -11,7 +11,7 @@ interface TiltCardProps extends React.HTMLAttributes<HTMLDivElement> {
 export function TiltCard({
   children,
   className,
-  glowColor = "rgba(124, 58, 237, 0.22)",
+  glowColor = "rgba(16, 185, 129, 0.22)",
   maxTilt = 6,
   ...props
 }: TiltCardProps) {
@@ -65,7 +65,7 @@ export function TiltCard({
           : "transform 350ms cubic-bezier(0.22, 1, 0.36, 1)",
       }}
       className={cn(
-        "relative overflow-hidden rounded-2xl border border-white/10 bg-[#12121A]/80 backdrop-blur-xl will-change-transform",
+        "relative overflow-hidden rounded-2xl border border-white/10 bg-[#121215]/80 backdrop-blur-xl will-change-transform",
         className
       )}
       {...props}

@@ -79,7 +79,7 @@ export function AppLayout({ children, title }: AppLayoutProps) {
 
   // Show the unread count in the tab title.
   useEffect(() => {
-    const base = title ? `${title} — SpotDeal` : "SpotDeal";
+    const base = title ? `${title} — Punah` : "Punah";
     document.title = unreadCount > 0 ? `(${unreadCount}) ${base}` : base;
   }, [title, unreadCount]);
 
@@ -112,11 +112,11 @@ export function AppLayout({ children, title }: AppLayoutProps) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0a0a0f] text-[#f5f5f7]">
-      <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0a0a0f]/85 backdrop-blur-xl">
+    <div className="flex min-h-screen flex-col sandstone-surface text-charcoal">
+      <header className="sticky top-0 z-40 border-b border-sandstone/80 bg-ivory-pure/95 backdrop-blur-xl shadow-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <Link to="/" className="shrink-0">
-            <Wordmark size="sm" />
+            <Wordmark size="sm" tone="dark" showSubtitle />
           </Link>
 
           {/* Compact Search */}
@@ -124,25 +124,19 @@ export function AppLayout({ children, title }: AppLayoutProps) {
             onSubmit={handleSearch}
             className="hidden md:flex flex-1 max-w-md items-center relative"
           >
-            <Search
-              className="pointer-events-none absolute left-3 h-4 w-4 text-[#71717a]"
-              aria-hidden="true"
-            />
+            <Search className="pointer-events-none absolute left-3 h-4 w-4 text-charcoal-muted" aria-hidden="true" />
             <input
               type="search"
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               placeholder="Search books, calculators, cycles..."
               aria-label="Search campus listings"
-              className="h-9 w-full rounded-full border border-white/10 bg-[#12121a] pl-9 pr-4 text-xs sm:text-sm text-[#f5f5f7] placeholder:text-[#71717a] focus:border-[#7c3aed] focus:outline-none"
+              className="h-9 w-full rounded-full border border-sandstone bg-ivory pl-9 pr-4 text-xs sm:text-sm text-charcoal placeholder:text-charcoal-light focus:border-maroon focus:outline-none"
             />
           </form>
 
           {/* Nav Links */}
-          <nav
-            aria-label="App navigation"
-            className="hidden sm:flex items-center gap-1"
-          >
+          <nav aria-label="App navigation" className="hidden sm:flex items-center gap-1">
             {[
               { label: "Browse", to: "/browse" },
               { label: "Requests", to: "/requests" },
@@ -154,9 +148,7 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                   to={link.to}
                   className={cn(
                     "rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
-                    active
-                      ? "bg-white/10 text-white"
-                      : "text-[#a1a1aa] hover:text-white"
+                    active ? "bg-maroon text-ivory" : "text-charcoal-soft hover:text-maroon"
                   )}
                 >
                   {link.label}
@@ -168,11 +160,7 @@ export function AppLayout({ children, title }: AppLayoutProps) {
           {/* Actions */}
           <div className="flex items-center gap-2">
             <Link to="/sell">
-              <Button
-                variant="gradient"
-                size="sm"
-                className="h-9 rounded-full px-3.5 text-xs sm:text-sm"
-              >
+              <Button variant="default" size="sm" className="h-9 rounded-full px-3.5 text-xs sm:text-sm">
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Sell an item</span>
                 <span className="sm:hidden">Sell</span>
@@ -181,7 +169,6 @@ export function AppLayout({ children, title }: AppLayoutProps) {
 
             {isLoggedIn && user ? (
               <>
-                {/* Notifications Bell Dropdown */}
                 <div className="relative">
                   <button
                     type="button"
@@ -194,54 +181,60 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                       setProfileOpen(false);
                     }}
                     aria-label="Notifications"
-                    className="relative flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#12121a] text-[#d4d4d8] hover:border-white/25 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed]"
+                    className="relative flex h-9 w-9 items-center justify-center rounded-full border border-sandstone-light bg-ivory text-charcoal-soft hover:border-maroon hover:text-maroon focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
                   >
                     <Bell className="h-4 w-4" aria-hidden="true" />
                     {unreadCount > 0 && (
-                      <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#ff7a18] px-1 text-[10px] font-bold text-[#0a0a0f]">
+                      <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brass px-1 text-[10px] font-bold text-maroon-deep">
                         {unreadCount}
                       </span>
                     )}
                   </button>
 
                   {notifOpen && (
-                    <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-white/12 bg-[#14141f] p-3 shadow-2xl backdrop-blur-xl">
+                    <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-sandstone bg-ivory-pure p-3 shadow-heritage z-50">
                       <div className="mb-2 flex items-center justify-between px-1">
-                        <span className="text-xs font-semibold text-[#f5f5f7]">
+                        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-maroon-deep">
                           Notifications
                         </span>
                         <button
                           type="button"
                           onClick={handleMarkAll}
-                          className="text-[11px] text-[#c4b5fd] hover:underline"
+                          className="text-[11px] font-semibold text-brass-dark hover:text-maroon hover:underline"
                         >
                           Mark all read
                         </button>
                       </div>
                       <div className="space-y-1.5 max-h-72 overflow-y-auto">
-                        {notifications.slice(0, 5).map((n) => (
-                          <Link
-                            key={n.id}
-                            to={n.link || "/notifications"}
-                            onClick={() => handleOpenNotification(n)}
-                            className={cn(
-                              "block rounded-xl px-3 py-2 text-xs transition-colors",
-                              n.read
-                                ? "bg-white/[0.02] text-[#a1a1aa]"
-                                : "bg-[#7c3aed]/15 text-[#f5f5f7]"
-                            )}
-                          >
-                            <p className="font-semibold">{n.title}</p>
-                            <p className="mt-0.5 line-clamp-2 text-[11px] opacity-85">
-                              {n.body}
-                            </p>
-                          </Link>
-                        ))}
+                        {notifications.length === 0 ? (
+                          <p className="rounded-xl border border-dashed border-sandstone-light bg-ivory px-3 py-5 text-center text-xs text-charcoal-muted">
+                            You&apos;re all caught up.
+                          </p>
+                        ) : (
+                          notifications.slice(0, 5).map((n) => (
+                            <Link
+                              key={n.id}
+                              to={n.link || "/notifications"}
+                              onClick={() => handleOpenNotification(n)}
+                              className={cn(
+                                "block rounded-xl border px-3 py-2 text-xs transition-colors",
+                                n.read
+                                  ? "border-sandstone-light/60 bg-ivory/70 text-charcoal-muted hover:bg-ivory-warm"
+                                  : "border-brass/45 bg-ivory-warm text-charcoal hover:border-brass"
+                              )}
+                            >
+                              <p className="font-semibold text-maroon-deep">{n.title}</p>
+                              <p className="mt-0.5 line-clamp-2 text-[11px] opacity-85">
+                                {n.body}
+                              </p>
+                            </Link>
+                          ))
+                        )}
                       </div>
                       <Link
                         to="/notifications"
                         onClick={() => setNotifOpen(false)}
-                        className="mt-2 block rounded-lg py-1.5 text-center text-xs font-medium text-[#ff9b54] hover:bg-white/[0.04]"
+                        className="mt-2 block rounded-lg border border-sandstone-light/80 py-1.5 text-center font-mono text-[10.5px] uppercase tracking-[0.14em] text-maroon hover:bg-ivory-warm transition-colors"
                       >
                         View all notifications
                       </Link>
@@ -258,7 +251,7 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                       setNotifOpen(false);
                     }}
                     aria-label="Open profile menu"
-                    className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#7c3aed] to-[#ff7a18] text-xs font-bold text-white ring-1 ring-white/20"
+                    className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-brass/50 bg-maroon text-xs font-semibold text-brass-pale ring-1 ring-brass/25 hover:bg-maroon-deep transition-colors"
                   >
                     {user.avatarUrl ? (
                       <img
@@ -273,12 +266,12 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                   </button>
 
                   {profileOpen && (
-                    <div className="absolute right-0 mt-2 w-52 rounded-2xl border border-white/12 bg-[#14141f] p-2 shadow-2xl">
-                      <div className="border-b border-white/[0.08] px-3 py-2">
-                        <p className="truncate text-xs font-semibold text-[#f5f5f7]">
+                    <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-sandstone bg-ivory-pure p-2 shadow-heritage z-50">
+                      <div className="border-b border-sandstone-light px-3 py-2">
+                        <p className="truncate font-editorial text-lg font-semibold leading-tight text-maroon-deep">
                           {user.name}
                         </p>
-                        <p className="truncate text-[11px] text-[#a1a1aa]">
+                        <p className="truncate text-[11px] text-charcoal-muted">
                           {user.hostelName || user.departmentName || user.email}
                         </p>
                       </div>
@@ -286,7 +279,7 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                         <Link
                           to="/onboarding"
                           onClick={() => setProfileOpen(false)}
-                          className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2 text-xs text-[#fdba74] hover:bg-[#ff7a18]/10"
+                          className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-brass-dark hover:bg-ivory-warm"
                         >
                           Complete your profile
                         </Link>
@@ -294,7 +287,7 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                       <Link
                         to="/dashboard"
                         onClick={() => setProfileOpen(false)}
-                        className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2 text-xs text-[#e4e4e7] hover:bg-white/[0.06]"
+                        className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-charcoal-soft hover:bg-ivory-warm hover:text-maroon"
                       >
                         <LayoutDashboard className="h-3.5 w-3.5" />
                         Dashboard
@@ -303,7 +296,7 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                         <Link
                           to="/admin"
                           onClick={() => setProfileOpen(false)}
-                          className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs text-[#e4e4e7] hover:bg-white/[0.06]"
+                          className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-charcoal-soft hover:bg-ivory-warm hover:text-maroon"
                         >
                           <Shield className="h-3.5 w-3.5" />
                           Admin panel
@@ -312,7 +305,7 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                       <button
                         type="button"
                         onClick={handleLogout}
-                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs text-[#fca5a5] hover:bg-[#ef4444]/10"
+                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-maroon hover:bg-maroon/10"
                       >
                         <LogOut className="h-3.5 w-3.5" />
                         Log out

@@ -55,10 +55,16 @@ export function ReserveSheet({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-4">
-      <div className="w-full max-w-md rounded-t-3xl border border-white/12 bg-[#12121a] p-6 sm:rounded-2xl">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold text-[#f5f5f7]">
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-maroon-darker/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-t-3xl border border-sandstone bg-ivory-pure p-6 shadow-heritage sm:rounded-2xl"
+      >
+        <div className="mb-4 flex items-center justify-between border-b border-sandstone-light pb-3">
+          <h2 className="font-editorial text-2xl font-semibold text-maroon-deep">
             Reserve {"\u201C"}
             {itemTitle}
             {"\u201D"}
@@ -68,33 +74,33 @@ export function ReserveSheet({
             onClick={onClose}
             aria-label="Close reserve sheet"
             disabled={busy}
-            className="rounded-lg p-1.5 text-[#a1a1aa] hover:text-white"
+            className="rounded-full p-1.5 text-charcoal-muted hover:bg-ivory-warm hover:text-maroon"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <p className="mb-4 text-xs text-[#a1a1aa]">
+        <p className="mb-4 text-xs text-charcoal-muted">
           This holds the item for 24 hours. You can have two active reservations
           at a time.
         </p>
 
         <label
           htmlFor="reserve-spot"
-          className="mb-1 block text-xs font-medium text-[#d4d4d8]"
+          className="mb-1 block text-xs font-semibold text-charcoal-soft"
         >
           Meetup spot
         </label>
         <div className="relative mb-4">
           <MapPin
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#ff7a18]"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brass-dark"
             aria-hidden="true"
           />
           <select
             id="reserve-spot"
             value={pickup}
             onChange={(e) => setPickup(e.target.value)}
-            className="h-11 w-full rounded-xl border border-white/12 bg-[#0a0a0f] pl-9 pr-3 text-sm text-[#f5f5f7]"
+            className="h-11 w-full rounded-xl border border-sandstone bg-ivory pl-9 pr-3 text-sm text-charcoal focus:border-maroon focus:outline-none"
           >
             {pickupOptions.map((p) => (
               <option key={p} value={p}>
@@ -104,7 +110,7 @@ export function ReserveSheet({
           </select>
         </div>
 
-        <p className="mb-2 text-xs font-medium text-[#d4d4d8]">Time preference</p>
+        <p className="mb-2 text-xs font-semibold text-charcoal-soft">Time preference</p>
         <div className="grid grid-cols-3 gap-2">
           {TIME_OPTIONS.map((opt) => (
             <button
@@ -112,10 +118,10 @@ export function ReserveSheet({
               type="button"
               onClick={() => setPreference(opt.id)}
               className={cn(
-                "rounded-xl border px-2 py-2 text-xs font-semibold transition-colors",
+                "rounded-full border px-2 py-2 text-xs font-semibold transition-colors",
                 preference === opt.id
-                  ? "border-[#7c3aed] bg-[#7c3aed]/20 text-white"
-                  : "border-white/10 bg-[#0a0a0f] text-[#a1a1aa]"
+                  ? "border-maroon bg-maroon text-ivory"
+                  : "border-sandstone-light bg-ivory text-charcoal-soft hover:border-brass"
               )}
             >
               {opt.label}
@@ -134,13 +140,13 @@ export function ReserveSheet({
                 setNoteError(null);
               }}
               placeholder="e.g. Tomorrow around 6pm near the library gate"
-              className="w-full rounded-xl border border-white/12 bg-[#0a0a0f] p-3 text-sm text-[#f5f5f7]"
+              className="w-full rounded-xl border border-sandstone bg-ivory p-3 text-sm text-charcoal placeholder:text-charcoal-light focus:border-maroon focus:outline-none"
             />
-            <p className="mt-1 text-right text-[11px] text-[#71717a]">
+            <p className="mt-1 text-right font-mono text-[10.5px] text-charcoal-muted">
               {customNote.trim().length}/{NOTE_MAX}
             </p>
             {noteError && (
-              <p className="text-[11px] text-[#fca5a5]">{noteError}</p>
+              <p className="text-[11px] text-maroon">{noteError}</p>
             )}
           </div>
         )}
@@ -148,7 +154,7 @@ export function ReserveSheet({
         <Button
           variant="gradient"
           size="lg"
-          className="mt-5 w-full rounded-xl"
+          className="mt-5 w-full rounded-full"
           onClick={handleSubmit}
           disabled={busy || !pickup}
         >

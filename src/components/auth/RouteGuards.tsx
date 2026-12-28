@@ -1,5 +1,5 @@
-import { Loader2 } from "lucide-react";
 import { Navigate, useLocation } from "react-router-dom";
+import { CampusLoader } from "@/components/loading/CampusLoader";
 import { useAuth } from "@/context/AuthContext";
 
 /**
@@ -7,14 +7,7 @@ import { useAuth } from "@/context/AuthContext";
  * refresh would briefly look "logged out" and bounce the user to /login.
  */
 function AuthLoading() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0a0a0f] text-[#a1a1aa]">
-      <div className="flex flex-col items-center gap-3">
-        <Loader2 className="h-6 w-6 animate-spin text-[#c4b5fd]" aria-hidden="true" />
-        <p className="text-sm">Loading your account...</p>
-      </div>
-    </div>
-  );
+  return <CampusLoader fullScreen label="Loading your account..." />;
 }
 
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {

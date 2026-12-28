@@ -3,192 +3,250 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    color-scheme: dark;
-    --bg: #0a0a0f;
-    --surface: #12121a;
-    --ink: #f5f5f7;
-    --muted: #a1a1aa;
-    --accent-violet: #7c3aed;
-    --accent-orange: #ff6b35;
-    --status-available: #b6ff3b;
-    --status-reserved: #ffb020;
-    --status-sold: #6b7280;
-  }
-
   html {
     scroll-behavior: smooth;
-    background-color: var(--bg);
-    color: var(--ink);
-    font-family: "Inter", system-ui, sans-serif;
+    background-color: #f3ebdd;
+    color: #201c1a;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
     overflow-x: clip;
   }
 
   body {
-    background-color: var(--bg);
-    color: var(--ink);
     overflow-x: clip;
+    background-color: #f3ebdd;
+    color: #201c1a;
     min-height: 100vh;
   }
 
-  #root,
-  .pin-spacer {
-    background-color: var(--bg);
+  /* Tactile editorial film/paper grain overlay (Punah preview warmth) */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 220px 220px;
   }
 
-  /* Hide native pointer on the landing page only when fine custom cursor is active */
-  body.landing-custom-cursor,
-  body.landing-custom-cursor a,
-  body.landing-custom-cursor button,
-  body.landing-custom-cursor [role="button"] {
-    cursor: none !important;
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
   }
-
-  body.landing-custom-cursor input,
-  body.landing-custom-cursor textarea,
-  body.landing-custom-cursor select {
-    cursor: text !important;
+  ::-webkit-scrollbar-track {
+    background: #ede2cf;
   }
-
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    font-family: "Space Grotesk", system-ui, sans-serif;
-    letter-spacing: -0.025em;
+  ::-webkit-scrollbar-thumb {
+    background: rgba(178, 138, 74, 0.55);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #551b2b;
   }
 
   :focus-visible {
-    outline: 2px solid #7c3aed;
+    outline: 2px solid #b28a4a;
     outline-offset: 2px;
     border-radius: 6px;
   }
 }
 
 @layer utilities {
+  .font-editorial {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    letter-spacing: -0.015em;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Multi-layered Banaras Chunar sandstone surface with delicate jali lattice & golden washes */
+  .sandstone-surface {
+    background-color: #f0e6d5;
+    background-image:
+      radial-gradient(ellipse 65% 55% at 88% 12%, rgba(178, 138, 74, 0.22) 0%, transparent 55%),
+      radial-gradient(ellipse 58% 48% at 12% 38%, rgba(110, 40, 59, 0.08) 0%, transparent 58%),
+      radial-gradient(ellipse 70% 50% at 62% 88%, rgba(200, 173, 135, 0.34) 0%, transparent 55%),
+      linear-gradient(135deg, rgba(250, 245, 236, 0.52) 0%, rgba(232, 217, 194, 0.38) 50%, rgba(240, 230, 213, 0.65) 100%),
+      url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M36 4 L68 36 L36 68 L4 36 Z' fill='none' stroke='%23B28A4A' stroke-opacity='0.14' stroke-width='0.8'/%3E%3Ccircle cx='36' cy='36' r='2' fill='%23B28A4A' fill-opacity='0.12'/%3E%3Cpath d='M0 36 H10 M62 36 H72 M36 0 V10 M36 62 V72' stroke='%23551B2B' stroke-opacity='0.08' stroke-width='0.7'/%3E%3C/svg%3E");
+    background-size: auto, auto, auto, auto, 72px 72px;
+  }
+
+  .heritage-grid {
+    background-image:
+      linear-gradient(to right, rgba(178, 138, 74, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(178, 138, 74, 0.08) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .brass-divider-left {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      rgba(178, 138, 74, 0.75) 0%,
+      rgba(178, 138, 74, 0.25) 60%,
+      transparent 100%
+    );
+  }
+
+  /* Architectural chamfered / arch top accent */
+  .arch-frame {
+    border-top-left-radius: 9999px;
+    border-top-right-radius: 9999px;
+  }
+
+  .perspective-1000 {
+    perspective: 1100px;
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .maroon-stage {
+    background-color: #1d0a11;
+    background-image:
+      radial-gradient(ellipse 72% 62% at 72% 44%, rgba(178, 138, 74, 0.22) 0%, rgba(85, 27, 43, 0.62) 45%, #1d0a11 92%),
+      radial-gradient(circle at 14% 18%, rgba(207, 168, 105, 0.1) 0%, transparent 45%);
+  }
+
+  .burgundy-stage {
+    background-color: #35131f;
+    background-image:
+      radial-gradient(ellipse 68% 62% at 72% 48%, rgba(178, 138, 74, 0.22) 0%, rgba(85, 27, 43, 0.58) 42%, rgba(53, 19, 31, 0.98) 88%),
+      radial-gradient(circle at 15% 20%, rgba(200, 173, 135, 0.08) 0%, transparent 45%);
+  }
+
+  .brass-divider {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(178, 138, 74, 0.55) 20%,
+      rgba(207, 168, 105, 0.9) 50%,
+      rgba(178, 138, 74, 0.55) 80%,
+      transparent 100%
+    );
+  }
+
   .text-gradient {
-    background: linear-gradient(135deg, #7c3aed 0%, #ff6b35 100%);
+    background: linear-gradient(135deg, #551b2b 0%, #8c6932 60%, #b28a4a 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
-  .glass {
-    background: rgba(18, 18, 26, 0.72);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+  .achievement-toast {
+    border: 1px solid rgba(70, 107, 104, 0.4);
+    background: #faf5ec;
+    box-shadow: 0 12px 32px -12px rgba(32, 28, 26, 0.16);
   }
 
-  .glass-strong {
-    background: rgba(18, 18, 26, 0.88);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.11);
+  .animate-marquee {
+    display: flex;
+    width: max-content;
+    animation: punahMarquee 36s linear infinite;
+  }
+  .animate-marquee:hover {
+    animation-play-state: paused;
   }
 
-  .glow-violet {
-    box-shadow: 0 0 60px -15px rgba(124, 58, 237, 0.55);
+  .animate-marquee-reverse {
+    display: flex;
+    width: max-content;
+    animation: punahMarqueeRev 42s linear infinite;
+  }
+  .animate-marquee-reverse:hover {
+    animation-play-state: paused;
   }
 
-  .glow-orange {
-    box-shadow: 0 0 60px -15px rgba(255, 107, 53, 0.45);
+  .animate-marquee-left {
+    animation: punahMarquee 38s linear infinite;
   }
 
-  .pin-glow {
-    box-shadow: 0 0 12px 2px rgba(255, 107, 53, 0.85),
-      0 0 24px 6px rgba(124, 58, 237, 0.45);
+  .animate-marquee-right {
+    animation: punahMarqueeRev 42s linear infinite;
+  }
+
+  .marquee-paused {
+    animation-play-state: paused !important;
+  }
+
+  .marquee-row:hover .animate-marquee-left,
+  .marquee-row:hover .animate-marquee-right {
+    animation-play-state: paused;
   }
 }
 
-/* Subtle tactile film grain overlay */
-.film-grain {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.032;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
-}
-
-/* Animated gradient border wrapper */
-.gradient-border {
-  position: relative;
-  border-radius: 1rem;
-  background: #12121a;
-}
-
-.gradient-border::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    130deg,
-    rgba(124, 58, 237, 0.75),
-    rgba(255, 255, 255, 0.08),
-    rgba(255, 107, 53, 0.75),
-    rgba(255, 255, 255, 0.06)
-  );
-  background-size: 240% 240%;
-  animation: gradientShift 6s ease infinite;
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-@keyframes gradientShift {
-  0%,
+@keyframes punahMarquee {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
   100% {
-    background-position: 0% 50%;
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes punahMarqueeRev {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+/* Deep maroon dot-grid + subtle hairline columns (muse.ai preview manifesto & footer) */
+.maroon-dot-grid {
+  background-color: #360c19;
+  background-image:
+    radial-gradient(rgba(207, 168, 105, 0.22) 1px, transparent 1px),
+    linear-gradient(to right, rgba(207, 168, 105, 0.06) 1px, transparent 1px);
+  background-size: 20px 20px, 200px 100%;
+}
+
+/* Warm cream editorial dot-grid + subtle vertical rules (muse.ai preview sections) */
+.cream-editorial-grid {
+  background-color: #f1e8d8;
+  background-image:
+    radial-gradient(rgba(138, 108, 72, 0.22) 0.9px, transparent 0.9px),
+    linear-gradient(to right, rgba(178, 138, 74, 0.09) 1px, transparent 1px);
+  background-size: 20px 20px, 240px 100%;
+}
+
+/* Animated hollow outlined PUNAH footer wordmark stroke shimmer */
+@keyframes punahStrokeFlow {
+  0% {
+    stroke-dashoffset: 1600;
   }
   50% {
-    background-position: 100% 50%;
-  }
-}
-
-/* Opposite-direction infinite CSS marquees for reviews */
-.animate-marquee-left {
-  animation: marqueeLeft 38s linear infinite;
-}
-
-.animate-marquee-right {
-  animation: marqueeRight 42s linear infinite;
-}
-
-.marquee-paused {
-  animation-play-state: paused !important;
-}
-
-.marquee-row:hover .animate-marquee-left,
-.marquee-row:hover .animate-marquee-right {
-  animation-play-state: paused;
-}
-
-@keyframes marqueeLeft {
-  0% {
-    transform: translate3d(0%, 0, 0);
+    stroke-dashoffset: 0;
   }
   100% {
-    transform: translate3d(-50%, 0, 0);
+    stroke-dashoffset: -1600;
   }
 }
 
-@keyframes marqueeRight {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-  100% {
-    transform: translate3d(0%, 0, 0);
+.punah-footer-stroke {
+  stroke-dasharray: 280 42;
+  animation: punahStrokeFlow 18s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .punah-footer-stroke {
+    animation: none;
+    stroke-dasharray: none;
   }
 }
 
-/* Respect reduced motion globally */
+.roman-outline {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  color: transparent;
+  -webkit-text-stroke: 1.5px #6e283b;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -197,16 +255,91 @@
   .animate-marquee,
   .animate-marquee-left,
   .animate-marquee-right,
-  .animate-border-spin,
   .animate-pulse-slow,
-  .animate-float-slow,
-  .gradient-border::before {
+  .animate-float-slow {
     animation: none !important;
   }
 
   *,
   *::before,
   *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
+}
+
+/* Custom range slider for price filtering */
+input[type="range"].heritage-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  background: #d8c7ae;
+  border-radius: 999px;
+  outline: none;
+}
+
+input[type="range"].heritage-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #551b2b;
+  border: 2px solid #cfa869;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(53, 19, 31, 0.28);
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].heritage-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+input[type="range"].heritage-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #551b2b;
+  border: 2px solid #cfa869;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(53, 19, 31, 0.28);
+}
+
+/* Custom warm Chunar sandstone vintage tint for Leaflet real IIT (BHU) map */
+.punah-map-container .leaflet-tile-pane {
+  filter: sepia(0.36) saturate(0.72) hue-rotate(-14deg) brightness(0.95) contrast(1.04);
+}
+
+.punah-map-container .leaflet-control-zoom {
+  border: 1px solid rgba(178, 138, 74, 0.45) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(32, 28, 26, 0.22) !important;
+}
+
+.punah-map-container .leaflet-control-zoom a {
+  background: #35131f !important;
+  color: #e4cd9e !important;
+  border-bottom: 1px solid rgba(178, 138, 74, 0.28) !important;
+  font-weight: 600;
+}
+
+.punah-map-container .leaflet-control-zoom a:hover {
+  background: #551b2b !important;
+  color: #faf5ec !important;
+}
+
+.punah-map-container .leaflet-control-attribution {
+  background: rgba(250, 245, 236, 0.85) !important;
+  color: #5e544c !important;
+  font-size: 9px !important;
+  padding: 2px 6px !important;
+  border-top-left-radius: 6px;
+}
+
+.punah-pin-wrapper {
+  background: transparent !important;
+  border: none !important;
 }

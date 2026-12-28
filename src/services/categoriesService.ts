@@ -1,8 +1,8 @@
 // ---------------------------------------------------------------------------
-// Categories come from the public.categories table (Books, Calculators, ...).
+// Categories come from the Cloudflare Worker D1 API (GET /api/categories).
 // The list is tiny and almost never changes, so it is fetched once and cached.
 // ---------------------------------------------------------------------------
-import { supabase } from "@/lib/supabase";
+import { apiFetch } from "@/lib/api";
 
 export interface CategoryRow {
   id: string;
@@ -19,21 +19,21 @@ export async function getCategories(): Promise<CategoryRow[]> {
   if (inflight) return inflight;
 
   inflight = (async () => {
-    if (!supabase) return [];
-    const { data, error } = await supabase
-      .from("categories")
-      .select("id, name, slug, position")
-      .order("position", { ascending: true });
-    if (error) throw error;
-    const rows: CategoryRow[] = (data ?? []).map((row) => ({
-      id: row.id as string,
-      name: row.name as string,
-      slug: row.slug as string,
-      position: row.position as number,
-    }));
-    cache = rows;
-    inflight = null;
-    return rows;
+    try {
+      const res = await apiFetch<{ categories: CategoryRow[] }>("/api/categories", {
+        method: "GET",
+      });
+      const rows: CategoryRow[] = (res.categories ?? []).map((row) => ({
+        id: row.id,
+        name: row.name,
+        slug: row.slug,
+        position: row.position,
+      }));
+      cache = rows;
+      return rows;
+    } finally {
+      inflight = null;
+    }
   })();
 
   return inflight;

@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   Heart,
+  LayoutGrid,
+  List,
   MapPin,
   SlidersHorizontal,
   Star,
@@ -10,6 +13,7 @@ import {
 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { CategoryIllustration } from "@/components/ui/CategoryIllustration";
+import { TiltCard } from "@/components/ui/TiltCard";
 import {
   EmptyState,
   ErrorState,
@@ -40,11 +44,13 @@ export function BrowsePage() {
   const [conditions, setConditions] = useState<ItemCondition[]>([]);
   const [hostelId, setHostelId] = useState(searchParams.get("hostel") ?? "all");
   const [showSold, setShowSold] = useState(false);
-  const [maxPrice, setMaxPrice] = useState<number>(3000);
+  const [minPrice, setMinPrice] = useState<string>("");
+  const [maxPrice, setMaxPrice] = useState<string>("");
   const [sort, setSort] = useState<"newest" | "price_asc" | "price_desc">(
     "newest"
   );
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   const [listings, setListings] = useState<Listing[]>([]);
   const [requests, setRequests] = useState<BuyerRequest[]>([]);
@@ -68,7 +74,8 @@ export function BrowsePage() {
           conditions,
           hostelId,
           showSold,
-          maxPrice,
+          minPrice: minPrice.trim() !== "" && Number(minPrice) >= 0 ? Number(minPrice) : undefined,
+          maxPrice: maxPrice.trim() !== "" && Number(maxPrice) >= 0 ? Number(maxPrice) : undefined,
           sort,
         }),
         getRequests({ status: "open" }),
@@ -85,7 +92,7 @@ export function BrowsePage() {
   useEffect(() => {
     loadData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [urlQuery, category, conditions, hostelId, showSold, maxPrice, sort]);
+  }, [urlQuery, category, conditions, hostelId, showSold, minPrice, maxPrice, sort]);
 
   const toggleCondition = (cond: ItemCondition) => {
     setConditions((prev) =>
@@ -98,7 +105,8 @@ export function BrowsePage() {
     setConditions([]);
     setHostelId("all");
     setShowSold(false);
-    setMaxPrice(3000);
+    setMinPrice("");
+    setMaxPrice("");
     setSort("newest");
     setSearchParams({}, { replace: true });
   };
@@ -106,50 +114,65 @@ export function BrowsePage() {
   const filtersPanel = (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-base font-bold text-[#f5f5f7]">
-          Filters
+        <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-maroon-deep">
+          Refine Feed
         </h2>
         <button
           type="button"
           onClick={clearFilters}
-          className="text-xs font-medium text-[#c4b5fd] hover:underline"
+          className="text-xs font-medium text-charcoal-muted hover:text-maroon hover:underline"
         >
           Clear all
         </button>
       </div>
 
-      {/* Price range */}
-      <div>
-        <div className="flex justify-between text-xs text-[#a1a1aa] mb-2">
-          <span>Max price</span>
-          <span className="font-semibold text-[#f5f5f7]">₹{maxPrice}</span>
+      {/* Price range (blank = no limit) */}
+      <div className="border-t border-sandstone-light/70 pt-5">
+        <p className="mb-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-charcoal-soft">
+          Price range (₹)
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          <input
+            type="number"
+            min={0}
+            max={1000000}
+            inputMode="numeric"
+            value={minPrice}
+            onChange={(e) => setMinPrice(e.target.value)}
+            placeholder="Min"
+            aria-label="Minimum price"
+            className="h-9 w-full rounded-lg border border-sandstone bg-ivory px-2.5 text-xs text-charcoal placeholder:text-charcoal-light focus:border-maroon focus:outline-none"
+          />
+          <input
+            type="number"
+            min={0}
+            max={1000000}
+            inputMode="numeric"
+            value={maxPrice}
+            onChange={(e) => setMaxPrice(e.target.value)}
+            placeholder="Max"
+            aria-label="Maximum price"
+            className="h-9 w-full rounded-lg border border-sandstone bg-ivory px-2.5 text-xs text-charcoal placeholder:text-charcoal-light focus:border-maroon focus:outline-none"
+          />
         </div>
-        <input
-          type="range"
-          min={200}
-          max={5000}
-          step={100}
-          value={maxPrice}
-          onChange={(e) => setMaxPrice(Number(e.target.value))}
-          aria-label="Maximum price"
-          className="w-full accent-[#7c3aed]"
-        />
       </div>
 
       {/* Condition */}
-      <div>
-        <p className="mb-2 text-xs font-semibold text-[#d4d4d8]">Condition</p>
+      <div className="border-t border-sandstone-light/70 pt-5">
+        <p className="mb-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-charcoal-soft">
+          Condition
+        </p>
         <div className="space-y-2">
           {CONDITIONS.map((cond) => (
             <label
               key={cond}
-              className="flex cursor-pointer items-center gap-2 text-xs text-[#a1a1aa] hover:text-white"
+              className="flex cursor-pointer items-center gap-2 text-xs text-charcoal-soft hover:text-maroon"
             >
               <input
                 type="checkbox"
                 checked={conditions.includes(cond)}
                 onChange={() => toggleCondition(cond)}
-                className="accent-[#7c3aed]"
+                className="h-4 w-4 accent-maroon"
               />
               {cond}
             </label>
@@ -158,10 +181,10 @@ export function BrowsePage() {
       </div>
 
       {/* Hostel */}
-      <div>
+      <div className="border-t border-sandstone-light/70 pt-5">
         <label
           htmlFor="hostel-filter"
-          className="mb-2 block text-xs font-semibold text-[#d4d4d8]"
+          className="mb-2 block font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-charcoal-soft"
         >
           Pickup hostel
         </label>
@@ -169,7 +192,7 @@ export function BrowsePage() {
           id="hostel-filter"
           value={hostelId}
           onChange={(e) => setHostelId(e.target.value)}
-          className="w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3 py-2 text-xs text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none"
+          className="w-full rounded-xl border border-sandstone bg-ivory px-3 py-2 text-xs text-charcoal focus:border-maroon focus:outline-none"
         >
           <option value="all">All hostels</option>
           {hostels.map((h) => (
@@ -181,13 +204,13 @@ export function BrowsePage() {
       </div>
 
       {/* Show sold toggle */}
-      <label className="flex cursor-pointer items-center justify-between text-xs text-[#d4d4d8]">
+      <label className="flex cursor-pointer items-center justify-between border-t border-sandstone-light/70 pt-5 text-xs text-charcoal-soft">
         <span>Include sold items</span>
         <input
           type="checkbox"
           checked={showSold}
           onChange={(e) => setShowSold(e.target.checked)}
-          className="accent-[#ff7a18]"
+          className="h-4 w-4 accent-maroon"
         />
       </label>
     </div>
@@ -197,24 +220,62 @@ export function BrowsePage() {
     <AppLayout title="Browse Items">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Top Header + Search */}
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-4 border-b border-sandstone-light pb-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#f5f5f7]">
+            <div className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-brass-dark">
+              Unified Campus Feed • IIT (BHU), Varanasi
+            </div>
+            <h1 className="mt-2 font-editorial text-4xl sm:text-5xl font-semibold text-maroon-deep">
               Browse campus listings
             </h1>
-            <p className="mt-1 text-sm text-[#a1a1aa]">
+            <p className="mt-1 text-sm text-charcoal-muted">
               {loading ? "Loading items..." : `${listings.length} items found`}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <div
+              role="group"
+              aria-label="View mode"
+              className="hidden sm:inline-flex items-center rounded-full border border-sandstone bg-ivory-pure p-1"
+            >
+              <button
+                type="button"
+                onClick={() => setViewMode("grid")}
+                aria-label="Grid view"
+                aria-pressed={viewMode === "grid"}
+                className={cn(
+                  "flex h-8 w-8 items-center justify-center rounded-full transition-colors",
+                  viewMode === "grid"
+                    ? "bg-maroon text-ivory"
+                    : "text-charcoal-muted hover:text-maroon"
+                )}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("list")}
+                aria-label="List view"
+                aria-pressed={viewMode === "list"}
+                className={cn(
+                  "flex h-8 w-8 items-center justify-center rounded-full transition-colors",
+                  viewMode === "list"
+                    ? "bg-maroon text-ivory"
+                    : "text-charcoal-muted hover:text-maroon"
+                )}
+              >
+                <List className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
             <select
               value={sort}
               onChange={(e) =>
                 setSort(e.target.value as "newest" | "price_asc" | "price_desc")
               }
               aria-label="Sort listings"
-              className="h-10 rounded-xl border border-white/12 bg-[#12121a] px-3 text-sm text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none"
+              className="h-10 rounded-full border border-sandstone bg-ivory-pure px-4 text-xs font-medium text-charcoal focus:border-maroon focus:outline-none"
             >
               <option value="newest">Newest</option>
               <option value="price_asc">Price: low to high</option>
@@ -224,7 +285,7 @@ export function BrowsePage() {
             <Button
               variant="ghost"
               size="sm"
-              className="lg:hidden h-10"
+              className="lg:hidden h-10 rounded-full"
               onClick={() => setMobileFiltersOpen(true)}
             >
               <SlidersHorizontal className="h-4 w-4" />
@@ -243,8 +304,8 @@ export function BrowsePage() {
               className={cn(
                 "shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
                 category === cat
-                  ? "border-[#7c3aed] bg-[#7c3aed]/20 text-white"
-                  : "border-white/10 bg-[#12121a] text-[#a1a1aa] hover:text-white"
+                  ? "border-maroon bg-maroon text-ivory"
+                  : "border-sandstone-light bg-ivory-pure text-charcoal-soft hover:border-maroon/50 hover:text-maroon"
               )}
             >
               {cat}
@@ -255,7 +316,7 @@ export function BrowsePage() {
         {/* Main Layout: Sidebar + Grid */}
         <div className="mt-6 grid gap-8 lg:grid-cols-12">
           <aside className="hidden lg:block lg:col-span-3">
-            <div className="sticky top-24 rounded-2xl border border-white/10 bg-[#12121a]/80 p-5 backdrop-blur-xl">
+            <div className="sticky top-24 rounded-2xl border border-sandstone-light bg-ivory-pure p-5 shadow-card">
               {filtersPanel}
             </div>
           </aside>
@@ -276,83 +337,218 @@ export function BrowsePage() {
               />
             ) : (
               <>
-                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                  {listings.slice(0, visibleCount).map((item) => {
+                <div
+                  className={cn(
+                    viewMode === "grid"
+                      ? "grid gap-5 sm:grid-cols-2 xl:grid-cols-3"
+                      : "flex flex-col gap-4"
+                  )}
+                >
+                  {listings.slice(0, visibleCount).map((item, idx) => {
                     const isSaved = savedIds.includes(item.id);
                     const isSold = item.status === "sold";
-                    return (
-                      <article
-                        key={item.id}
-                        className={cn(
-                          "group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#12121a]/85 backdrop-blur-xl transition-transform duration-200 hover:-translate-y-1 hover:border-white/20",
-                          isSold && "opacity-60"
-                        )}
-                      >
-                        <Link
-                          to={`/listing/${item.id}`}
-                          className="relative block h-40 overflow-hidden"
-                        >
-                          <CategoryIllustration
-                            category={item.category}
-                            imageUrl={item.thumbImages[0]}
-                            alt={item.title}
-                            size="md"
-                          />
-                          <div className="absolute top-3 left-3">
-                            <StatusBadge status={item.status} />
-                          </div>
-                        </Link>
+                    const conditionDot =
+                      item.condition === "New" || item.condition === "Like New"
+                        ? "bg-river"
+                        : item.condition === "Good"
+                        ? "bg-brass"
+                        : "bg-sandstone-deep";
 
-                        <button
-                          type="button"
-                          onClick={() => toggleSaved(item.id)}
-                          aria-label={isSaved ? "Remove from saved" : "Save item"}
-                          className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#0a0a0f]/75 text-[#d4d4d8] backdrop-blur-md hover:text-[#ff7a18]"
+                    if (viewMode === "list") {
+                      return (
+                        <motion.article
+                          key={item.id}
+                          initial={false}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{
+                            duration: 0.22,
+                            delay: Math.min(idx * 0.025, 0.16),
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className={cn(
+                            "group relative flex flex-col sm:flex-row overflow-hidden rounded-xl border border-sandstone-light bg-ivory-pure shadow-card transition-all duration-300 hover:border-brass/70 hover:shadow-card-hover",
+                            isSold && "opacity-65"
+                          )}
                         >
-                          <Heart
-                            className={cn(
-                              "h-4 w-4 transition-colors",
-                              isSaved && "fill-[#ff7a18] text-[#ff7a18]"
-                            )}
-                          />
-                        </button>
-
-                        <div className="flex flex-1 flex-col p-4">
-                          <Link to={`/listing/${item.id}`}>
-                            <h3 className="font-display text-base font-bold text-[#f5f5f7] line-clamp-2 min-h-[2.75rem] group-hover:text-[#c4b5fd] transition-colors">
-                              {item.title}
-                            </h3>
+                          <Link
+                            to={`/listing/${item.id}`}
+                            className="relative block h-44 sm:h-auto sm:w-52 shrink-0 overflow-hidden bg-ivory-warm"
+                          >
+                            <CategoryIllustration
+                              category={item.category}
+                              imageUrl={item.thumbImages[0]}
+                              alt={item.title}
+                              size="md"
+                            />
+                            <div className="absolute top-3 left-3">
+                              <StatusBadge status={item.status} />
+                            </div>
                           </Link>
-                          <div className="mt-2 flex items-baseline gap-2">
-                            <span className="font-display text-xl font-bold text-[#f5f5f7]">
-                              ₹{item.price}
-                            </span>
-                            {item.originalPrice && (
-                              <span className="text-xs text-[#71717a] line-through">
-                                ₹{item.originalPrice}
-                              </span>
-                            )}
-                            <span className="ml-auto rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] text-[#d4d4d8]">
-                              {item.condition}
-                            </span>
+
+                          <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                            <div>
+                              <div className="flex items-center justify-between gap-2 text-[10.5px] uppercase tracking-[0.14em] text-charcoal-muted">
+                                <span className="truncate font-medium text-brass-dark">
+                                  {item.category}
+                                </span>
+                                <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-charcoal-soft">
+                                  <span className={cn("h-1.5 w-1.5 rounded-full", conditionDot)} />
+                                  {item.condition}
+                                </span>
+                              </div>
+                              <Link to={`/listing/${item.id}`}>
+                                <h3 className="mt-1.5 font-editorial text-2xl font-semibold leading-snug text-charcoal group-hover:text-maroon transition-colors">
+                                  {item.title}
+                                </h3>
+                              </Link>
+                              <div className="mt-2 flex flex-wrap items-baseline gap-2.5">
+                                <span className="font-mono text-lg font-semibold tabular-nums text-maroon-deep">
+                                  ₹{item.price}
+                                </span>
+                                {item.originalPrice && (
+                                  <span className="font-mono text-xs tabular-nums text-charcoal-light line-through">
+                                    ₹{item.originalPrice}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-sandstone-light/70 pt-3">
+                              <div className="flex flex-wrap items-center gap-3 text-xs text-charcoal-muted">
+                                <span className="inline-flex items-center gap-1">
+                                  <MapPin className="h-3.5 w-3.5 text-brass-dark" />
+                                  {item.pickupPoint}
+                                </span>
+                                {item.sellerRatingCount > 0 && (
+                                  <span className="inline-flex items-center gap-0.5 text-brass-dark">
+                                    <Star className="h-3 w-3 fill-brass text-brass" />
+                                    {item.sellerRatingAvg?.toFixed(1)}
+                                  </span>
+                                )}
+                                <span className="font-mono text-[10.5px]">{item.postedLabel}</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => toggleSaved(item.id)}
+                                  aria-label={isSaved ? "Remove from saved" : "Save item"}
+                                  className={cn(
+                                    "flex h-8 w-8 items-center justify-center rounded-full border transition-colors",
+                                    isSaved
+                                      ? "border-maroon bg-maroon text-brass-pale"
+                                      : "border-sandstone-light bg-ivory text-charcoal-soft hover:border-maroon hover:text-maroon"
+                                  )}
+                                >
+                                  <Heart className={cn("h-3.5 w-3.5", isSaved && "fill-current")} />
+                                </button>
+                                <Link
+                                  to={`/listing/${item.id}`}
+                                  className="inline-flex items-center gap-1.5 rounded-lg bg-maroon px-4 py-2 text-xs font-semibold text-ivory hover:bg-maroon-deep transition-colors"
+                                >
+                                  <span>Details</span>
+                                  <ArrowRight className="h-3.5 w-3.5" />
+                                </Link>
+                              </div>
+                            </div>
                           </div>
-                          <div className="mt-auto pt-3 flex items-center justify-between text-[11px] text-[#a1a1aa] border-t border-white/[0.06] mt-3">
-                            <span className="inline-flex items-center gap-1 truncate">
-                              <MapPin className="h-3 w-3 shrink-0 text-[#ff7a18]" />
-                              {item.pickupPoint}
-                            </span>
-                            <span className="shrink-0 inline-flex items-center gap-2">
-                              {item.sellerRatingCount > 0 && (
-                                <span className="inline-flex items-center gap-0.5 text-[#ffb020]">
-                                  <Star className="h-3 w-3 fill-[#ffb020]" />
-                                  {item.sellerRatingAvg?.toFixed(1)}
+                        </motion.article>
+                      );
+                    }
+
+                    return (
+                      <TiltCard key={item.id} maxTilt={3.5} className="rounded-xl">
+                        <motion.article
+                          initial={false}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{
+                            duration: 0.25,
+                            delay: Math.min(idx * 0.03, 0.2),
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className={cn(
+                            "group relative flex h-full flex-col overflow-hidden rounded-xl border border-sandstone-light bg-ivory-pure shadow-card transition-all duration-300 hover:border-brass/70 hover:shadow-card-hover",
+                            isSold && "opacity-65"
+                          )}
+                        >
+                          <Link
+                            to={`/listing/${item.id}`}
+                            className="relative block h-44 overflow-hidden bg-ivory-warm"
+                          >
+                            <CategoryIllustration
+                              category={item.category}
+                              imageUrl={item.thumbImages[0]}
+                              alt={item.title}
+                              size="md"
+                            />
+                            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-charcoal/40 via-transparent to-transparent" />
+                            <div className="absolute top-3 left-3">
+                              <StatusBadge status={item.status} />
+                            </div>
+                          </Link>
+
+                          <button
+                            type="button"
+                            onClick={() => toggleSaved(item.id)}
+                            aria-label={isSaved ? "Remove from saved" : "Save item"}
+                            className={cn(
+                              "absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-colors",
+                              isSaved
+                                ? "bg-maroon text-brass-pale shadow-sm"
+                                : "bg-ivory-pure/90 text-charcoal-soft hover:bg-ivory-pure hover:text-maroon"
+                            )}
+                          >
+                            <Heart
+                              className={cn(
+                                "h-4 w-4 transition-colors",
+                                isSaved && "fill-current"
+                              )}
+                            />
+                          </button>
+
+                          <div className="flex flex-1 flex-col p-4">
+                            <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.14em] text-charcoal-muted">
+                              <span className="truncate font-medium text-brass-dark">
+                                {item.category}
+                              </span>
+                              <span className="inline-flex shrink-0 items-center gap-1 font-medium text-charcoal-soft">
+                                <span className={cn("h-1.5 w-1.5 rounded-full", conditionDot)} />
+                                {item.condition}
+                              </span>
+                            </div>
+
+                            <Link to={`/listing/${item.id}`}>
+                              <h3 className="mt-1.5 font-editorial text-[21px] font-semibold leading-[1.2] text-charcoal line-clamp-2 min-h-[2.6rem] group-hover:text-maroon transition-colors">
+                                {item.title}
+                              </h3>
+                            </Link>
+                            <div className="mt-2.5 flex items-baseline gap-2">
+                              <span className="font-mono text-lg font-semibold tabular-nums text-maroon-deep">
+                                ₹{item.price}
+                              </span>
+                              {item.originalPrice && (
+                                <span className="font-mono text-xs tabular-nums text-charcoal-light line-through">
+                                  ₹{item.originalPrice}
                                 </span>
                               )}
-                              <span>{item.postedLabel}</span>
-                            </span>
+                            </div>
+                            <div className="mt-3 pt-3 flex items-center justify-between text-[11px] text-charcoal-muted border-t border-sandstone-light/70">
+                              <span className="inline-flex items-center gap-1 truncate">
+                                <MapPin className="h-3 w-3 shrink-0 text-brass-dark" />
+                                {item.pickupPoint}
+                              </span>
+                              <span className="shrink-0 inline-flex items-center gap-2">
+                                {item.sellerRatingCount > 0 && (
+                                  <span className="inline-flex items-center gap-0.5 text-brass-dark">
+                                    <Star className="h-3 w-3 fill-brass text-brass" />
+                                    {item.sellerRatingAvg?.toFixed(1)}
+                                  </span>
+                                )}
+                                <span className="font-mono text-[10px]">{item.postedLabel}</span>
+                              </span>
+                            </div>
                           </div>
-                        </div>
-                      </article>
+                        </motion.article>
+                      </TiltCard>
                     );
                   })}
                 </div>
@@ -361,6 +557,7 @@ export function BrowsePage() {
                   <div className="mt-8 text-center">
                     <Button
                       variant="ghost"
+                      className="rounded-full"
                       onClick={() => setVisibleCount((c) => c + 6)}
                     >
                       Load more items
@@ -372,14 +569,14 @@ export function BrowsePage() {
 
             {/* Requested by students strip */}
             {requests.length > 0 && (
-              <div className="mt-12 rounded-2xl border border-white/10 bg-[#12121a]/70 p-5">
+              <div className="mt-12 rounded-2xl border border-sandstone-light bg-ivory-pure p-5 shadow-card">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="font-display text-lg font-bold text-[#f5f5f7]">
+                  <h2 className="font-editorial text-2xl font-semibold text-maroon-deep">
                     Requested by students
                   </h2>
                   <Link
                     to="/requests"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#ff9b54] hover:underline"
+                    className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.14em] text-maroon hover:underline"
                   >
                     View all
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -390,12 +587,12 @@ export function BrowsePage() {
                     <Link
                       key={req.id}
                       to="/requests"
-                      className="min-w-[230px] shrink-0 rounded-xl border border-white/[0.08] bg-[#0a0a0f]/75 p-3.5 hover:border-[#7c3aed]/40 transition-colors"
+                      className="min-w-[230px] shrink-0 rounded-xl border border-sandstone-light bg-ivory p-3.5 hover:border-brass transition-colors"
                     >
-                      <p className="text-xs font-semibold text-[#f5f5f7] truncate">
+                      <p className="text-xs font-semibold text-maroon-deep truncate">
                         {req.title}
                       </p>
-                      <p className="mt-1 text-[11px] text-[#a1a1aa]">
+                      <p className="mt-1 font-mono text-[11px] text-charcoal-muted">
                         Budget ₹{req.budget} · {req.hostelName}
                       </p>
                     </Link>
@@ -409,14 +606,23 @@ export function BrowsePage() {
 
       {/* Mobile Filters Sheet */}
       {mobileFiltersOpen && (
-        <div className="fixed inset-0 z-50 flex items-end bg-black/70 lg:hidden">
-          <div className="w-full rounded-t-3xl border-t border-white/15 bg-[#12121a] p-6">
-            <div className="mb-4 flex justify-end">
+        <div
+          className="fixed inset-0 z-50 flex items-end bg-maroon-darker/70 backdrop-blur-sm lg:hidden"
+          onClick={() => setMobileFiltersOpen(false)}
+        >
+          <div
+            className="w-full max-h-[85vh] overflow-y-auto rounded-t-3xl border-t border-sandstone bg-ivory-pure p-6 shadow-heritage"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-center justify-between border-b border-sandstone-light pb-3">
+              <span className="font-editorial text-2xl font-semibold text-maroon-deep">
+                Filters
+              </span>
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
                 aria-label="Close filters"
-                className="rounded-lg p-1.5 text-[#a1a1aa] hover:text-white"
+                className="rounded-full p-1.5 text-charcoal-muted hover:bg-ivory-warm hover:text-maroon"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -424,7 +630,7 @@ export function BrowsePage() {
             {filtersPanel}
             <Button
               variant="gradient"
-              className="mt-6 w-full"
+              className="mt-6 w-full rounded-full"
               onClick={() => setMobileFiltersOpen(false)}
             >
               Show results

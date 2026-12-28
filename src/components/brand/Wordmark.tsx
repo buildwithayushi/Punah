@@ -1,76 +1,58 @@
-import { useId } from "react";
-import { BRAND } from "@/config/brand";
 import { cn } from "@/lib/utils";
+import { PunahMark } from "./PunahMark";
 
 interface WordmarkProps {
   className?: string;
   size?: "sm" | "md" | "lg";
+  tone?: "light" | "dark";
+  showSubtitle?: boolean;
 }
 
-export function Wordmark({ className, size = "md" }: WordmarkProps) {
-  const gradId = useId();
-
-  const textSize = {
-    sm: "text-lg",
-    md: "text-xl sm:text-2xl",
-    lg: "text-3xl sm:text-4xl",
-  }[size];
-
-  const iconSize = {
-    sm: "h-6 w-6",
-    md: "h-7 w-7 sm:h-8 sm:w-8",
-    lg: "h-10 w-10 sm:h-11 sm:w-11",
-  }[size];
-
-  const gapClass = {
-    sm: "gap-2",
-    md: "gap-2.5",
-    lg: "gap-3",
-  }[size];
+export function Wordmark({
+  className,
+  size = "md",
+  tone = "dark",
+  showSubtitle = false,
+}: WordmarkProps) {
+  const iconSize = { sm: "h-7 w-7", md: "h-8 w-8", lg: "h-10 w-10" }[size];
+  const textSize = { sm: "text-xl", md: "text-2xl", lg: "text-3xl" }[size];
 
   return (
     <span
-      className={cn(
-        "inline-flex items-center font-display font-bold tracking-[-0.04em] select-none leading-none",
-        gapClass,
-        textSize,
-        className
-      )}
-      aria-label={BRAND.name}
+      className={cn("inline-flex items-center gap-2.5 text-left select-none leading-none", className)}
+      aria-label="Punah"
     >
-      {/* Minimal rounded-square icon with crisp location-pin mark */}
-      <svg
-        viewBox="0 0 32 32"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className={cn("shrink-0", iconSize)}
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient
-            id={gradId}
-            x1="0"
-            y1="0"
-            x2="32"
-            y2="32"
-            gradientUnits="userSpaceOnUse"
+      <PunahMark className={cn(iconSize, "shrink-0")} variant={tone === "light" ? "brass" : "dark"} />
+      <span className="leading-none">
+        <span className="flex items-baseline gap-1.5">
+          <span
+            className={cn(
+              "font-editorial font-semibold tracking-[0.06em]",
+              tone === "light" ? "text-ivory" : "text-maroon-deep",
+              textSize
+            )}
           >
-            <stop offset="0%" stopColor="#7C3AED" />
-            <stop offset="100%" stopColor="#FF7A18" />
-          </linearGradient>
-        </defs>
-        <rect width="32" height="32" rx="8" fill={`url(#${gradId})`} />
-        <path
-          d="M16 7.5C12.41 7.5 9.5 10.41 9.5 14C9.5 18.88 16 24.5 16 24.5C16 24.5 22.5 18.88 22.5 14C22.5 10.41 19.59 7.5 16 7.5Z"
-          fill="#0A0A0F"
-        />
-        <circle cx="16" cy="13.8" r="2.6" fill="#F5F5F7" />
-      </svg>
-
-      {/* Clean tight wordmark */}
-      <span className="inline-flex items-baseline">
-        <span className="text-gradient">{BRAND.prefix}</span>
-        <span className="text-[#F5F5F7]">{BRAND.suffix}</span>
+            PUNAH
+          </span>
+          <span
+            className={cn(
+              "font-devanagari text-xs sm:text-sm",
+              tone === "light" ? "text-brass-pale" : "text-brass-dark"
+            )}
+          >
+            पुनः
+          </span>
+        </span>
+        {showSubtitle && (
+          <span
+            className={cn(
+              "hidden sm:block mt-0.5 text-[9px] font-mono uppercase tracking-[0.22em]",
+              tone === "light" ? "text-ivory/60" : "text-charcoal-muted"
+            )}
+          >
+            IIT (BHU) Community
+          </span>
+        )}
       </span>
     </span>
   );

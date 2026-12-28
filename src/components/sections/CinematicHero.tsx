@@ -1,302 +1,195 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, CheckCircle2, ChevronDown, Plus, Radio, MessageSquareOff } from "lucide-react";
-import campusRefImg from "@/assets/campus-ref.jpg";
-import { BRAND } from "@/config/brand";
-import { Button } from "@/components/ui/button";
-import { MagneticButton } from "@/components/motion/MagneticButton";
-import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
+import { lazy, Suspense } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { ArrowDown, ArrowRight } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
+import { HeritageStamp } from "@/components/landing/HeritageStamp";
+import { VaranasiLiveClock } from "@/components/landing/CampusTelemetry";
+import { MagneticButton } from "@/components/landing/MagneticButton";
 
-gsap.registerPlugin(ScrollTrigger);
-
-const HeroScene3D = lazy(() => import("@/components/hero/HeroScene3D"));
+const HeroScene3D = lazy(() =>
+  import("@/components/hero/HeroScene3D").then((m) => ({
+    default: m.HeroScene3D,
+  }))
+);
 
 interface CinematicHeroProps {
   ready: boolean;
 }
 
-const HEADLINE_WORDS = ["Stop", "scrolling.", "Start", "finding."];
+const SCENE_CAT_TO_BROWSE: Record<string, string> = {
+  kitchen: "Hostel Gear",
+  electronics: "Electronics",
+  accessories: "Hostel Gear",
+  books: "Books",
+};
 
-const BADGES = [
-  { label: "Verified students only", icon: CheckCircle2, color: "#b6ff3b" },
-  { label: "Live availability", icon: Radio, color: "#ff7a18" },
-  {
-    label: "No more buried WhatsApp messages",
-    icon: MessageSquareOff,
-    color: "#a78bfa",
-  },
-];
+function HeroFallback() {
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-maroon-deep">
+      <img
+        src="/images/hero-fallback.jpg"
+        alt="Punah campus essentials"
+        className="h-full w-full object-cover opacity-80"
+      />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#1D0A11]/92 via-[#1D0A11]/45 to-transparent" />
+    </div>
+  );
+}
 
-export function CinematicHero({ ready }: CinematicHeroProps) {
-  const isMobile = useIsMobile(768);
+/**
+ * Deep maroon Punah hero with giant editorial serif headline ("Used once. / Useful again."),
+ * Devanagari accent (पुनः), and existing /browse and /sell actions.
+ */
+export function CinematicHero(_props: CinematicHeroProps) {
   const reduced = usePrefersReducedMotion();
-  const [heroActive, setHeroActive] = useState(true);
+  const { isLoggedIn } = useAuth();
+  const navigate = useNavigate();
 
-  const heroSectionRef = useRef<HTMLElement>(null);
-  const textLayerRef = useRef<HTMLDivElement>(null);
-  const canvasLayerRef = useRef<HTMLDivElement>(null);
-  const scrollIndicatorRef = useRef<HTMLDivElement>(null);
-  const scrollProgressRef = useRef(0);
+  const handleSellClick = () => {
+    if (isLoggedIn) {
+      navigate("/sell");
+    } else {
+      navigate("/login", { state: { from: "/sell" } });
+    }
+  };
 
-  // Split-text entrance animation once preloader finishes
-  useEffect(() => {
-    if (!ready || reduced) return;
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-      tl.fromTo(
-        ".hero-word",
-        { yPercent: 115, opacity: 0 },
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 0.78,
-          stagger: 0.085,
-        }
-      )
-        .fromTo(
-          ".hero-subtitle",
-          { y: 18, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.55 },
-          "-=0.4"
-        )
-        .fromTo(
-          ".hero-cta-group",
-          { y: 20, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.52 },
-          "-=0.35"
-        )
-        .fromTo(
-          ".hero-badge",
-          { y: 14, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.45, stagger: 0.07 },
-          "-=0.32"
-        )
-        .fromTo(
-          scrollIndicatorRef.current,
-          { opacity: 0, y: 8 },
-          { opacity: 1, y: 0, duration: 0.45 },
-          "-=0.2"
-        );
-    }, heroSectionRef);
-
-    return () => ctx.revert();
-  }, [ready, reduced]);
-
-  // GSAP ScrollTrigger scrub: pin hero, fade out both text & 3D canvas completely before Problem enters
-  useEffect(() => {
-    if (reduced || !heroSectionRef.current) return;
-
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: heroSectionRef.current,
-        start: "top top",
-        end: "+=105%",
-        pin: true,
-        scrub: 0.9,
-        anticipatePin: 1,
-        onUpdate: (self) => {
-          scrollProgressRef.current = self.progress;
-        },
-        onLeave: () => setHeroActive(false),
-        onEnterBack: () => setHeroActive(true),
-      });
-
-      if (textLayerRef.current) {
-        gsap.to(textLayerRef.current, {
-          y: -80,
-          autoAlpha: 0,
-          ease: "power1.in",
-          scrollTrigger: {
-            trigger: heroSectionRef.current,
-            start: "top top",
-            end: "+=62%",
-            scrub: 0.8,
-          },
-        });
-      }
-
-      if (canvasLayerRef.current) {
-        gsap.to(canvasLayerRef.current, {
-          autoAlpha: 0,
-          ease: "power2.in",
-          scrollTrigger: {
-            trigger: heroSectionRef.current,
-            start: "top top",
-            end: "+=88%",
-            scrub: 0.8,
-          },
-        });
-      }
-
-      if (scrollIndicatorRef.current) {
-        gsap.to(scrollIndicatorRef.current, {
-          autoAlpha: 0,
-          y: 16,
-          scrollTrigger: {
-            trigger: heroSectionRef.current,
-            start: "top top",
-            end: "+=22%",
-            scrub: true,
-          },
-        });
-      }
-    }, heroSectionRef);
-
-    return () => ctx.revert();
-  }, [reduced]);
+  const handleSelectSceneCategory = (cat: string) => {
+    const mapped = SCENE_CAT_TO_BROWSE[cat];
+    navigate(mapped ? `/browse?cat=${encodeURIComponent(mapped)}` : "/browse");
+  };
 
   return (
     <section
       id="hero"
-      ref={heroSectionRef}
-      style={{ isolation: "isolate", transform: "translateZ(0)" }}
-      className="relative flex h-[100svh] w-full items-center overflow-hidden bg-[#0a0a0f]"
+      className="maroon-stage relative min-h-[100svh] lg:h-[100svh] lg:max-h-[1040px] w-full overflow-hidden text-ivory"
     >
-      {/* Subtle atmospheric blend of the uploaded iconic campus photo */}
+      {/* Giant subtle background watermark */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#0a0a0f]"
+        className="pointer-events-none absolute inset-x-0 top-[14%] flex justify-center overflow-hidden select-none"
       >
-        <img
-          src={campusRefImg}
-          alt=""
-          className="h-full w-full object-cover object-right opacity-[0.12] scale-105"
-          style={{ filter: "blur(3px) grayscale(0.75) contrast(1.1)" }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 68% 62% at 72% 48%, rgba(124, 58, 237, 0.28), transparent 65%), radial-gradient(ellipse 46% 44% at 82% 72%, rgba(255, 122, 24, 0.2), transparent 65%), radial-gradient(ellipse 55% 55% at 15% 25%, rgba(124, 58, 237, 0.14), transparent 70%)",
-          }}
-        />
-        {/* Deep dark fade behind center-left copy for razor-sharp readability */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0f]/95 via-[#0a0a0f]/60 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0f] via-transparent to-[#0a0a0f]/55" />
+        <span className="font-editorial text-[26vw] font-medium leading-[0.82] tracking-[-0.05em] text-ivory/[0.04]">
+          PUNAH
+        </span>
       </div>
 
-      {/* Interactive 3D Scene (fades out & unmounts when off-screen) */}
-      <div
-        ref={canvasLayerRef}
-        className="absolute inset-0 z-[2] pointer-events-auto will-change-transform"
-      >
-        {heroActive && (
-          <Suspense fallback={null}>
-            <HeroScene3D
-              scrollProgressRef={scrollProgressRef}
-              isMobile={isMobile}
-              enableBloom={!isMobile && !reduced}
-            />
+      {/* 3D Stage */}
+      <div className="absolute inset-0 z-10">
+        {reduced ? (
+          <HeroFallback />
+        ) : (
+          <Suspense fallback={<HeroFallback />}>
+            <HeroScene3D onSelectCategory={handleSelectSceneCategory} />
           </Suspense>
         )}
       </div>
 
-      {/* Foreground Center-Left Hero Content */}
+      {/* Readability scrims */}
       <div
-        ref={textLayerRef}
-        className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 pt-16 pointer-events-none"
-      >
-        <div className="max-w-2xl">
-          {/* Headline with split-text word reveal from mask */}
-          <h1
-            className="font-display font-bold leading-[1.15] tracking-tight text-[#f5f5f7]"
-            style={{ fontSize: "clamp(2.6rem, 6.2vw, 5.2rem)" }}
-          >
-            {HEADLINE_WORDS.map((word, idx) => (
-              <span
-                key={word}
-                className="inline-block overflow-hidden align-bottom mr-[0.24em] pb-2"
-              >
-                <span
-                  className={`hero-word inline-block will-change-transform ${
-                    idx >= 2 ? "text-gradient" : ""
-                  }`}
-                  style={reduced ? undefined : { opacity: 0 }}
-                >
-                  {word}
-                </span>
-              </span>
-            ))}
-          </h1>
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-20 lg:hidden"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(29,10,17,0.38) 0%, rgba(29,10,17,0.78) 42%, rgba(29,10,17,0.88) 70%, rgba(29,10,17,0.52) 100%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden lg:block absolute inset-y-0 left-0 z-20 w-[54%]"
+        style={{
+          background:
+            "linear-gradient(90deg, rgba(29,10,17,0.94) 0%, rgba(29,10,17,0.74) 52%, rgba(29,10,17,0) 100%)",
+        }}
+      />
 
-          {/* One-line subtitle */}
-          <p
-            className="hero-subtitle mt-5 max-w-xl text-base sm:text-lg md:text-xl leading-relaxed text-[#c4c4cc]"
-            style={reduced ? undefined : { opacity: 0 }}
-          >
-            {BRAND.heroSubtext}
-          </p>
-
-          {/* Magnetic Buttons */}
-          <div
-            className="hero-cta-group mt-8 flex flex-wrap items-center gap-4 pointer-events-auto"
-            style={reduced ? undefined : { opacity: 0 }}
-          >
-            <MagneticButton>
-              <a href="#browse">
-                <Button
-                  variant="gradient"
-                  size="lg"
-                  className="px-7 rounded-full shadow-[0_0_28px_-4px_rgba(255,122,24,0.55)] hover:shadow-[0_0_40px_-2px_rgba(124,58,237,0.8)] transition-shadow"
-                >
-                  Browse items
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </a>
-            </MagneticButton>
-
-            <MagneticButton>
-              <a href="#requests">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="px-7 rounded-full border-white/20 bg-white/[0.03] backdrop-blur-md hover:border-white/40 hover:bg-white/[0.08]"
-                >
-                  <Plus className="h-4 w-4" />
-                  Post a request
-                </Button>
-              </a>
-            </MagneticButton>
+      {/* Foreground Copy (visible by default, never gated on opacity:0) */}
+      <div className="pointer-events-none relative z-30 mx-auto flex min-h-[100svh] lg:h-full max-w-[1440px] flex-col justify-between px-5 pt-24 pb-7 sm:px-10 xl:px-20 sm:pt-28">
+        <div className="flex items-center justify-between gap-4">
+          <div className="font-mono text-[10px] uppercase tracking-[0.26em] text-brass-pale/90">
+            01 / IIT (BHU) Varanasi — Est. 1919 Heritage
           </div>
-
-          {/* Floating Status Badges */}
-          <div className="mt-8 flex flex-wrap items-center gap-2.5 pointer-events-auto">
-            {BADGES.map((badge, idx) => {
-              const Icon = badge.icon;
-              return (
-                <div
-                  key={badge.label}
-                  className={`hero-badge inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#12121a]/75 px-3.5 py-1.5 text-xs font-medium text-[#e4e4e7] backdrop-blur-md ${
-                    reduced ? "" : "animate-float-slow"
-                  }`}
-                  style={{
-                    animationDelay: `${idx * 0.6}s`,
-                    opacity: reduced ? 1 : 0,
-                  }}
-                >
-                  <Icon className="h-3.5 w-3.5" style={{ color: badge.color }} />
-                  {badge.label}
-                </div>
-              );
-            })}
+          <div className="hidden md:block font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/50">
+            @itbhu.ac.in • Unified Campus Feed
           </div>
         </div>
-      </div>
 
-      {/* Animated Scroll Indicator */}
-      <div
-        ref={scrollIndicatorRef}
-        style={reduced ? undefined : { opacity: 0 }}
-        className="pointer-events-none absolute bottom-7 left-1/2 z-10 -translate-x-1/2 flex flex-col items-center gap-1.5 text-[#a1a1aa]"
-      >
-        <span className="text-[10px] font-semibold uppercase tracking-[0.35em]">
-          Scroll
-        </span>
-        <div className="h-7 w-px bg-gradient-to-b from-white/55 to-transparent" />
-        <ChevronDown className="h-3.5 w-3.5 -mt-1.5 text-[#ff7a18] animate-bounce" />
+        <div className="pointer-events-auto max-w-xl my-auto py-8">
+          <div className="font-devanagari text-lg text-brass-pale/90 mb-3">
+            पुनः — वस्तूनां पुनः उपयोगः
+          </div>
+
+          <h1 className="font-editorial text-[42px] sm:text-6xl xl:text-[68px] font-medium leading-[0.96] tracking-[-0.03em] text-ivory">
+            <span className="block overflow-hidden">
+              <motion.span
+                initial={false}
+                animate={reduced ? undefined : { y: [14, 0] }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                className="block"
+              >
+                Your Campus.
+              </motion.span>
+            </span>
+            <span className="block overflow-hidden">
+              <motion.span
+                initial={false}
+                animate={reduced ? undefined : { y: [15, 0] }}
+                transition={{ duration: 0.58, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+                className="block"
+              >
+                Your Things.
+              </motion.span>
+            </span>
+            <span className="block overflow-hidden">
+              <motion.span
+                initial={false}
+                animate={reduced ? undefined : { y: [16, 0] }}
+                transition={{ duration: 0.62, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                className="block italic text-brass-pale"
+              >
+                Their Next Chapter.
+              </motion.span>
+            </span>
+          </h1>
+
+          <p className="mt-6 max-w-md text-sm sm:text-[15px] leading-relaxed text-ivory/80">
+            One calm, verified marketplace for IIT (BHU) hostels. Buy, sell, and hold everyday
+            essentials for 24 hours — zero noisy WhatsApp scroll.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <Link
+              to="/browse"
+              data-cursor="EXPLORE"
+              className="group inline-flex items-center gap-2.5 rounded-full bg-brass px-7 py-3.5 text-sm font-semibold text-maroon-deep shadow-brass transition-colors hover:bg-brass-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory"
+            >
+              <span>Browse items</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+
+            <MagneticButton
+              type="button"
+              onClick={handleSellClick}
+              cursorLabel="SELL"
+              className="inline-flex items-center gap-2 rounded-full border border-ivory/35 bg-maroon-darker/45 px-6 py-3.5 text-sm font-medium text-ivory backdrop-blur-sm transition-colors hover:border-brass-pale hover:bg-ivory/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
+            >
+              <span>Sell an item</span>
+            </MagneticButton>
+          </div>
+        </div>
+
+        <div className="pointer-events-auto flex flex-wrap items-end justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <HeritageStamp className="hidden sm:flex h-20 w-20" variant="light" />
+            <VaranasiLiveClock variant="dark" />
+          </div>
+          <div className="hidden lg:flex items-center gap-2 rounded-full border border-brass/30 bg-maroon-darker/70 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/90 backdrop-blur-md">
+            <span>Scroll to Glide</span>
+            <ArrowDown className="h-3.5 w-3.5 text-brass-light animate-bounce" />
+          </div>
+          <div className="w-0 sm:w-44" />
+        </div>
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 // Types + the static category list for listings.
 // There is NO mock data here any more: real listings, sellers and images all
-// come from Supabase through src/services/listingsService.ts.
+// come from the Cloudflare Worker D1 API through src/services/listingsService.ts.
 
 export type ListingStatus = "available" | "reserved" | "sold" | "paused";
 export type ItemCondition = "New" | "Like New" | "Good" | "Fair";
@@ -50,6 +50,9 @@ export interface Listing {
   status: ListingStatus;
   /** Buyer-facing status: an expired hold counts as available again. */
   effectiveStatus: string;
+  /** True when the signed-in viewer is the buyer this was sold to and the
+   *  seller is waiting for them to confirm they received it. */
+  buyerConfirmPending: boolean;
   reservedUntil?: string;
   pickupPoint: string;
   /** Public URLs of the ~400px thumbnails (used in feeds). */
@@ -62,4 +65,6 @@ export interface Listing {
   /** Aggregate of the reviews this seller has received (null when none yet). */
   sellerRatingAvg: number | null;
   sellerRatingCount: number;
+  /** Percentage (0–100) of reservations the seller responded to (null when none yet). */
+  sellerResponseRate?: number | null;
 }

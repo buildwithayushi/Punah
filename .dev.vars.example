@@ -1,0 +1,27 @@
+# Local Wrangler development variables (copy to .dev.vars; never commit .dev.vars)
+# Set to "true" only during local testing if you want to allow non-@itbhu.ac.in
+# accounts listed in the email_allowlist table. MUST remain "false" in production.
+DEV_ALLOW_ANY_GOOGLE=false
+
+# Local testing only: comma-separated verified Google emails allowed on localhost
+# without the @itbhu.ac.in / hd check. Ignored on all non-localhost hosts.
+ALLOWED_TEST_EMAILS=
+
+# Comma-separated emails granted admin access (checked server-side on every admin call).
+ADMIN_EMAILS=
+
+# Resend email alerts when a new report is filed (set via `wrangler secret put` in prod).
+RESEND_API_KEY=
+RESEND_FROM_EMAIL=SpotDeal Alerts <onboarding@resend.dev>
+
+# Base URL for serving R2 listing images.
+# In production set this to your public R2 custom domain (e.g. https://images.example.com).
+# Leave empty or use /api/images in local dev.
+IMAGE_BASE_URL=/api/images
+
+# Google OAuth 2.0 Web Client credentials (set GOOGLE_CLIENT_SECRET via `wrangler secret put` in prod)
+GOOGLE_CLIENT_ID=REPLACE_WITH_GOOGLE_CLIENT_ID
+GOOGLE_CLIENT_SECRET=REPLACE_WITH_GOOGLE_CLIENT_SECRET
+
+# Optional override; defaults to <request-origin>/api/auth/google/callback
+GOOGLE_REDIRECT_URI=http://localhost:5173/api/auth/google/callback

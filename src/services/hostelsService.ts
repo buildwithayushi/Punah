@@ -1,11 +1,11 @@
 // ---------------------------------------------------------------------------
-// Hostels come from the public.hostels table (the full IIT BHU list).
+// Hostels come from the Cloudflare Worker D1 API (GET /api/auth/hostels).
 //
 // The list changes very rarely, so we fetch it once and keep it in memory for
 // the rest of the session (a "cached query"). Call clearHostelsCache() if you
 // ever need to force a re-fetch (e.g. after an admin edit).
 // ---------------------------------------------------------------------------
-import { supabase } from "@/lib/supabase";
+import { apiFetch } from "@/lib/api";
 
 export type HostelType = "girls" | "boys" | "other";
 
@@ -21,29 +21,28 @@ export interface Hostel {
 let cache: Hostel[] | null = null;
 let inflight: Promise<Hostel[]> | null = null;
 
-/** Rows from public.hostels (active only), ordered for display. Cached. */
+/** Rows from D1 hostels (active only), ordered for display. Cached. */
 export async function getHostels(): Promise<Hostel[]> {
   if (cache) return cache;
   if (inflight) return inflight;
 
   inflight = (async () => {
-    if (!supabase) return [];
-    const { data, error } = await supabase
-      .from("hostels")
-      .select("id, name, type, display_order, needs_review")
-      .eq("is_active", true)
-      .order("display_order", { ascending: true });
-    if (error) throw error;
-    const rows: Hostel[] = (data ?? []).map((row) => ({
-      id: row.id as string,
-      name: row.name as string,
-      type: row.type as HostelType,
-      displayOrder: row.display_order as number,
-      needsReview: Boolean(row.needs_review),
-    }));
-    cache = rows;
-    inflight = null;
-    return rows;
+    try {
+      const res = await apiFetch<{ hostels: Hostel[] }>("/api/auth/hostels", {
+        method: "GET",
+      });
+      const rows: Hostel[] = (res.hostels ?? []).map((row) => ({
+        id: row.id,
+        name: row.name,
+        type: row.type,
+        displayOrder: row.displayOrder,
+        needsReview: Boolean(row.needsReview),
+      }));
+      cache = rows;
+      return rows;
+    } finally {
+      inflight = null;
+    }
   })();
 
   return inflight;

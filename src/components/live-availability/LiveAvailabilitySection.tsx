@@ -1,120 +1,53 @@
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { TiltCard } from "@/components/motion/TiltCard";
+import { useCallback, useRef } from "react";
+import { VoxelPanel } from "@/components/ui/VoxelPanel";
 import { useInView } from "@/hooks/useSectionHooks";
-import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
+import { usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
 import { AvailabilityDemoCard } from "./AvailabilityDemoCard";
 import { RequestMatchDemoCard } from "./RequestMatchDemoCard";
 
-gsap.registerPlugin(ScrollTrigger);
-
-const HEADING_WORDS = ["Know", "what's", "available.", "Instantly."];
-
 export function LiveAvailabilitySection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const headingRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(sectionRef, { threshold: 0.15 });
-  const isMobile = useIsMobile(768);
+  const isInView = useInView(sectionRef, { threshold: 0.1 });
   const reduced = usePrefersReducedMotion();
 
-  const disableTilt = isMobile || reduced;
-
-  // Headings stay visible by default in CSS; JS applies the start state right before animating
-  useEffect(() => {
-    if (reduced || !headingRef.current) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".la-reveal",
-        { autoAlpha: 0, y: 24 },
-        {
-          autoAlpha: 1,
-          y: 0,
-          duration: 0.6,
-          stagger: 0.08,
-          ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: headingRef.current,
-            start: "top 88%",
-            once: true,
-          },
-        }
-      );
-    }, headingRef);
-
-    return () => ctx.revert();
-  }, [reduced]);
+  const handleStatusChange = useCallback(() => {}, []);
+  const handleStageChange = useCallback(() => {}, []);
 
   return (
     <section
       id="live-availability"
       ref={sectionRef}
-      className="relative overflow-hidden bg-[#0a0a0f] pt-16 sm:pt-20 pb-20 sm:pb-24 px-4 sm:px-6 lg:px-8"
+      className="sandstone-surface relative overflow-hidden border-b border-sandstone py-20 sm:py-28 px-4 sm:px-6 lg:px-8"
     >
-      {/* Soft drifting violet & orange background glow blobs (HTML/CSS only) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <div
-          className={`absolute -top-24 left-[12%] h-[380px] w-[380px] rounded-full bg-[#7c3aed]/20 blur-[120px] ${
-            reduced ? "" : "animate-float-slow"
-          }`}
-        />
-        <div
-          className={`absolute bottom-0 right-[10%] h-[340px] w-[340px] rounded-full bg-[#ff7a18]/16 blur-[120px] ${
-            reduced ? "" : "animate-pulse-slow"
-          }`}
-        />
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-6xl">
-        {/* Heading + subtitle (visible by default, revealed cleanly via GSAP) */}
-        <div ref={headingRef} className="mx-auto max-w-3xl text-center">
-          <h2
-            className="la-reveal font-display font-bold leading-[1.18] tracking-tight text-[#f5f5f7] pb-2"
-            style={{ fontSize: "clamp(2rem, 4.5vw, 3.65rem)" }}
-          >
-            {HEADING_WORDS.map((word, idx) => (
-              <span
-                key={word}
-                className={`inline-block mr-[0.22em] ${
-                  idx === 3 ? "text-gradient" : ""
-                }`}
-              >
-                {word}
-              </span>
-            ))}
+      <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-3xl text-center">
+          <div className="font-mono text-[10.5px] uppercase tracking-[0.24em] text-brass-dark">
+            04 / How It Works · Interactive Preview
+          </div>
+          <h2 className="mt-3 font-editorial text-5xl sm:text-6xl font-medium leading-[1.06] tracking-[-0.02em] text-maroon-deep">
+            Know what&apos;s available.{" "}
+            <span className="italic text-maroon-soft">Instantly.</span>
           </h2>
-
-          <p className="la-reveal mt-3 text-base sm:text-lg text-[#a1a1aa]">
-            Every listing has a live status. Every request finds its match.
+          <p className="mt-4 text-base sm:text-[17px] text-charcoal-soft max-w-2xl mx-auto">
+            Pending holds expire in 24h (accepted holds stay 48h). Up to 3 active reservations per buyer, 3 per item, 3 per seller, and 3 per day (IST).
           </p>
         </div>
 
-        {/* Two Side-by-Side Glass Cards (stacked on mobile) */}
-        <div className="mt-14 grid gap-6 lg:grid-cols-2 lg:gap-8">
-          <div className="gradient-border p-[1px] rounded-2xl">
-            <TiltCard
-              maxTilt={disableTilt ? 0 : 4}
-              glowColor="rgba(34, 197, 94, 0.16)"
-              className="h-full border-0 bg-[#12121a]/85"
-            >
-              <AvailabilityDemoCard isInView={isInView} reduced={reduced} />
-            </TiltCard>
-          </div>
+        <div className="mt-12">
+          <VoxelPanel
+            cornerSlot="Interactive Preview · Local Browser Demo Only"
+            className="p-4 sm:p-6 bg-ivory"
+          >
+            <div className="grid gap-6 lg:grid-cols-2 min-w-0">
+              <div className="h-full min-w-0 overflow-hidden rounded-xl border border-sandstone-light bg-ivory-pure shadow-card">
+                <AvailabilityDemoCard isInView={isInView} reduced={reduced} onStatusChange={handleStatusChange} />
+              </div>
 
-          <div className="gradient-border p-[1px] rounded-2xl">
-            <TiltCard
-              maxTilt={disableTilt ? 0 : 4}
-              glowColor="rgba(124, 58, 237, 0.2)"
-              className="h-full border-0 bg-[#12121a]/85"
-            >
-              <RequestMatchDemoCard reduced={reduced} />
-            </TiltCard>
-          </div>
+              <div className="h-full min-w-0 overflow-hidden rounded-xl border border-sandstone-light bg-ivory-pure shadow-card">
+                <RequestMatchDemoCard reduced={reduced} onStageChange={handleStageChange} />
+              </div>
+            </div>
+          </VoxelPanel>
         </div>
       </div>
     </section>

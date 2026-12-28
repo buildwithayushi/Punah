@@ -27,48 +27,48 @@ const STYLE_MAP: Record<
 > = {
   Books: {
     icon: BookOpen,
-    gradient: "from-[#24163d] via-[#151226] to-[#1a1026]",
-    accent: "#a78bfa",
+    gradient: "from-[#4A1726] via-[#35131F] to-[#250D16]",
+    accent: "#E4CD9E",
   },
   Calculators: {
     icon: Calculator,
-    gradient: "from-[#122620] via-[#11191d] to-[#19162a]",
-    accent: "#b6ff3b",
+    gradient: "from-[#3A5A57] via-[#2D4745] to-[#1F3331]",
+    accent: "#E4CD9E",
   },
   Cycles: {
     icon: Bike,
-    gradient: "from-[#2a1914] via-[#17131e] to-[#1a1226]",
-    accent: "#ff9b54",
+    gradient: "from-[#551B2B] via-[#3D1622] to-[#250D16]",
+    accent: "#CFA869",
   },
   "Hostel Gear": {
     icon: Coffee,
-    gradient: "from-[#2b1f12] via-[#19141d] to-[#151320]",
-    accent: "#ffb020",
+    gradient: "from-[#5A3F23] via-[#3F2A18] to-[#2A1B10]",
+    accent: "#E4CD9E",
   },
   Electronics: {
     icon: Cpu,
-    gradient: "from-[#132234] via-[#121626] to-[#1b122a]",
-    accent: "#60a5fa",
+    gradient: "from-[#35131F] via-[#28121B] to-[#1D0A11]",
+    accent: "#CFA869",
   },
   Stationery: {
     icon: PencilRuler,
-    gradient: "from-[#261830] via-[#181422] to-[#231618]",
-    accent: "#f472b6",
+    gradient: "from-[#6E283B] via-[#4A1927] to-[#2C0E18]",
+    accent: "#E4CD9E",
   },
   Clothes: {
     icon: Shirt,
-    gradient: "from-[#1a2433] via-[#151624] to-[#22192b]",
-    accent: "#93c5fd",
+    gradient: "from-[#466B68] via-[#314D4B] to-[#213533]",
+    accent: "#FAF5EC",
   },
   Furniture: {
     icon: Armchair,
-    gradient: "from-[#261d14] via-[#191520] to-[#141724]",
-    accent: "#fdba74",
+    gradient: "from-[#63492B] via-[#42301C] to-[#2B1F12]",
+    accent: "#E4CD9E",
   },
   Others: {
     icon: Package,
-    gradient: "from-[#1e1b2d] via-[#14141f] to-[#1c1a28]",
-    accent: "#c4b5fd",
+    gradient: "from-[#4A1F2B] via-[#35131F] to-[#1D0A11]",
+    accent: "#CFA869",
   },
 };
 

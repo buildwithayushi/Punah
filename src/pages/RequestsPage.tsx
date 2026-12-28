@@ -109,12 +109,15 @@ export function RequestsPage() {
   return (
     <AppLayout title="Buyer Requests">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-4 border-b border-sandstone-light pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#f5f5f7]">
+            <div className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-brass-dark">
+              Buyer Requests • Keyword Matching
+            </div>
+            <h1 className="mt-2 font-editorial text-4xl sm:text-5xl font-semibold text-maroon-deep">
               Can&apos;t find it? Ask campus.
             </h1>
-            <p className="mt-1 text-sm text-[#a1a1aa]">
+            <p className="mt-1 text-sm text-charcoal-muted">
               Post what you need and get pinged when a student lists it.
             </p>
           </div>
@@ -129,14 +132,14 @@ export function RequestsPage() {
         </div>
 
         {feedback && (
-          <div className="mt-5 rounded-xl border border-[#22c55e]/35 bg-[#22c55e]/10 px-4 py-2.5 text-xs text-[#bbf7d0]">
+          <div className="mt-5 rounded-xl border border-river/35 bg-river-tint px-4 py-2.5 text-xs text-river-deep">
             {feedback}
           </div>
         )}
 
         {/* Tabs & Controls */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-full border border-white/10 bg-[#12121a] p-1">
+          <div className="inline-flex rounded-full border border-sandstone bg-ivory-pure p-1">
             {[
               { id: "all", label: "All requests" },
               { id: "mine", label: "My requests" },
@@ -148,8 +151,8 @@ export function RequestsPage() {
                 className={cn(
                   "rounded-full px-4 py-1.5 text-xs font-semibold transition-colors",
                   tab === t.id
-                    ? "bg-white/10 text-white"
-                    : "text-[#a1a1aa] hover:text-white"
+                    ? "bg-maroon text-ivory"
+                    : "text-charcoal-soft hover:text-maroon"
                 )}
               >
                 {t.label}
@@ -162,7 +165,7 @@ export function RequestsPage() {
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               aria-label="Filter requests by category"
-              className="h-9 rounded-xl border border-white/12 bg-[#12121a] px-3 text-xs text-[#f5f5f7]"
+              className="h-9 rounded-full border border-sandstone bg-ivory-pure px-3.5 text-xs font-medium text-charcoal focus:border-maroon focus:outline-none"
             >
               <option value="All">All categories</option>
               {CATEGORIES.map((c) => (
@@ -177,7 +180,7 @@ export function RequestsPage() {
                 setSort(e.target.value as "newest" | "budget_desc" | "expiring")
               }
               aria-label="Sort requests"
-              className="h-9 rounded-xl border border-white/12 bg-[#12121a] px-3 text-xs text-[#f5f5f7]"
+              className="h-9 rounded-full border border-sandstone bg-ivory-pure px-3.5 text-xs font-medium text-charcoal focus:border-maroon focus:outline-none"
             >
               <option value="newest">Newest</option>
               <option value="budget_desc">Highest budget</option>
@@ -201,66 +204,67 @@ export function RequestsPage() {
               {requests.map((req) => (
                 <article
                   key={req.id}
-                  className="rounded-2xl border border-white/10 bg-[#12121a]/85 p-5 backdrop-blur-xl flex flex-col justify-between"
+                  className="rounded-2xl border border-sandstone-light bg-ivory-pure p-5 shadow-card flex flex-col justify-between hover:border-brass transition-colors"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[10px] font-medium text-[#d4d4d8]">
+                      <span className="rounded-full border border-sandstone-light bg-ivory-warm px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-maroon-deep">
                         {req.category}
                       </span>
                       <span
                         className={cn(
-                          "rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase",
+                          "rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em]",
                           req.status === "matched"
-                            ? "border-[#22c55e]/35 bg-[#22c55e]/12 text-[#4ade80]"
-                            : "border-[#7c3aed]/35 bg-[#7c3aed]/15 text-[#c4b5fd]"
+                            ? "border-river/35 bg-river-tint text-river-deep"
+                            : "border-brass/45 bg-brass/15 text-brass-dark"
                         )}
                       >
                         {req.status}
                       </span>
                     </div>
 
-                    <h2 className="mt-3 font-display text-lg font-bold text-[#f5f5f7]">
+                    <h2 className="mt-3 font-editorial text-2xl font-semibold text-maroon-deep">
                       {req.title}
                     </h2>
-                    <p className="mt-1.5 text-xs sm:text-sm text-[#a1a1aa]">
+                    <p className="mt-1.5 text-xs sm:text-sm text-charcoal-soft">
                       {req.description}
                     </p>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-[#d4d4d8]">
-                      <span className="rounded-lg bg-[#ff7a18]/15 px-2.5 py-1 font-semibold text-[#ff9b54]">
+                    <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">
+                      <span className="rounded-full border border-brass/40 bg-brass/15 px-3 py-1 font-mono font-semibold text-maroon-deep">
                         Budget: ₹{req.budget}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[#a1a1aa]">
-                        <MapPin className="h-3.5 w-3.5 text-[#ff7a18]" />
+                      <span className="inline-flex items-center gap-1 text-charcoal-muted">
+                        <MapPin className="h-3.5 w-3.5 text-brass-dark" />
                         {req.requesterName} · {req.hostelName}
                       </span>
                     </div>
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-white/[0.06] pt-3.5">
-                    <span className="inline-flex items-center gap-1 text-[11px] text-[#a1a1aa]">
-                      <Clock className="h-3.5 w-3.5" />
+                  <div className="mt-5 flex items-center justify-between border-t border-sandstone-light/80 pt-3.5">
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-charcoal-muted">
+                      <Clock className="h-3.5 w-3.5 text-brass-dark" />
                       {req.daysLeft}d left
                     </span>
 
                     {req.status === "open" ? (
                       req.isMine ? (
-                        <span className="text-xs font-medium text-[#71717a]">
+                        <span className="text-xs font-medium text-charcoal-light">
                           Your request
                         </span>
                       ) : user ? (
                         <Button
                           variant="ghost"
                           size="sm"
+                          className="rounded-full"
                           onClick={() => openMatchPicker(req)}
                         >
-                          <Sparkles className="h-3.5 w-3.5 text-[#ff7a18]" />
+                          <Sparkles className="h-3.5 w-3.5 text-brass-dark" />
                           I have this
                         </Button>
                       ) : null
                     ) : (
-                      <span className="text-xs font-medium text-[#4ade80]">
+                      <span className="text-xs font-semibold text-river-deep">
                         Matched with listing
                       </span>
                     )}
@@ -274,17 +278,23 @@ export function RequestsPage() {
 
       {/* Slide-over Post Request Drawer */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/70">
-          <div className="h-full w-full max-w-md border-l border-white/12 bg-[#12121a] p-6 overflow-y-auto">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="font-display text-xl font-bold text-[#f5f5f7]">
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-maroon-darker/70 backdrop-blur-sm"
+          onClick={() => setDrawerOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="h-full w-full max-w-md border-l border-sandstone bg-ivory-pure p-6 shadow-heritage overflow-y-auto"
+          >
+            <div className="flex items-center justify-between mb-6 border-b border-sandstone-light pb-4">
+              <h2 className="font-editorial text-3xl font-semibold text-maroon-deep">
                 Post a request
               </h2>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Close request drawer"
-                className="rounded-lg p-1.5 text-[#a1a1aa] hover:text-white"
+                className="rounded-full p-1.5 text-charcoal-muted hover:bg-ivory-warm hover:text-maroon"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -292,7 +302,7 @@ export function RequestsPage() {
 
             <form onSubmit={handleCreate} className="space-y-4">
               <div>
-                <label htmlFor="req-item-input" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
+                <label htmlFor="req-item-input" className="mb-1 block text-xs font-semibold text-charcoal-soft">
                   Item needed
                 </label>
                 <input
@@ -301,12 +311,12 @@ export function RequestsPage() {
                   value={item}
                   onChange={(e) => setItem(e.target.value)}
                   placeholder="e.g. Casio fx-991EX calculator"
-                  className="h-11 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3.5 text-sm text-[#f5f5f7]"
+                  className="h-11 w-full rounded-xl border border-sandstone bg-ivory px-3.5 text-sm text-charcoal placeholder:text-charcoal-light focus:border-maroon focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="req-desc-input" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
+                <label htmlFor="req-desc-input" className="mb-1 block text-xs font-semibold text-charcoal-soft">
                   Details
                 </label>
                 <textarea
@@ -315,20 +325,20 @@ export function RequestsPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Condition preference, deadline, pickup area..."
-                  className="w-full rounded-xl border border-white/12 bg-[#0a0a0f] p-3 text-sm text-[#f5f5f7]"
+                  className="w-full rounded-xl border border-sandstone bg-ivory p-3 text-sm text-charcoal placeholder:text-charcoal-light focus:border-maroon focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="req-cat-input" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
+                  <label htmlFor="req-cat-input" className="mb-1 block text-xs font-semibold text-charcoal-soft">
                     Category
                   </label>
                   <select
                     id="req-cat-input"
                     value={reqCat}
                     onChange={(e) => setReqCat(e.target.value as Category)}
-                    className="h-11 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3 text-sm text-[#f5f5f7]"
+                    className="h-11 w-full rounded-xl border border-sandstone bg-ivory px-3 text-sm text-charcoal focus:border-maroon focus:outline-none"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -338,7 +348,7 @@ export function RequestsPage() {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="req-budget-input" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
+                  <label htmlFor="req-budget-input" className="mb-1 block text-xs font-semibold text-charcoal-soft">
                     Max budget (₹)
                   </label>
                   <input
@@ -347,13 +357,13 @@ export function RequestsPage() {
                     min={50}
                     value={budget}
                     onChange={(e) => setBudget(e.target.value)}
-                    className="h-11 w-full rounded-xl border border-white/12 bg-[#0a0a0f] px-3 text-sm text-[#f5f5f7]"
+                    className="h-11 w-full rounded-xl border border-sandstone bg-ivory px-3 text-sm font-mono text-charcoal focus:border-maroon focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <p className="mb-2 text-xs font-medium text-[#d4d4d8]">
+                <p className="mb-2 text-xs font-semibold text-charcoal-soft">
                   Request expires in
                 </p>
                 <div className="grid grid-cols-3 gap-2">
@@ -363,10 +373,10 @@ export function RequestsPage() {
                       type="button"
                       onClick={() => setDaysTotal(d)}
                       className={cn(
-                        "rounded-xl border py-2 text-xs font-semibold",
+                        "rounded-full border py-2 text-xs font-semibold transition-colors",
                         daysTotal === d
-                          ? "border-[#7c3aed] bg-[#7c3aed]/20 text-white"
-                          : "border-white/10 bg-[#0a0a0f] text-[#a1a1aa]"
+                          ? "border-maroon bg-maroon text-ivory"
+                          : "border-sandstone-light bg-ivory text-charcoal-soft hover:border-brass"
                       )}
                     >
                       {d} days
@@ -375,7 +385,7 @@ export function RequestsPage() {
                 </div>
               </div>
 
-              <Button type="submit" variant="gradient" size="lg" className="w-full mt-2">
+              <Button type="submit" variant="gradient" size="lg" className="w-full rounded-full mt-2">
                 Post request
               </Button>
             </form>
@@ -385,34 +395,40 @@ export function RequestsPage() {
 
       {/* "I have this" listing picker */}
       {matchTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-white/12 bg-[#12121a] p-6">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-maroon-darker/75 p-4 backdrop-blur-sm"
+          onClick={() => setMatchTarget(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl border border-sandstone bg-ivory-pure p-6 shadow-heritage"
+          >
             <div className="mb-1 flex items-center justify-between">
-              <h2 className="font-display text-lg font-bold text-[#f5f5f7]">
+              <h2 className="font-editorial text-2xl font-semibold text-maroon-deep">
                 Offer a listing
               </h2>
               <button
                 type="button"
                 onClick={() => setMatchTarget(null)}
                 aria-label="Close listing picker"
-                className="rounded-lg p-1.5 text-[#a1a1aa] hover:text-white"
+                className="rounded-full p-1.5 text-charcoal-muted hover:bg-ivory-warm hover:text-maroon"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <p className="mb-4 text-xs text-[#a1a1aa]">
+            <p className="mb-4 text-xs text-charcoal-muted">
               Pick one of your available listings to offer for{" "}
-              <span className="text-[#e4e4e7]">{matchTarget.title}</span>. The
+              <span className="font-semibold text-maroon-deep">{matchTarget.title}</span>. The
               requester is notified instantly.
             </p>
 
             {pickerLoading ? (
-              <p className="flex items-center gap-2 text-xs text-[#a1a1aa]">
-                <Loader2 className="h-4 w-4 animate-spin" />
+              <p className="flex items-center gap-2 text-xs text-charcoal-muted">
+                <Loader2 className="h-4 w-4 animate-spin text-maroon" />
                 Loading your listings...
               </p>
             ) : myListings.length === 0 ? (
-              <p className="rounded-xl border border-white/10 bg-[#0a0a0f] p-3 text-xs text-[#a1a1aa]">
+              <p className="rounded-xl border border-dashed border-sandstone bg-ivory p-4 text-xs text-charcoal-muted">
                 You have no available listings to offer. Post one first, then come
                 back.
               </p>
@@ -421,19 +437,20 @@ export function RequestsPage() {
                 {myListings.map((l) => (
                   <div
                     key={l.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0a0a0f] p-3"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-sandstone-light bg-ivory p-3"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[#f5f5f7]">
+                      <p className="truncate font-editorial text-lg font-semibold text-maroon-deep">
                         {l.title}
                       </p>
-                      <p className="text-[11px] text-[#a1a1aa]">
+                      <p className="font-mono text-[11px] text-charcoal-muted">
                         ₹{l.price} · {l.pickupPoint}
                       </p>
                     </div>
                     <Button
                       variant="gradient"
                       size="sm"
+                      className="rounded-full"
                       disabled={offeringId !== null}
                       onClick={() => offerListing(l.id)}
                     >

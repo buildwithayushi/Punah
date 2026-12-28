@@ -1,77 +1,53 @@
 import { Link } from "react-router-dom";
-import { Github, Instagram, Linkedin, ShieldAlert } from "lucide-react";
-import { BRAND } from "@/config/brand";
+import { Github, Instagram, Linkedin } from "lucide-react";
 import { DEVELOPER } from "@/config/developer";
-import { Wordmark } from "@/components/brand/Wordmark";
+import { PunahMark } from "@/components/brand/PunahMark";
+import { VaranasiLiveClock } from "@/components/landing/CampusTelemetry";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 
-const LINK_COLUMNS = [
-  {
-    title: "Product",
-    links: [
-      { label: "Browse", href: "/browse" },
-      { label: "Requests", href: "/requests" },
-      { label: "Sell an item", href: "/sell" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { label: "About", href: "/about" },
-      { label: "Contact", href: "/contact" },
-    ],
-  },
-  {
-    title: "Legal",
-    links: [
-      { label: "Terms", href: "/terms" },
-      { label: "Privacy", href: "/privacy" },
-      { label: "Safety tips", href: "/safety" },
-    ],
-  },
+const INDEX_LINKS = [
+  { label: "Marketplace", to: "/browse" },
+  { label: "List an Item", to: "/sell" },
+  { label: "Buyer Requests", to: "/requests" },
+  { label: "My Campus Desk", to: "/dashboard" },
+  { label: "Campus Guide & Safety", to: "/safety" },
+];
+
+const LEGAL_LINKS = [
+  { label: "About", to: "/about" },
+  { label: "Contact", to: "/contact" },
+  { label: "Terms", to: "/terms" },
+  { label: "Privacy", to: "/privacy" },
 ];
 
 const SOCIAL_LINKS = [
-  {
-    label: `${DEVELOPER.name} on GitHub`,
-    title: "GitHub",
-    href: DEVELOPER.github,
-    icon: Github,
-  },
-  {
-    label: `${DEVELOPER.name} on LinkedIn`,
-    title: "LinkedIn",
-    href: DEVELOPER.linkedin,
-    icon: Linkedin,
-  },
-  {
-    label: `${DEVELOPER.name} on Instagram`,
-    title: "Instagram",
-    href: DEVELOPER.instagram,
-    icon: Instagram,
-  },
+  { label: `${DEVELOPER.name} on GitHub`, title: "GitHub", href: DEVELOPER.github, icon: Github },
+  { label: `${DEVELOPER.name} on LinkedIn`, title: "LinkedIn", href: DEVELOPER.linkedin, icon: Linkedin },
+  { label: `${DEVELOPER.name} on Instagram`, title: "Instagram", href: DEVELOPER.instagram, icon: Instagram },
 ];
 
+/**
+ * Exact punah-ref Footer.tsx with monumental gradient PUNAH wordmark,
+ * existing SpotDeal routes only, real social links, and VaranasiLiveClock.
+ */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-white/[0.08] bg-[#0a0a0f] pt-14 pb-10 px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
-        <div className="grid gap-10 md:grid-cols-12 items-start">
-          {/* Brand Column (~40% width) */}
-          <div className="md:col-span-5 space-y-4">
-            <Link
-              to="/"
-              className="inline-flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed]"
-            >
-              <Wordmark size="md" />
-            </Link>
-            <p className="max-w-xs text-sm leading-relaxed text-[#a1a1aa]">
-              Your campus marketplace for second-hand gear—with live
-              availability and instant request matching.
+    <footer className="relative overflow-hidden border-t border-brass/25 bg-[#1B090F] text-ivory">
+      <div className="mx-auto max-w-[1440px] px-5 pt-16 pb-6 sm:px-10 xl:pr-20">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 pb-14 border-b border-ivory/15">
+          {/* Brand Info */}
+          <div className="md:col-span-5 space-y-5">
+            <div className="flex items-center gap-3">
+              <PunahMark className="h-8 w-8" variant="brass" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-brass-pale">
+                IIT (BHU), Varanasi • Student Built
+              </span>
+            </div>
+            <p className="max-w-sm font-editorial italic text-2xl sm:text-3xl leading-snug text-ivory/95">
+              “What leaves one room, finds a home in another.”
             </p>
-
-            {/* Social Row: GitHub, LinkedIn, Instagram, Copy Email Button */}
-            <div className="flex items-center gap-2.5 pt-1">
+            <VaranasiLiveClock variant="dark" />
+            <div className="flex items-center gap-2 pt-1">
               {SOCIAL_LINKS.map((social) => {
                 const Icon = social.icon;
                 return (
@@ -82,9 +58,9 @@ export function SiteFooter() {
                     title={social.title}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#12121a] text-[#a1a1aa] transition-colors hover:border-white/25 hover:text-[#f5f5f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed]"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-brass/30 bg-maroon-darker/65 text-ivory/75 transition-colors hover:border-brass-pale hover:text-brass-pale"
                   >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 );
               })}
@@ -92,56 +68,68 @@ export function SiteFooter() {
             </div>
           </div>
 
-          {/* Link Columns */}
-          <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
-            {LINK_COLUMNS.map((col) => (
-              <div key={col.title}>
-                <h3 className="font-display text-sm font-semibold text-[#f5f5f7]">
-                  {col.title}
-                </h3>
-                <ul className="mt-3.5 space-y-2.5">
-                  {col.links.map((link) => (
-                    <li key={link.label}>
-                      <Link
-                        to={link.href}
-                        className="text-sm text-[#a1a1aa] transition-colors hover:text-[#f5f5f7]"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          {/* Navigation */}
+          <div className="md:col-span-3">
+            <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-brass-pale">
+              Index
+            </div>
+            <ul className="mt-4 space-y-2.5 text-sm text-ivory/75">
+              {INDEX_LINKS.map((item) => (
+                <li key={item.to}>
+                  <Link to={item.to} className="hover:text-brass-pale transition-colors">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-ivory/55">
+              {LEGAL_LINKS.map((item) => (
+                <Link key={item.to} to={item.to} className="hover:text-brass-pale transition-colors">
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Campus Charter */}
+          <div className="md:col-span-4">
+            <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-brass-pale">
+              Campus Charter
+            </div>
+            <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-ivory/65">
+              <li>
+                Verified login strictly via{" "}
+                <code className="text-brass-pale">@iitbhu.ac.in</code> &amp;{" "}
+                <code className="text-brass-pale">@itbhu.ac.in</code>.
+              </li>
+              <li>
+                Independent student-built community marketplace — not an official institute website.
+              </li>
+              <li>
+                Meet publicly at Limbdi Corner, Hyderabad Gate, LTC, or VT Lawns. Room numbers stay
+                private.
+              </li>
+              <li>
+                Made at IIT (BHU), Varanasi.
+              </li>
+            </ul>
           </div>
         </div>
 
-        {/* Safety Tips & Disclaimer */}
-        <div
-          id="safety-tips"
-          className="mt-12 rounded-2xl border border-white/[0.08] bg-[#12121a]/65 px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#a1a1aa]"
-        >
-          <p className="inline-flex items-center gap-2 text-[#d4d4d8]">
-            <ShieldAlert className="h-4 w-4 shrink-0 text-[#ff7a18]" aria-hidden="true" />
+        {/* Dot Studio / Impasto Signature Monumental Edge-to-Edge Wordmark */}
+        <div className="relative flex flex-col items-center pt-6 pb-2 select-none">
+          <div className="flex w-full items-baseline justify-between font-editorial text-[21vw] sm:text-[17vw] font-medium leading-[0.82] tracking-[-0.04em] text-transparent bg-clip-text bg-gradient-to-b from-ivory/95 via-brass-pale/75 to-brass-dark/20">
+            <span>PUNAH</span>
+          </div>
+          <div className="mt-4 flex w-full flex-col gap-2 text-[10.5px] font-mono uppercase tracking-[0.2em] text-ivory/45 sm:flex-row sm:items-center sm:justify-between sm:pr-14">
             <span>
-              <strong className="font-semibold text-[#f5f5f7]">
-                Safety tips:
-              </strong>{" "}
-              meet at public campus spots and check the item before paying.
+              <span className="font-devanagari text-xs normal-case tracking-normal text-brass-pale/80">
+                पुनः • वस्तूनां पुनः उपयोगः
+              </span>{" "}
+              — Built for students, by students
             </span>
-          </p>
-          <p className="text-[#a1a1aa]">
-            {BRAND.name} connects students. It does not guarantee product
-            quality or transaction safety.
-          </p>
-        </div>
-
-        {/* Bottom Copyright Bar (extra right padding so Back-to-Top never overlaps text) */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-white/[0.06] pt-6 sm:pr-16 text-xs text-[#71717a] text-center sm:text-left">
-          <p>
-            © 2026 {BRAND.name}. Designed and developed by {DEVELOPER.name}
-          </p>
-          <p>Made at IIT (BHU), Varanasi</p>
+            <span>© 2026 Punah. Designed and developed by Ayushi Tiwari.</span>
+          </div>
         </div>
       </div>
     </footer>

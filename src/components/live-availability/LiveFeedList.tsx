@@ -4,28 +4,23 @@ import { useInterval } from "@/hooks/useSectionHooks";
 import { StatusBadge } from "./StatusBadge";
 
 interface LiveFeedListProps {
-  /** Only ticks while the parent section is in view and reduced-motion is off */
   isActive: boolean;
 }
 
 const STATUS_CYCLE: LiveStatus[] = ["available", "reserved", "sold"];
 
 export function LiveFeedList({ isActive }: LiveFeedListProps) {
-  // Store current status keyed by product ID
   const [statuses, setStatuses] = useState<Record<string, LiveStatus>>(() =>
     Object.fromEntries(LIVE_FEED_ITEMS.map((i) => [i.id, i.initialStatus]))
   );
 
-  // Randomly flip one feed item every 2.8s to simulate real-time WebSocket updates
   useInterval(
     () => {
-      const target =
-        LIVE_FEED_ITEMS[Math.floor(Math.random() * LIVE_FEED_ITEMS.length)];
+      const target = LIVE_FEED_ITEMS[Math.floor(Math.random() * LIVE_FEED_ITEMS.length)];
       setStatuses((prev) => {
         const current = prev[target.id];
         const nextOptions = STATUS_CYCLE.filter((s) => s !== current);
-        const next =
-          nextOptions[Math.floor(Math.random() * nextOptions.length)];
+        const next = nextOptions[Math.floor(Math.random() * nextOptions.length)];
         return { ...prev, [target.id]: next };
       });
     },
@@ -33,40 +28,32 @@ export function LiveFeedList({ isActive }: LiveFeedListProps) {
   );
 
   return (
-    <div className="mt-5 rounded-xl border border-white/[0.08] bg-[#0a0a0f]/75 p-3.5">
-      <div className="mb-2.5 flex items-center justify-between">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#a1a1aa]">
-          Live campus feed
+    <div className="mt-5 rounded-xl border border-sandstone-light bg-ivory p-3.5">
+      <div className="mb-2.5 flex items-center justify-between gap-2">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-charcoal-muted">
+          Live campus feed · Sample
         </span>
-        <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#4ade80]">
-          <span
-            className={`h-1.5 w-1.5 rounded-full bg-[#22c55e] ${
-              isActive ? "animate-pulse" : ""
-            }`}
-          />
-          {isActive ? "Updating live" : "Paused"}
+        <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-river">
+          <span className={`h-1.5 w-1.5 rounded-full bg-river ${isActive ? "animate-pulse" : ""}`} />
+          {isActive ? "Simulated preview" : "Paused"}
         </span>
       </div>
 
-      <ul className="space-y-2" aria-label="Live campus item feed">
+      <ul className="space-y-2" aria-label="Sample campus item feed">
         {LIVE_FEED_ITEMS.map((item) => {
           const status = statuses[item.id];
           return (
             <li
               key={item.id}
-              className={`flex items-center justify-between gap-3 rounded-lg border border-white/[0.06] bg-[#12121a]/80 px-3 py-2 transition-opacity duration-300 ${
-                status === "sold" ? "opacity-55" : "opacity-100"
+              className={`flex items-center justify-between gap-3 rounded-lg border border-sandstone-light/85 bg-ivory-pure px-3 py-2 transition-opacity duration-300 ${
+                status === "sold" ? "opacity-60" : "opacity-100"
               }`}
             >
               <div className="min-w-0">
-                <p
-                  className={`truncate text-xs font-semibold text-[#f5f5f7] ${
-                    status === "sold" ? "line-through text-[#9ca3af]" : ""
-                  }`}
-                >
+                <p className={`truncate text-xs font-semibold text-charcoal ${status === "sold" ? "line-through text-charcoal-muted" : ""}`}>
                   {item.title}
                 </p>
-                <p className="truncate text-[11px] text-[#a1a1aa]">
+                <p className="truncate font-mono text-[10.5px] text-charcoal-muted">
                   ₹{item.price} · {item.hostelName}
                 </p>
               </div>

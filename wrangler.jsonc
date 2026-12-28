@@ -1,0 +1,32 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "spotdeal",
+	"main": "./worker/index.ts",
+	"compatibility_date": "2026-04-01",
+	"assets": {
+		"not_found_handling": "single-page-application",
+		"run_worker_first": [
+			"/api/*"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "spotdeal-db",
+			"database_id": "03a6bb5a-a7c9-4a24-ab41-f2ae86e85f85"
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "IMAGES",
+			"bucket_name": "spotdeal-images"
+		}
+	],
+	"vars": {
+		"DEV_ALLOW_ANY_GOOGLE": "false",
+		"IMAGE_BASE_URL": ""
+	},
+	"observability": {
+		"enabled": true
+	}
+}

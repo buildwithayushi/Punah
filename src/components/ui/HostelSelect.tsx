@@ -77,31 +77,31 @@ export function HostelSelect({
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-white/12 bg-[#0a0a0f] px-3.5 text-left text-sm text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none disabled:opacity-60"
+        className="flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-sandstone bg-ivory px-3.5 text-left text-sm text-charcoal focus:border-maroon focus:outline-none disabled:opacity-60"
       >
-        <span className={cn("truncate", !selected && "text-[#71717a]")}>
+        <span className={cn("truncate", !selected && "text-charcoal-light")}>
           {selected ? selected.name : placeholder}
         </span>
-        <ChevronDown className="h-4 w-4 shrink-0 text-[#71717a]" />
+        <ChevronDown className="h-4 w-4 shrink-0 text-charcoal-muted" />
       </button>
 
       {open && (
-        <div className="absolute z-50 mt-1 w-full rounded-xl border border-white/12 bg-[#14141f] p-2 shadow-2xl backdrop-blur-xl">
+        <div className="absolute z-50 mt-1 w-full rounded-xl border border-sandstone bg-ivory-pure p-2 shadow-heritage">
           <div className="relative mb-2">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#71717a]" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-charcoal-muted" />
             <input
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search hostels..."
               aria-label="Search hostels"
-              className="h-9 w-full rounded-lg border border-white/10 bg-[#0a0a0f] pl-8 pr-3 text-xs text-[#f5f5f7] focus:border-[#7c3aed] focus:outline-none"
+              className="h-9 w-full rounded-lg border border-sandstone-light bg-ivory pl-8 pr-3 text-xs text-charcoal placeholder:text-charcoal-light focus:border-maroon focus:outline-none"
             />
           </div>
 
           <div className="max-h-60 overflow-y-auto" role="listbox">
             {!hasResults && (
-              <p className="px-2 py-3 text-xs text-[#71717a]">
+              <p className="px-2 py-3 text-xs text-charcoal-muted">
                 No hostels match &ldquo;{query}&rdquo;.
               </p>
             )}
@@ -110,7 +110,7 @@ export function HostelSelect({
               if (list.length === 0) return null;
               return (
                 <div key={type} className="mb-1">
-                  <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#71717a]">
+                  <p className="px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-brass-dark">
                     {GROUP_LABELS[type]}
                   </p>
                   {list.map((h) => (
@@ -124,13 +124,13 @@ export function HostelSelect({
                         setOpen(false);
                       }}
                       className={cn(
-                        "flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs hover:bg-white/[0.06]",
-                        h.id === value ? "text-white" : "text-[#d4d4d8]"
+                        "flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors hover:bg-ivory-warm",
+                        h.id === value ? "font-semibold text-maroon-deep" : "text-charcoal-soft"
                       )}
                     >
                       <span className="truncate">{h.name}</span>
                       {h.id === value && (
-                        <Check className="h-3.5 w-3.5 shrink-0 text-[#4ade80]" />
+                        <Check className="h-3.5 w-3.5 shrink-0 text-river" />
                       )}
                     </button>
                   ))}

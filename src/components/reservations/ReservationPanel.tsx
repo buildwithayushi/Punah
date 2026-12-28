@@ -92,6 +92,9 @@ export function ReservationPanel({
   const [counterpartName, setCounterpartName] = useState<string>(
     role === "buyer" ? listing.seller.name : "the buyer"
   );
+  const [counterpartHostel, setCounterpartHostel] = useState<string>(
+    role === "buyer" ? listing.seller.hostelName : ""
+  );
 
   const [chatOpen, setChatOpen] = useState(false);
   const [messages, setMessages] = useState<ReservationMessage[]>([]);
@@ -106,11 +109,15 @@ export function ReservationPanel({
   });
   const isExpired = remaining <= 0;
 
-  // Counterpart name (the seller already knows the buyer via profiles).
+  // Counterpart name + hostel (the seller already knows the buyer via profiles).
   useEffect(() => {
     if (role === "seller") {
       getProfileSummary(reservation.buyerId)
-        .then((p) => p && setCounterpartName(p.name))
+        .then((p) => {
+          if (!p) return;
+          setCounterpartName(p.name);
+          setCounterpartHostel(p.hostelName ?? "");
+        })
         .catch(() => {});
     }
   }, [role, reservation.buyerId]);
@@ -199,70 +206,72 @@ export function ReservationPanel({
   const spot = reservation.meetupPoint || listing.pickupPoint || "campus";
   const waMessage =
     role === "buyer"
-      ? `Hi, I reserved your "${listing.title}" on SpotDeal. Can we meet at ${spot}?`
-      : `Hi, I have your "${listing.title}" reserved on SpotDeal. Can we meet at ${spot}?`;
+      ? `Hi, I reserved your "${listing.title}" on Punah. Can we meet at ${spot}?`
+      : `Hi, I have your "${listing.title}" reserved on Punah. Can we meet at ${spot}?`;
   const waNumber = contact?.whatsapp_number?.replace(/[^0-9]/g, "") ?? "";
   const waHref = waNumber
     ? `https://wa.me/${waNumber}?text=${encodeURIComponent(waMessage)}`
     : null;
 
   return (
-    <div className="rounded-2xl border border-[#7c3aed]/40 bg-[#7c3aed]/10 p-5 space-y-4">
+    <div className="rounded-2xl border border-brass/50 bg-ivory-warm p-5 space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Timer className="h-4 w-4 text-[#c4b5fd]" />
-          <p className="font-display text-sm font-bold text-[#f5f5f7]">
+          <Timer className="h-4 w-4 text-brass-dark" />
+          <p className="font-editorial text-lg font-semibold text-maroon-deep">
             {role === "buyer" ? "Your reservation" : "Reserved by a buyer"}
           </p>
         </div>
         <span
           className={cn(
-            "rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase",
+            "rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em]",
             isExpired
-              ? "bg-[#ef4444]/20 text-[#fca5a5]"
-              : "bg-[#22c55e]/20 text-[#4ade80]"
+              ? "bg-maroon/15 text-maroon"
+              : "bg-river/15 text-river-deep"
           )}
         >
           {isExpired ? "Expired" : "Active"}
         </span>
       </div>
 
-      <div className="grid gap-1.5 text-xs text-[#d4d4d8]">
+      <div className="grid gap-1.5 text-xs text-charcoal-soft">
         <p className="inline-flex items-center gap-1.5">
-          <Clock className="h-3.5 w-3.5 text-[#ff7a18]" />
+          <Clock className="h-3.5 w-3.5 text-brass-dark" />
           {isExpired ? (
             "This hold has expired. The item is available again."
           ) : (
             <>
-              Expires in <span className="font-semibold text-[#f5f5f7]">
+              Expires in{" "}
+              <span className="font-mono font-semibold text-maroon-deep">
                 {formatRemaining(remaining)}
               </span>
             </>
           )}
         </p>
         <p className="inline-flex items-center gap-1.5">
-          <MapPin className="h-3.5 w-3.5 text-[#ff7a18]" />
-          Meet: <span className="text-[#f5f5f7]">{spot}</span>
+          <MapPin className="h-3.5 w-3.5 text-brass-dark" />
+          Meet: <span className="font-medium text-charcoal">{spot}</span>
         </p>
         {reservation.meetupTimeNote && (
           <p className="inline-flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5 text-[#ff7a18]" />
-            Time: <span className="text-[#f5f5f7]">{reservation.meetupTimeNote}</span>
+            <Clock className="h-3.5 w-3.5 text-brass-dark" />
+            Time: <span className="font-medium text-charcoal">{reservation.meetupTimeNote}</span>
           </p>
         )}
         <p className="inline-flex items-center gap-1.5">
-          <Store className="h-3.5 w-3.5 text-[#ff7a18]" />
+          <Store className="h-3.5 w-3.5 text-brass-dark" />
           {role === "buyer" ? "Seller" : "Buyer"}: {counterpartName}
+          {counterpartHostel ? ` · ${counterpartHostel}` : ""}
         </p>
       </div>
 
       {feedback && (
-        <p className="rounded-xl border border-[#22c55e]/35 bg-[#22c55e]/10 px-3 py-2 text-xs text-[#bbf7d0]">
+        <p className="rounded-xl border border-river/35 bg-river-tint px-3 py-2 text-xs text-river-deep">
           {feedback}
         </p>
       )}
       {error && (
-        <p className="rounded-xl border border-[#ef4444]/40 bg-[#ef4444]/10 px-3 py-2 text-xs text-[#fca5a5]">
+        <p className="rounded-xl border border-maroon/40 bg-maroon/10 px-3 py-2 text-xs text-maroon-deep">
           {error}
         </p>
       )}
@@ -274,6 +283,7 @@ export function ReservationPanel({
             <Button
               variant="outline"
               size="sm"
+              className="rounded-full"
               disabled={busy}
               onClick={() =>
                 run(() => releaseReservation(listing.id), "Reservation cancelled.")
@@ -284,6 +294,7 @@ export function ReservationPanel({
             <Button
               variant="gradient"
               size="sm"
+              className="rounded-full"
               disabled={busy}
               onClick={() =>
                 run(
@@ -303,6 +314,7 @@ export function ReservationPanel({
             <Button
               variant="ghost"
               size="sm"
+              className="rounded-full"
               disabled={busy}
               onClick={() =>
                 run(() => releaseReservation(listing.id), "Reservation released.")
@@ -314,6 +326,7 @@ export function ReservationPanel({
               <Button
                 variant="ghost"
                 size="sm"
+                className="rounded-full"
                 disabled={busy}
                 onClick={() =>
                   run(() => extendReservation(listing.id), "Extended by 24 hours.")
@@ -325,6 +338,7 @@ export function ReservationPanel({
             <Button
               variant="gradient"
               size="sm"
+              className="rounded-full"
               disabled={busy}
               onClick={() =>
                 run(
@@ -339,6 +353,7 @@ export function ReservationPanel({
             <Button
               variant="outline"
               size="sm"
+              className="rounded-full"
               disabled={busy}
               onClick={() =>
                 run(
@@ -358,7 +373,7 @@ export function ReservationPanel({
           href={waHref}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#22c55e]/15 px-3 py-1.5 text-xs font-semibold text-[#4ade80] hover:bg-[#22c55e]/25"
+          className="inline-flex items-center gap-1.5 rounded-full bg-river px-3.5 py-1.5 text-xs font-semibold text-ivory hover:bg-river-deep transition-colors"
         >
           <MessageSquare className="h-3.5 w-3.5" />
           Open WhatsApp
@@ -366,14 +381,14 @@ export function ReservationPanel({
       )}
 
       {/* Chat */}
-      <div className="rounded-xl border border-white/10 bg-[#0a0a0f]/60">
+      <div className="rounded-xl border border-sandstone bg-ivory-pure">
         <button
           type="button"
           onClick={() => setChatOpen((v) => !v)}
-          className="flex w-full items-center justify-between px-3.5 py-2.5 text-xs font-semibold text-[#e4e4e7]"
+          className="flex w-full items-center justify-between px-3.5 py-2.5 text-xs font-semibold text-maroon-deep"
         >
           <span className="inline-flex items-center gap-1.5">
-            <MessageSquare className="h-3.5 w-3.5 text-[#c4b5fd]" />
+            <MessageSquare className="h-3.5 w-3.5 text-brass-dark" />
             Messages
           </span>
           <ChevronDown
@@ -382,12 +397,12 @@ export function ReservationPanel({
         </button>
 
         {chatOpen && (
-          <div className="border-t border-white/[0.08] p-3">
+          <div className="border-t border-sandstone-light p-3">
             <div className="mb-3 max-h-56 space-y-2 overflow-y-auto">
               {chatLoading && messages.length === 0 ? (
-                <p className="text-[11px] text-[#71717a]">Loading messages...</p>
+                <p className="text-[11px] text-charcoal-muted">Loading messages...</p>
               ) : messages.length === 0 ? (
-                <p className="text-[11px] text-[#71717a]">
+                <p className="text-[11px] text-charcoal-muted">
                   No messages yet. Say hello to arrange the handover.
                 </p>
               ) : (
@@ -402,12 +417,12 @@ export function ReservationPanel({
                         className={cn(
                           "max-w-[80%] rounded-xl px-3 py-1.5 text-xs",
                           mine
-                            ? "bg-[#7c3aed]/25 text-[#f5f5f7]"
-                            : "bg-white/[0.06] text-[#e4e4e7]"
+                            ? "bg-maroon text-ivory"
+                            : "bg-ivory-warm text-charcoal"
                         )}
                       >
                         {m.body}
-                        <div className="mt-0.5 text-[10px] text-[#a1a1aa]">
+                        <div className={cn("mt-0.5 font-mono text-[10px]", mine ? "text-brass-pale/80" : "text-charcoal-muted")}>
                           {new Date(m.createdAt).toLocaleTimeString([], {
                             hour: "2-digit",
                             minute: "2-digit",
@@ -421,7 +436,7 @@ export function ReservationPanel({
             </div>
 
             {chatError && (
-              <p className="mb-2 text-[11px] text-[#fca5a5]">{chatError}</p>
+              <p className="mb-2 text-[11px] text-maroon">{chatError}</p>
             )}
 
             <div className="flex items-end gap-2">
@@ -431,11 +446,12 @@ export function ReservationPanel({
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Type a message..."
-                className="flex-1 rounded-xl border border-white/12 bg-[#12121a] p-2.5 text-xs text-[#f5f5f7]"
+                className="flex-1 rounded-xl border border-sandstone bg-ivory p-2.5 text-xs text-charcoal placeholder:text-charcoal-light focus:border-maroon focus:outline-none"
               />
               <Button
                 variant="gradient"
                 size="sm"
+                className="rounded-full"
                 onClick={handleSend}
                 disabled={sending || !draft.trim()}
               >
@@ -446,7 +462,7 @@ export function ReservationPanel({
                 )}
               </Button>
             </div>
-            <p className="mt-1 text-right text-[10px] text-[#71717a]">
+            <p className="mt-1 text-right font-mono text-[10px] text-charcoal-muted">
               {draft.length}/{MESSAGE_MAX}
             </p>
           </div>

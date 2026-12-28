@@ -69,7 +69,7 @@ export function BackToTopButton({ onScrollTop }: BackToTopButtonProps) {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 4 }}
                 transition={{ duration: reduced ? 0 : 0.16 }}
-                className="hidden sm:inline-block rounded-lg border border-white/12 bg-[#12121a]/92 px-2.5 py-1 text-xs font-medium text-[#f5f5f7] shadow-lg backdrop-blur-md pointer-events-none"
+                className="hidden sm:inline-block rounded-lg border border-white/12 bg-[#121215]/92 px-2.5 py-1 text-xs font-medium text-[#FAFAFA] shadow-lg backdrop-blur-md pointer-events-none"
               >
                 Back to top
               </motion.span>
@@ -84,7 +84,7 @@ export function BackToTopButton({ onScrollTop }: BackToTopButtonProps) {
             onFocus={() => setHovered(true)}
             onBlur={() => setHovered(false)}
             aria-label="Back to top"
-            className="group relative flex h-12 w-12 items-center justify-center rounded-full bg-[#12121a]/82 text-[#f5f5f7] backdrop-blur-xl shadow-[0_12px_36px_-8px_rgba(0,0,0,0.75)] transition-shadow duration-200 hover:shadow-[0_0_26px_-2px_rgba(124,58,237,0.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7a18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0f]"
+            className="group relative flex h-12 w-12 items-center justify-center rounded-full bg-maroon-deep/92 text-brass-pale backdrop-blur-xl shadow-heritage transition-shadow duration-200 hover:bg-maroon focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
           >
             {/* Circular SVG Scroll Progress Ring */}
             <svg
@@ -94,8 +94,8 @@ export function BackToTopButton({ onScrollTop }: BackToTopButtonProps) {
             >
               <defs>
                 <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#7c3aed" />
-                  <stop offset="100%" stopColor="#ff7a18" />
+                  <stop offset="0%" stopColor="#CFA869" />
+                  <stop offset="100%" stopColor="#E4CD9E" />
                 </linearGradient>
               </defs>
               {/* Faint track */}

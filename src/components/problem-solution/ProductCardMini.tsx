@@ -20,12 +20,12 @@ export function ProductCardMini({
   return (
     <div
       className={cn(
-        "relative rounded-2xl border bg-[#12121A]/85 p-4 backdrop-blur-xl transition-colors duration-300 will-change-transform",
+        "inventory-slot relative rounded-xl p-4 transition-colors duration-300 will-change-transform",
         isSold
-          ? "border-[#FF4D4D]/25 bg-[#12121A]/55"
+          ? "border-[#ef4444]/30 bg-[#0b1326]/55"
           : effectiveStatus === "reserved"
-          ? "border-[#FFB020]/30 shadow-[0_12px_40px_-18px_rgba(255,176,32,0.3)]"
-          : "border-white/10 hover:border-white/20 shadow-[0_16px_44px_-22px_rgba(124,58,237,0.32)]",
+          ? "border-[#f59e0b]/40 shadow-[0_12px_36px_-18px_rgba(245,158,11,0.3)]"
+          : "border-[#7dd3fc]/22",
         className
       )}
     >
@@ -38,7 +38,7 @@ export function ProductCardMini({
 
       <h3
         className={cn(
-          "mt-3 font-display text-base sm:text-lg font-bold leading-snug text-[#F5F5F7] truncate",
+          "mt-3 font-display text-base sm:text-lg font-bold leading-snug text-[#FAFAFA] truncate",
           isSold && "line-through text-[#9CA3AF]"
         )}
       >
@@ -49,7 +49,7 @@ export function ProductCardMini({
         <span
           className={cn(
             "font-display text-xl font-bold",
-            isSold ? "text-[#71717A]" : "text-[#F5F5F7]"
+            isSold ? "text-[#71717A]" : "text-[#FAFAFA]"
           )}
         >
           {product.price}
@@ -60,7 +60,7 @@ export function ProductCardMini({
       </div>
 
       <div className="mt-3 flex items-center gap-1.5 text-[11px] text-[#A1A1AA] border-t border-white/[0.06] pt-2.5 min-w-0">
-        <MapPin className="h-3 w-3 shrink-0 text-[#FF7A18]" />
+        <MapPin className="h-3 w-3 shrink-0 text-[#10B981]" />
         <span className="truncate">
           {product.sellerName} · {product.hostel}
         </span>

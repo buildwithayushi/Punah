@@ -1,128 +1,56 @@
-import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { MagneticButton } from "@/components/motion/MagneticButton";
-import { usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { GoldenEmbers } from "@/components/landing/GoldenEmbers";
+import { MagneticButton } from "@/components/landing/MagneticButton";
 
-gsap.registerPlugin(ScrollTrigger);
-
-const HEADLINE_WORDS = [
-  "Your",
-  "campus",
-  "has",
-  "what",
-  "you",
-  "need.",
-  "Find",
-  "it.",
-];
-
+/**
+ * Exact punah-ref HomeView section 13 full-bleed golden-hour closing band.
+ */
 export function FinalCtaSection() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const reduced = usePrefersReducedMotion();
-
-  // Visible by default in CSS; JS applies the start state right before animating once
-  useEffect(() => {
-    if (reduced || !containerRef.current) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".cta-reveal",
-        { autoAlpha: 0, y: 24 },
-        {
-          autoAlpha: 1,
-          y: 0,
-          duration: 0.62,
-          stagger: 0.08,
-          ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top 88%",
-            once: true,
-          },
-        }
-      );
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, [reduced]);
-
   return (
     <section
       id="final-cta"
-      className="relative overflow-hidden bg-[#0a0a0f] pt-14 pb-20 sm:pt-20 sm:pb-24 px-4 sm:px-6 lg:px-8"
+      className="relative overflow-hidden py-28 sm:py-36 text-ivory bg-[#1B090F]"
     >
-      <div className="mx-auto max-w-5xl">
-        <div
-          ref={containerRef}
-          className="relative overflow-hidden rounded-[2rem] border border-white/12 bg-[#12121a] px-6 py-16 sm:px-14 sm:py-24 text-center"
-        >
-          {/* Animated CSS gradient orbs */}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute -top-28 left-[18%] h-72 w-72 rounded-full bg-[#7c3aed]/40 blur-[110px] ${
-              reduced ? "" : "animate-float-slow"
-            }`}
-          />
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute -bottom-24 right-[16%] h-72 w-72 rounded-full bg-[#ff7a18]/35 blur-[110px] ${
-              reduced ? "" : "animate-pulse-slow"
-            }`}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-48 w-96 rounded-full bg-gradient-to-r from-[#7c3aed]/20 to-[#ff7a18]/20 blur-[90px]"
-          />
+      <img
+        src="/images/campus-corridor.jpg"
+        alt="Golden hour sandstone archway corridor evoking IIT (BHU) Varanasi heritage"
+        loading="lazy"
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-r from-[#1B090F]/95 via-maroon-deep/80 to-[#1B090F]/55"
+      />
+      <GoldenEmbers count={24} />
 
-          <div className="relative z-10 mx-auto max-w-3xl">
-            <h2
-              className="cta-reveal font-display font-bold leading-[1.18] tracking-tight text-[#f5f5f7] pb-2"
-              style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}
+      <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-10 xl:pr-20">
+        <div className="max-w-3xl">
+          <div className="font-mono text-[10.5px] uppercase tracking-[0.26em] text-brass-pale">
+            IIT (BHU), Varanasi • Golden Hour
+          </div>
+          <h2 className="mt-4 font-editorial text-5xl sm:text-7xl font-medium leading-[1.02] tracking-[-0.025em]">
+            Made for Our Campus.
+            <br />
+            <span className="italic text-brass-pale">Passed On by Our People.</span>
+          </h2>
+          <div className="mt-9 flex flex-wrap items-center gap-4">
+            <Link to="/signup" className="inline-flex">
+              <MagneticButton
+                cursorLabel="JOIN"
+                className="inline-flex items-center gap-2 rounded-full bg-brass px-8 py-4 text-sm font-semibold text-maroon-deep shadow-brass hover:bg-brass-light transition-colors"
+              >
+                <span>Join PUNAH</span>
+                <ArrowRight className="h-4 w-4" />
+              </MagneticButton>
+            </Link>
+            <Link
+              to="/browse"
+              className="inline-flex items-center gap-2 border-b border-ivory/50 pb-1 font-mono text-[11px] uppercase tracking-[0.22em] text-ivory hover:border-brass-pale hover:text-brass-pale transition-colors"
             >
-              {HEADLINE_WORDS.map((word, idx) => (
-                <span
-                  key={`${word}-${idx}`}
-                  className={`inline-block mr-[0.22em] ${
-                    idx >= 6 ? "text-gradient" : ""
-                  }`}
-                >
-                  {word}
-                </span>
-              ))}
-            </h2>
-
-            <div className="cta-reveal mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <MagneticButton className="w-full sm:w-auto">
-                <Link to="/browse" className="block w-full">
-                  <Button
-                    variant="gradient"
-                    size="lg"
-                    className="w-full sm:w-auto rounded-full px-8 shadow-[0_0_28px_-4px_rgba(255,122,24,0.55)] hover:shadow-[0_0_40px_-2px_rgba(124,58,237,0.8)] transition-shadow"
-                  >
-                    Browse items
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Button>
-                </Link>
-              </MagneticButton>
-
-              <MagneticButton className="w-full sm:w-auto">
-                <Link to="/requests" className="block w-full">
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="w-full sm:w-auto rounded-full px-8 border-white/20 bg-white/[0.04] backdrop-blur-md hover:border-white/40 hover:bg-white/[0.09]"
-                  >
-                    <Plus className="h-4 w-4" aria-hidden="true" />
-                    Post a request
-                  </Button>
-                </Link>
-              </MagneticButton>
-            </div>
+              <span>Browse Listings</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
         </div>
       </div>

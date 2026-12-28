@@ -1,54 +1,49 @@
 // ---------------------------------------------------------------------------
-// Admin moderation data. Everything here is backed by the public.reports table
-// (read / updated by the "admins manage reports" RLS policy) plus the same
-// aggregate counters the landing page uses. No mock rows.
+// Admin moderation data backed by Cloudflare Worker D1 API (/api/admin/*).
 // ---------------------------------------------------------------------------
-import { supabase } from "@/lib/supabase";
-import { adminResolveReport, getPublicStats } from "@/services/listingActionsService";
-import { getCategories } from "@/services/categoriesService";
-
-function client() {
-  if (!supabase) throw new Error("Supabase is not configured.");
-  return supabase;
-}
+import { apiFetch } from "@/lib/api";
+import { adminResolveReport } from "@/services/listingActionsService";
 
 export interface AdminReport {
   id: string;
   listingId: string | null;
+  reportedUserId: string | null;
+  reporterId: string;
+  reporterName: string;
   listingTitle: string | null;
+  reportedUserName: string | null;
   reason: string;
   details: string | null;
   status: string;
   createdAt: string;
 }
 
-/** Open reports for the moderation queue, newest first. */
-export async function getOpenReports(): Promise<AdminReport[]> {
-  const sb = client();
-  const { data, error } = await sb
-    .from("reports")
-    .select("id, listing_id, reason, details, status, created_at, listings(title)")
-    .eq("status", "open")
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-
-  return (data ?? []).map((row) => {
-    const listing = Array.isArray(row.listings) ? row.listings[0] : row.listings;
-    return {
-      id: row.id as string,
-      listingId: (row.listing_id as string) ?? null,
-      listingTitle: (listing?.title as string) ?? null,
-      reason: row.reason as string,
-      details: (row.details as string) ?? null,
-      status: row.status as string,
-      createdAt: row.created_at as string,
-    };
-  });
+export interface AdminNoShow {
+  id: string;
+  reservationId: string;
+  listingId: string;
+  buyerId: string;
+  buyerName: string;
+  listingTitle: string;
+  reason: string;
+  status: string;
+  disputeNote: string | null;
+  createdAt: string;
 }
 
-/** Admin decision: "remove" pauses the listing, "dismiss" takes no action. The
- *  admin role is checked inside the SECURITY DEFINER RPC and the reporter is
- *  notified with a report_update message. */
+export interface AdminCounts {
+  openReports: number;
+  students: number;
+  categories: number;
+}
+
+export async function getOpenReports(): Promise<AdminReport[]> {
+  const res = await apiFetch<{ reports: AdminReport[] }>("/api/admin/reports", {
+    method: "GET",
+  });
+  return res.reports ?? [];
+}
+
 export async function resolveReport(
   id: string,
   action: "remove" | "dismiss"
@@ -59,24 +54,36 @@ export async function resolveReport(
   }
 }
 
-export interface AdminCounts {
-  openReports: number;
-  students: number;
-  categories: number;
+export async function adminHideListing(listingId: string): Promise<void> {
+  await apiFetch(`/api/admin/listings/${encodeURIComponent(listingId)}/hide`, {
+    method: "POST",
+  });
+}
+
+export async function adminBlockUser(userId: string, blocked = true): Promise<void> {
+  await apiFetch(`/api/admin/users/${encodeURIComponent(userId)}/block`, {
+    method: "POST",
+    body: { blocked },
+  });
+}
+
+export async function getNoShowReports(): Promise<AdminNoShow[]> {
+  const res = await apiFetch<{ noShows: AdminNoShow[] }>("/api/admin/no-shows", {
+    method: "GET",
+  });
+  return res.noShows ?? [];
+}
+
+export async function resolveNoShowReport(
+  id: string,
+  action: "uphold" | "dismiss"
+): Promise<{ ok: boolean; blockedUntil: number | null; message: string }> {
+  return apiFetch(`/api/admin/no-shows/${encodeURIComponent(id)}/resolve`, {
+    method: "POST",
+    body: { action },
+  });
 }
 
 export async function getAdminCounts(): Promise<AdminCounts> {
-  const [stats, categories] = await Promise.all([getPublicStats(), getCategories()]);
-  const sb = client();
-  const { count, error } = await sb
-    .from("reports")
-    .select("id", { count: "exact", head: true })
-    .eq("status", "open");
-  if (error) throw error;
-
-  return {
-    openReports: count ?? 0,
-    students: stats.students,
-    categories: categories.length,
-  };
+  return apiFetch<AdminCounts>("/api/admin/counts", { method: "GET" });
 }
