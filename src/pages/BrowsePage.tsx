@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import {
   ArrowRight,
   Heart,
+  LayoutGrid,
+  List,
   MapPin,
   SlidersHorizontal,
   Star,
@@ -11,6 +13,7 @@ import {
 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { CategoryIllustration } from "@/components/ui/CategoryIllustration";
+import { TiltCard } from "@/components/ui/TiltCard";
 import {
   EmptyState,
   ErrorState,
@@ -47,6 +50,7 @@ export function BrowsePage() {
     "newest"
   );
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   const [listings, setListings] = useState<Listing[]>([]);
   const [requests, setRequests] = useState<BuyerRequest[]>([]);
@@ -230,6 +234,41 @@ export function BrowsePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <div
+              role="group"
+              aria-label="View mode"
+              className="hidden sm:inline-flex items-center rounded-full border border-sandstone bg-ivory-pure p-1"
+            >
+              <button
+                type="button"
+                onClick={() => setViewMode("grid")}
+                aria-label="Grid view"
+                aria-pressed={viewMode === "grid"}
+                className={cn(
+                  "flex h-8 w-8 items-center justify-center rounded-full transition-colors",
+                  viewMode === "grid"
+                    ? "bg-maroon text-ivory"
+                    : "text-charcoal-muted hover:text-maroon"
+                )}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("list")}
+                aria-label="List view"
+                aria-pressed={viewMode === "list"}
+                className={cn(
+                  "flex h-8 w-8 items-center justify-center rounded-full transition-colors",
+                  viewMode === "list"
+                    ? "bg-maroon text-ivory"
+                    : "text-charcoal-muted hover:text-maroon"
+                )}
+              >
+                <List className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
             <select
               value={sort}
               onChange={(e) =>
@@ -298,96 +337,218 @@ export function BrowsePage() {
               />
             ) : (
               <>
-                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                <div
+                  className={cn(
+                    viewMode === "grid"
+                      ? "grid gap-5 sm:grid-cols-2 xl:grid-cols-3"
+                      : "flex flex-col gap-4"
+                  )}
+                >
                   {listings.slice(0, visibleCount).map((item, idx) => {
                     const isSaved = savedIds.includes(item.id);
                     const isSold = item.status === "sold";
-                    return (
-                      <motion.article
-                        key={item.id}
-                        initial={false}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{
-                          duration: 0.25,
-                          delay: Math.min(idx * 0.03, 0.2),
-                          ease: [0.22, 1, 0.36, 1],
-                        }}
-                        className={cn(
-                          "group relative flex flex-col overflow-hidden rounded-xl border border-sandstone-light bg-ivory-pure shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:border-brass/70 hover:shadow-card-hover",
-                          isSold && "opacity-65"
-                        )}
-                      >
-                        <Link
-                          to={`/listing/${item.id}`}
-                          className="relative block h-44 overflow-hidden bg-ivory-warm"
-                        >
-                          <CategoryIllustration
-                            category={item.category}
-                            imageUrl={item.thumbImages[0]}
-                            alt={item.title}
-                            size="md"
-                          />
-                          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-charcoal/40 via-transparent to-transparent" />
-                          <div className="absolute top-3 left-3">
-                            <StatusBadge status={item.status} />
-                          </div>
-                        </Link>
+                    const conditionDot =
+                      item.condition === "New" || item.condition === "Like New"
+                        ? "bg-river"
+                        : item.condition === "Good"
+                        ? "bg-brass"
+                        : "bg-sandstone-deep";
 
-                        <button
-                          type="button"
-                          onClick={() => toggleSaved(item.id)}
-                          aria-label={isSaved ? "Remove from saved" : "Save item"}
+                    if (viewMode === "list") {
+                      return (
+                        <motion.article
+                          key={item.id}
+                          initial={false}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{
+                            duration: 0.22,
+                            delay: Math.min(idx * 0.025, 0.16),
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
                           className={cn(
-                            "absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-colors",
-                            isSaved
-                              ? "bg-maroon text-brass-pale shadow-sm"
-                              : "bg-ivory-pure/90 text-charcoal-soft hover:bg-ivory-pure hover:text-maroon"
+                            "group relative flex flex-col sm:flex-row overflow-hidden rounded-xl border border-sandstone-light bg-ivory-pure shadow-card transition-all duration-300 hover:border-brass/70 hover:shadow-card-hover",
+                            isSold && "opacity-65"
                           )}
                         >
-                          <Heart
-                            className={cn(
-                              "h-4 w-4 transition-colors",
-                              isSaved && "fill-current"
-                            )}
-                          />
-                        </button>
-
-                        <div className="flex flex-1 flex-col p-4">
-                          <Link to={`/listing/${item.id}`}>
-                            <h3 className="font-editorial text-[21px] font-semibold leading-[1.2] text-charcoal line-clamp-2 min-h-[2.6rem] group-hover:text-maroon transition-colors">
-                              {item.title}
-                            </h3>
+                          <Link
+                            to={`/listing/${item.id}`}
+                            className="relative block h-44 sm:h-auto sm:w-52 shrink-0 overflow-hidden bg-ivory-warm"
+                          >
+                            <CategoryIllustration
+                              category={item.category}
+                              imageUrl={item.thumbImages[0]}
+                              alt={item.title}
+                              size="md"
+                            />
+                            <div className="absolute top-3 left-3">
+                              <StatusBadge status={item.status} />
+                            </div>
                           </Link>
-                          <div className="mt-2.5 flex items-baseline gap-2">
-                            <span className="font-mono text-lg font-semibold tabular-nums text-maroon-deep">
-                              ₹{item.price}
-                            </span>
-                            {item.originalPrice && (
-                              <span className="font-mono text-xs tabular-nums text-charcoal-light line-through">
-                                ₹{item.originalPrice}
-                              </span>
-                            )}
-                            <span className="ml-auto rounded-full border border-sandstone-light bg-ivory-warm px-2 py-0.5 font-mono text-[10px] text-charcoal-soft">
-                              {item.condition}
-                            </span>
+
+                          <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                            <div>
+                              <div className="flex items-center justify-between gap-2 text-[10.5px] uppercase tracking-[0.14em] text-charcoal-muted">
+                                <span className="truncate font-medium text-brass-dark">
+                                  {item.category}
+                                </span>
+                                <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-charcoal-soft">
+                                  <span className={cn("h-1.5 w-1.5 rounded-full", conditionDot)} />
+                                  {item.condition}
+                                </span>
+                              </div>
+                              <Link to={`/listing/${item.id}`}>
+                                <h3 className="mt-1.5 font-editorial text-2xl font-semibold leading-snug text-charcoal group-hover:text-maroon transition-colors">
+                                  {item.title}
+                                </h3>
+                              </Link>
+                              <div className="mt-2 flex flex-wrap items-baseline gap-2.5">
+                                <span className="font-mono text-lg font-semibold tabular-nums text-maroon-deep">
+                                  ₹{item.price}
+                                </span>
+                                {item.originalPrice && (
+                                  <span className="font-mono text-xs tabular-nums text-charcoal-light line-through">
+                                    ₹{item.originalPrice}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-sandstone-light/70 pt-3">
+                              <div className="flex flex-wrap items-center gap-3 text-xs text-charcoal-muted">
+                                <span className="inline-flex items-center gap-1">
+                                  <MapPin className="h-3.5 w-3.5 text-brass-dark" />
+                                  {item.pickupPoint}
+                                </span>
+                                {item.sellerRatingCount > 0 && (
+                                  <span className="inline-flex items-center gap-0.5 text-brass-dark">
+                                    <Star className="h-3 w-3 fill-brass text-brass" />
+                                    {item.sellerRatingAvg?.toFixed(1)}
+                                  </span>
+                                )}
+                                <span className="font-mono text-[10.5px]">{item.postedLabel}</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => toggleSaved(item.id)}
+                                  aria-label={isSaved ? "Remove from saved" : "Save item"}
+                                  className={cn(
+                                    "flex h-8 w-8 items-center justify-center rounded-full border transition-colors",
+                                    isSaved
+                                      ? "border-maroon bg-maroon text-brass-pale"
+                                      : "border-sandstone-light bg-ivory text-charcoal-soft hover:border-maroon hover:text-maroon"
+                                  )}
+                                >
+                                  <Heart className={cn("h-3.5 w-3.5", isSaved && "fill-current")} />
+                                </button>
+                                <Link
+                                  to={`/listing/${item.id}`}
+                                  className="inline-flex items-center gap-1.5 rounded-lg bg-maroon px-4 py-2 text-xs font-semibold text-ivory hover:bg-maroon-deep transition-colors"
+                                >
+                                  <span>Details</span>
+                                  <ArrowRight className="h-3.5 w-3.5" />
+                                </Link>
+                              </div>
+                            </div>
                           </div>
-                          <div className="mt-3 pt-3 flex items-center justify-between text-[11px] text-charcoal-muted border-t border-sandstone-light/70">
-                            <span className="inline-flex items-center gap-1 truncate">
-                              <MapPin className="h-3 w-3 shrink-0 text-brass-dark" />
-                              {item.pickupPoint}
-                            </span>
-                            <span className="shrink-0 inline-flex items-center gap-2">
-                              {item.sellerRatingCount > 0 && (
-                                <span className="inline-flex items-center gap-0.5 text-brass-dark">
-                                  <Star className="h-3 w-3 fill-brass text-brass" />
-                                  {item.sellerRatingAvg?.toFixed(1)}
+                        </motion.article>
+                      );
+                    }
+
+                    return (
+                      <TiltCard key={item.id} maxTilt={3.5} className="rounded-xl">
+                        <motion.article
+                          initial={false}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{
+                            duration: 0.25,
+                            delay: Math.min(idx * 0.03, 0.2),
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className={cn(
+                            "group relative flex h-full flex-col overflow-hidden rounded-xl border border-sandstone-light bg-ivory-pure shadow-card transition-all duration-300 hover:border-brass/70 hover:shadow-card-hover",
+                            isSold && "opacity-65"
+                          )}
+                        >
+                          <Link
+                            to={`/listing/${item.id}`}
+                            className="relative block h-44 overflow-hidden bg-ivory-warm"
+                          >
+                            <CategoryIllustration
+                              category={item.category}
+                              imageUrl={item.thumbImages[0]}
+                              alt={item.title}
+                              size="md"
+                            />
+                            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-charcoal/40 via-transparent to-transparent" />
+                            <div className="absolute top-3 left-3">
+                              <StatusBadge status={item.status} />
+                            </div>
+                          </Link>
+
+                          <button
+                            type="button"
+                            onClick={() => toggleSaved(item.id)}
+                            aria-label={isSaved ? "Remove from saved" : "Save item"}
+                            className={cn(
+                              "absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-colors",
+                              isSaved
+                                ? "bg-maroon text-brass-pale shadow-sm"
+                                : "bg-ivory-pure/90 text-charcoal-soft hover:bg-ivory-pure hover:text-maroon"
+                            )}
+                          >
+                            <Heart
+                              className={cn(
+                                "h-4 w-4 transition-colors",
+                                isSaved && "fill-current"
+                              )}
+                            />
+                          </button>
+
+                          <div className="flex flex-1 flex-col p-4">
+                            <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.14em] text-charcoal-muted">
+                              <span className="truncate font-medium text-brass-dark">
+                                {item.category}
+                              </span>
+                              <span className="inline-flex shrink-0 items-center gap-1 font-medium text-charcoal-soft">
+                                <span className={cn("h-1.5 w-1.5 rounded-full", conditionDot)} />
+                                {item.condition}
+                              </span>
+                            </div>
+
+                            <Link to={`/listing/${item.id}`}>
+                              <h3 className="mt-1.5 font-editorial text-[21px] font-semibold leading-[1.2] text-charcoal line-clamp-2 min-h-[2.6rem] group-hover:text-maroon transition-colors">
+                                {item.title}
+                              </h3>
+                            </Link>
+                            <div className="mt-2.5 flex items-baseline gap-2">
+                              <span className="font-mono text-lg font-semibold tabular-nums text-maroon-deep">
+                                ₹{item.price}
+                              </span>
+                              {item.originalPrice && (
+                                <span className="font-mono text-xs tabular-nums text-charcoal-light line-through">
+                                  ₹{item.originalPrice}
                                 </span>
                               )}
-                              <span className="font-mono text-[10px]">{item.postedLabel}</span>
-                            </span>
+                            </div>
+                            <div className="mt-3 pt-3 flex items-center justify-between text-[11px] text-charcoal-muted border-t border-sandstone-light/70">
+                              <span className="inline-flex items-center gap-1 truncate">
+                                <MapPin className="h-3 w-3 shrink-0 text-brass-dark" />
+                                {item.pickupPoint}
+                              </span>
+                              <span className="shrink-0 inline-flex items-center gap-2">
+                                {item.sellerRatingCount > 0 && (
+                                  <span className="inline-flex items-center gap-0.5 text-brass-dark">
+                                    <Star className="h-3 w-3 fill-brass text-brass" />
+                                    {item.sellerRatingAvg?.toFixed(1)}
+                                  </span>
+                                )}
+                                <span className="font-mono text-[10px]">{item.postedLabel}</span>
+                              </span>
+                            </div>
                           </div>
-                        </div>
-                      </motion.article>
+                        </motion.article>
+                      </TiltCard>
                     );
                   })}
                 </div>
