@@ -6,11 +6,15 @@ import { BRAND } from "@/config/brand";
 import { HeroNavbar } from "@/components/sections/HeroNavbar";
 import { CinematicHero } from "@/components/sections/CinematicHero";
 import { KineticMarquee } from "@/components/landing/KineticMarquee";
-import { ArchDoorTransition } from "@/components/landing/ArchDoorTransition";
+import { HorizontalGalleryRail } from "@/components/landing/HorizontalGalleryRail";
+import { HalftoneBand } from "@/components/landing/HalftoneBand";
+import { ArchitecturalPulseStrip } from "@/components/landing/ArchitecturalPulseStrip";
 import { CategoriesShelf } from "@/components/landing/CategoriesShelf";
-import { CuratedCollectionsStrip } from "@/components/landing/CuratedCollectionsStrip";
 import { ManifestoSection } from "@/components/landing/ManifestoSection";
-import { HowItWorksStacked } from "@/components/landing/HowItWorksStacked";
+import { ScrollShowcase3D } from "@/components/landing/ScrollShowcase3D";
+import { CuratedCollectionsStrip } from "@/components/landing/CuratedCollectionsStrip";
+import { CampusHubMap } from "@/components/landing/CampusHubMap";
+import { PhilosophySection } from "@/components/landing/PhilosophySection";
 import { CampusGuideAccordion } from "@/components/landing/CampusGuideAccordion";
 import { FinalCtaSection } from "@/components/landing/FinalCtaSection";
 import { SiteFooter } from "@/components/landing/SiteFooter";
@@ -108,21 +112,40 @@ export function LandingPage() {
   return (
     <div
       ref={pageRef}
-      className="relative min-h-screen bg-[#f1e8d8] text-charcoal overflow-x-clip"
+      className="relative min-h-screen bg-[#f3ebdd] text-charcoal overflow-x-clip"
     >
       <ScrollProgressBar />
       <CustomCursor />
       <CampusTelemetry />
       <HeroNavbar onScrollTop={scrollToTopFast} />
       <main>
+        {/* 1. Hero (untouched) */}
         <CinematicHero ready={ready} />
+        {/* 2. Kinetic campus marquee */}
         <KineticMarquee />
-        <ArchDoorTransition />
+        {/* 3. Pinned horizontal scroll gallery */}
+        <HorizontalGalleryRail />
+        <HalftoneBand from="burgundy" to="ivory" heightClass="h-12 sm:h-16" />
+        {/* 4. Sharp architectural pulse strip */}
+        <ArchitecturalPulseStrip />
+        {/* 5. Architectural category gallery */}
         <CategoriesShelf />
-        <CuratedCollectionsStrip />
+        {/* 6. Halftone + illuminated manifesto with 3D brass armillary orb */}
+        <HalftoneBand from="sandstone" to="burgundy" heightClass="h-14 sm:h-20" />
         <ManifestoSection />
-        <HowItWorksStacked />
+        {/* 7. Sticky 3D scroll storytelling */}
+        <ScrollShowcase3D />
+        <HalftoneBand from="burgundy" to="ivory" heightClass="h-14 sm:h-20" />
+        {/* 8. Curated campus collections */}
+        <CuratedCollectionsStrip />
+        {/* 9. Recently Released / Discover section intentionally omitted */}
+        {/* 10. Interactive campus hub schematic */}
+        <CampusHubMap />
+        {/* 11. Parallax editorial philosophy */}
+        <PhilosophySection />
+        {/* 12. FAQ accordion */}
         <CampusGuideAccordion />
+        {/* 13. Full-bleed golden-hour closing */}
         <FinalCtaSection />
       </main>
       <SiteFooter />

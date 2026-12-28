@@ -89,7 +89,7 @@ export function HorizontalGalleryRail() {
           CIRCULATION • पुनः • IIT (BHU)
         </motion.div>
 
-        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] items-end justify-between px-5 sm:px-10 mb-7">
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] items-end justify-between px-5 sm:px-10 xl:pr-20 mb-7">
           <div>
             <div className="font-mono text-[10px] uppercase tracking-[0.26em] text-brass-pale/85">
               02 / Horizontal Archive — Scroll to Glide · Sample Showcase

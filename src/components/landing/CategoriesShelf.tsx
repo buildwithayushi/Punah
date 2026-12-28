@@ -57,21 +57,20 @@ const CATEGORY_BENTO_META: Record<
 };
 
 /**
- * Full-bleed photographic Category Bento Grid matching the Punah preview
- * (`02-categories-bento.png`). Uses SpotDeal's exact CATEGORIES list and links
- * straight to /browse?cat=<cat>. No invented item counts or prices.
+ * Full-bleed photographic Category Bento Grid matching punah-ref HomeView section 5.
+ * Uses SpotDeal's exact CATEGORIES list and links to /browse?cat=<cat>.
  */
 export function CategoriesShelf() {
   return (
-    <section id="categories" className="cream-editorial-grid py-16 sm:py-24">
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-10 xl:px-20">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between border-b border-[#D5C3A6] pb-8">
+    <section id="categories" className="sandstone-surface py-20 sm:py-28">
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-10 xl:pr-20">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between border-b border-sandstone pb-8">
           <div>
-            <div className="font-mono text-[10.5px] uppercase tracking-[0.24em] text-[#8C6932]">
-              (01) Categories ·{" "}
-              <span className="font-devanagari text-xs tracking-normal">वर्गाः</span>
+            <div className="font-mono text-[10.5px] uppercase tracking-[0.24em] text-brass-dark">
+              03 / Curated Rooms •{" "}
+              <span className="font-devanagari text-xs tracking-normal">श्रेणयः</span>
             </div>
-            <h2 className="mt-2 font-editorial text-5xl sm:text-6xl font-medium tracking-[-0.02em] text-[#2A0E18]">
+            <h2 className="mt-2 font-editorial text-5xl sm:text-6xl font-medium tracking-[-0.02em] text-maroon-deep">
               Find What Your Room Needs.
             </h2>
           </div>
@@ -101,14 +100,13 @@ export function CategoriesShelf() {
                 <img
                   src={meta.image}
                   alt={cat}
-                  decoding="async"
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.08]"
                 />
                 <div
                   className="absolute inset-0 transition-opacity duration-500 group-hover:opacity-90"
                   style={{
                     background:
-                      "linear-gradient(180deg, rgba(28,10,16,0.42) 0%, rgba(28,10,16,0.18) 45%, rgba(28,10,16,0.92) 100%)",
+                      "linear-gradient(180deg, rgba(28,10,16,0.4) 0%, rgba(28,10,16,0.18) 45%, rgba(28,10,16,0.92) 100%)",
                   }}
                 />
 

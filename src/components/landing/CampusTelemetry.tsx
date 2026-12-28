@@ -1,53 +1,67 @@
 import { useEffect, useState } from "react";
 import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 
+const CAMPUS_STOPS = [
+  { at: 0, code: "HG", label: "Hyderabad Gate", dist: "0.00 km" },
+  { at: 0.25, code: "LC", label: "Limbdi Corner", dist: "0.42 km" },
+  { at: 0.5, code: "LTC", label: "ABLT & LTC", dist: "0.86 km" },
+  { at: 0.75, code: "VT", label: "VT Lawns", dist: "1.18 km" },
+  { at: 1, code: "GSMC", label: "Girls Zone", dist: "1.45 km" },
+];
+
 /**
- * Slim left & right edge pills matching the muse.ai Punah preview (Imgs 1–7).
- * - Left: campus coordinates & locality
- * - Right: live scroll percentage + brass tick track
+ * Exact punah-ref right-edge vertical telemetry rail.
+ * Tracks user scroll position as a poetic walk through IIT (BHU).
  */
 export function CampusTelemetry() {
   const { scrollYProgress } = useScroll();
   const [pct, setPct] = useState(0);
 
   useMotionValueEvent(scrollYProgress, "change", (v) => {
-    setPct(Math.round(v * 100));
+    setPct(v);
   });
 
-  return (
-    <>
-      {/* Left vertical coordinates pill */}
-      <aside
-        aria-label="Campus coordinates"
-        className="pointer-events-none fixed left-3 top-1/2 z-30 hidden xl:flex -translate-y-1/2 flex-col items-center gap-3 rounded-full border border-brass/35 bg-[#360C19]/85 px-2.5 py-5 text-ivory/80 backdrop-blur-md shadow-heritage"
-      >
-        <span
-          className="font-mono text-[9px] uppercase tracking-[0.2em] text-ivory/80"
-          style={{ writingMode: "vertical-rl" }}
-        >
-          25.27° N — 82.99° E · Lanka block
-        </span>
-      </aside>
+  const activeStop =
+    CAMPUS_STOPS.reduce((best, stop) =>
+      Math.abs(stop.at - pct) < Math.abs(best.at - pct) ? stop : best
+    ) || CAMPUS_STOPS[0];
 
-      {/* Right vertical scroll progress pill */}
-      <aside
-        aria-label="Scroll progress"
-        className="pointer-events-none fixed right-3 top-1/2 z-30 hidden xl:flex -translate-y-1/2 flex-col items-center gap-3 rounded-full border border-brass/35 bg-[#360C19]/85 px-2 py-5 text-ivory/85 backdrop-blur-md shadow-heritage"
-      >
-        <div className="relative h-14 w-[2px] overflow-hidden rounded-full bg-ivory/20">
-          <motion.div
-            style={{ scaleY: scrollYProgress, transformOrigin: "50% 0%" }}
-            className="h-full w-full bg-brass-light"
-          />
-        </div>
-        <span
-          className="font-mono text-[9px] uppercase tracking-[0.22em] text-brass-pale tabular-nums"
-          style={{ writingMode: "vertical-rl" }}
-        >
-          SCROLL {pct}%
-        </span>
-      </aside>
-    </>
+  const meters = Math.round(pct * 1450);
+
+  return (
+    <aside
+      aria-label="Campus scroll progress"
+      className="pointer-events-none fixed right-3 top-1/2 z-30 hidden xl:flex -translate-y-1/2 flex-col items-center gap-2 rounded-full border border-brass/30 bg-maroon-darker/65 px-2 py-3.5 text-brass-pale backdrop-blur-md shadow-heritage"
+    >
+      <span className="font-mono text-[8.5px] uppercase tracking-[0.18em] text-ivory/65 tabular-nums">
+        {String(meters).padStart(4, "0")}m
+      </span>
+
+      {/* Track */}
+      <div className="relative h-28 w-[2px] overflow-hidden rounded-full bg-ivory/20">
+        <motion.div
+          style={{ scaleY: scrollYProgress, transformOrigin: "50% 0%" }}
+          className="h-full w-full bg-gradient-to-b from-brass-pale via-brass to-river-light"
+        />
+      </div>
+
+      {/* Waypoint Dots */}
+      <div className="flex flex-col items-center gap-1.5 pt-0.5">
+        {CAMPUS_STOPS.map((stop) => {
+          const active = stop.code === activeStop.code;
+          return (
+            <span
+              key={stop.code}
+              className={`font-mono text-[8px] tracking-wider transition-all ${
+                active ? "text-brass-pale font-bold scale-110" : "text-ivory/35"
+              }`}
+            >
+              {stop.code}
+            </span>
+          );
+        })}
+      </div>
+    </aside>
   );
 }
 

@@ -17,7 +17,7 @@ export function PhilosophySection() {
 
   return (
     <section
-      id="trust"
+      id="philosophy"
       ref={philoRef}
       className="relative overflow-hidden sandstone-surface py-24 sm:py-32 px-5 sm:px-10"
     >

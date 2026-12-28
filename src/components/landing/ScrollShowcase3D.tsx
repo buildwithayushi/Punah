@@ -95,7 +95,7 @@ export function ScrollShowcase3D() {
         aria-hidden="true"
         className="heritage-grid pointer-events-none absolute inset-0 opacity-35"
       />
-      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-6 lg:px-8 xl:pr-20 lg:py-24">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Sticky 3D Showcase Frame */}
           <div className="lg:col-span-6 lg:sticky lg:top-24 lg:self-start">
