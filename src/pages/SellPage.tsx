@@ -99,10 +99,13 @@ export function SellPage() {
   return (
     <AppLayout title="Sell an Item">
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#FAFAFA]">
+        <div className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-brass-dark">
+          Pass It On • IIT (BHU), Varanasi
+        </div>
+        <h1 className="mt-2 font-editorial text-4xl sm:text-5xl font-semibold text-maroon-deep">
           Post a listing
         </h1>
-        <p className="mt-1 text-sm text-[#a1a1aa]">
+        <p className="mt-1 text-sm text-charcoal-muted">
           List in under 30 seconds and get found by verified students.
         </p>
 
@@ -114,14 +117,14 @@ export function SellPage() {
                 className={cn(
                   "h-1.5 rounded-full transition-colors",
                   idx <= step
-                    ? "bg-gradient-to-r from-[#10B981] to-[#10B981]"
-                    : "bg-white/10"
+                    ? "bg-gradient-to-r from-maroon to-brass"
+                    : "bg-sandstone-light"
                 )}
               />
               <p
                 className={cn(
-                  "text-[11px] font-medium",
-                  idx === step ? "text-[#FAFAFA]" : "text-[#71717a]"
+                  "font-mono text-[10px] uppercase tracking-[0.12em]",
+                  idx === step ? "font-semibold text-maroon-deep" : "text-charcoal-muted"
                 )}
               >
                 {label}
@@ -130,11 +133,11 @@ export function SellPage() {
           ))}
         </div>
 
-        <div className="mt-6 rounded-2xl border border-white/10 bg-[#121215]/85 p-6 sm:p-8 backdrop-blur-xl">
+        <div className="mt-6 rounded-2xl border border-sandstone bg-ivory-pure p-6 sm:p-8 shadow-card">
           {error && (
             <p
               role="alert"
-              className="mb-4 rounded-xl border border-[#ef4444]/35 bg-[#ef4444]/10 px-3.5 py-2.5 text-xs text-[#fca5a5]"
+              className="mb-4 rounded-xl border border-maroon/40 bg-maroon/10 px-3.5 py-2.5 text-xs text-maroon-deep"
             >
               {error}
             </p>
@@ -142,12 +145,12 @@ export function SellPage() {
 
           {step === 0 && (
             <div className="space-y-4">
-              <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-white/20 bg-[#09090B]/60 p-10 text-center hover:border-[#10B981]/60 transition-colors">
-                <Upload className="h-7 w-7 text-[#A1A1AA]" />
-                <p className="mt-3 text-sm font-medium text-[#FAFAFA]">
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-sandstone bg-ivory p-10 text-center hover:border-maroon transition-colors">
+                <Upload className="h-7 w-7 text-brass-dark" />
+                <p className="mt-3 text-sm font-semibold text-maroon-deep">
                   Upload up to {MAX_IMAGES} photos
                 </p>
-                <p className="mt-1 text-xs text-[#71717a]">
+                <p className="mt-1 text-xs text-charcoal-muted">
                   PNG or JPG. They are compressed and stored securely on publish.
                 </p>
                 <input
@@ -164,7 +167,7 @@ export function SellPage() {
                   {previews.map((url, idx) => (
                     <div
                       key={url}
-                      className="group relative h-20 overflow-hidden rounded-xl border border-white/15"
+                      className="group relative h-20 overflow-hidden rounded-xl border border-sandstone"
                     >
                       <img
                         src={url}
@@ -175,7 +178,7 @@ export function SellPage() {
                         type="button"
                         onClick={() => removeImage(idx)}
                         aria-label="Remove photo"
-                        className="absolute right-1 top-1 rounded-full bg-black/70 px-1.5 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100"
+                        className="absolute right-1 top-1 rounded-full bg-maroon-darker/80 px-1.5 text-xs text-ivory opacity-0 transition-opacity group-hover:opacity-100"
                       >
                         ×
                       </button>
@@ -190,11 +193,11 @@ export function SellPage() {
             <div className="space-y-4">
               <div>
                 <div className="mb-1 flex items-center justify-between">
-                  <label htmlFor="sell-title" className="text-xs font-medium text-[#d4d4d8]">
+                  <label htmlFor="sell-title" className="text-xs font-semibold text-charcoal-soft">
                     Title
                   </label>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] text-[#71717a]">
-                    <Sparkles className="h-3 w-3" />
+                  <span className="inline-flex items-center gap-1 rounded-full border border-sandstone-light bg-ivory-warm px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.08em] text-charcoal-muted">
+                    <Sparkles className="h-3 w-3 text-brass-dark" />
                     AI suggestions coming soon
                   </span>
                 </div>
@@ -204,19 +207,19 @@ export function SellPage() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Casio fx-991EX Scientific Calculator"
-                  className="h-11 w-full rounded-xl border border-white/12 bg-[#09090B] px-3.5 text-sm text-[#FAFAFA] focus:border-[#10B981] focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-sandstone bg-ivory px-3.5 text-sm text-charcoal placeholder:text-charcoal-light focus:border-maroon focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="sell-cat" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
+                <label htmlFor="sell-cat" className="mb-1 block text-xs font-semibold text-charcoal-soft">
                   Category
                 </label>
                 <select
                   id="sell-cat"
                   value={category}
                   onChange={(e) => setCategory(e.target.value as Category)}
-                  className="h-11 w-full rounded-xl border border-white/12 bg-[#09090B] px-3 text-sm text-[#FAFAFA] focus:border-[#10B981] focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-sandstone bg-ivory px-3 text-sm text-charcoal focus:border-maroon focus:outline-none"
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -227,7 +230,7 @@ export function SellPage() {
               </div>
 
               <div>
-                <label htmlFor="sell-desc" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
+                <label htmlFor="sell-desc" className="mb-1 block text-xs font-semibold text-charcoal-soft">
                   Description ({description.length}/400)
                 </label>
                 <textarea
@@ -237,12 +240,12 @@ export function SellPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Mention edition, age, included accessories, or any minor marks."
-                  className="w-full rounded-xl border border-white/12 bg-[#09090B] p-3.5 text-sm text-[#FAFAFA] focus:border-[#10B981] focus:outline-none"
+                  className="w-full rounded-xl border border-sandstone bg-ivory p-3.5 text-sm text-charcoal placeholder:text-charcoal-light focus:border-maroon focus:outline-none"
                 />
               </div>
 
               <div>
-                <p className="mb-2 text-xs font-medium text-[#d4d4d8]">Condition</p>
+                <p className="mb-2 text-xs font-semibold text-charcoal-soft">Condition</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {CONDITIONS.map((cond) => (
                     <button
@@ -250,10 +253,10 @@ export function SellPage() {
                       type="button"
                       onClick={() => setCondition(cond)}
                       className={cn(
-                        "rounded-xl border px-3 py-2 text-xs font-semibold transition-colors",
+                        "rounded-full border px-3 py-2 text-xs font-semibold transition-colors",
                         condition === cond
-                          ? "border-[#10B981] bg-[#10B981]/20 text-white"
-                          : "border-white/10 bg-[#09090B] text-[#a1a1aa]"
+                          ? "border-maroon bg-maroon text-ivory"
+                          : "border-sandstone-light bg-ivory text-charcoal-soft hover:border-brass"
                       )}
                     >
                       {cond}
@@ -268,7 +271,7 @@ export function SellPage() {
             <div className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="sell-price" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
+                  <label htmlFor="sell-price" className="mb-1 block text-xs font-semibold text-charcoal-soft">
                     Selling price (₹)
                   </label>
                   <input
@@ -279,11 +282,11 @@ export function SellPage() {
                     value={price}
                     onChange={(e) => setPrice(e.target.value)}
                     placeholder="600"
-                    className="h-11 w-full rounded-xl border border-white/12 bg-[#09090B] px-3.5 text-sm text-[#FAFAFA] focus:border-[#10B981] focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-sandstone bg-ivory px-3.5 text-sm font-mono text-charcoal placeholder:text-charcoal-light focus:border-maroon focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="sell-orig" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
+                  <label htmlFor="sell-orig" className="mb-1 block text-xs font-semibold text-charcoal-soft">
                     Original price (optional)
                   </label>
                   <input
@@ -293,20 +296,20 @@ export function SellPage() {
                     value={originalPrice}
                     onChange={(e) => setOriginalPrice(e.target.value)}
                     placeholder="1450"
-                    className="h-11 w-full rounded-xl border border-white/12 bg-[#09090B] px-3.5 text-sm text-[#FAFAFA] focus:border-[#10B981] focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-sandstone bg-ivory px-3.5 text-sm font-mono text-charcoal placeholder:text-charcoal-light focus:border-maroon focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="sell-pickup" className="mb-1 block text-xs font-medium text-[#d4d4d8]">
+                <label htmlFor="sell-pickup" className="mb-1 block text-xs font-semibold text-charcoal-soft">
                   Safe pickup point
                 </label>
                 <select
                   id="sell-pickup"
                   value={pickupPoint}
                   onChange={(e) => setPickupPoint(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-white/12 bg-[#09090B] px-3 text-sm text-[#FAFAFA] focus:border-[#10B981] focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-sandstone bg-ivory px-3 text-sm text-charcoal focus:border-maroon focus:outline-none"
                 >
                   {pickupOptions.map((p) => (
                     <option key={p} value={p}>
@@ -314,7 +317,7 @@ export function SellPage() {
                     </option>
                   ))}
                 </select>
-                <p className="mt-1.5 text-[11px] text-[#71717a]">
+                <p className="mt-1.5 text-[11px] text-charcoal-muted">
                   We never show or ask for room numbers - meet in public spots.
                 </p>
               </div>
@@ -323,34 +326,34 @@ export function SellPage() {
 
           {step === 3 && (
             <div className="space-y-4">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#4ade80]">
-                <CheckCircle2 className="h-4 w-4" />
+              <div className="flex items-center gap-2 text-sm font-semibold text-river-deep">
+                <CheckCircle2 className="h-4 w-4 text-river" />
                 Ready to publish
               </div>
-              <div className="rounded-2xl border border-white/12 bg-[#09090B]/80 p-5">
-                <p className="text-xs text-[#a1a1aa]">
+              <div className="rounded-2xl border border-sandstone-light bg-ivory p-5">
+                <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-brass-dark">
                   {category} · {condition}
                 </p>
-                <h3 className="mt-1 font-display text-xl font-bold text-[#FAFAFA]">
+                <h3 className="mt-1 font-editorial text-2xl font-semibold text-maroon-deep">
                   {title || "Untitled item"}
                 </h3>
-                <p className="mt-2 text-sm text-[#d4d4d8]">
+                <p className="mt-2 text-sm text-charcoal-soft">
                   {description || "No description provided."}
                 </p>
                 <div className="mt-4 flex items-baseline gap-2">
-                  <span className="font-display text-2xl font-bold text-[#FAFAFA]">
+                  <span className="font-mono text-2xl font-semibold text-maroon-deep">
                     ₹{price || 0}
                   </span>
                   {originalPrice && (
-                    <span className="text-xs text-[#71717a] line-through">
+                    <span className="font-mono text-xs text-charcoal-light line-through">
                       ₹{originalPrice}
                     </span>
                   )}
                 </div>
-                <p className="mt-2 text-xs text-[#a1a1aa]">
+                <p className="mt-2 text-xs text-charcoal-muted">
                   Pickup: {pickupPoint}
                 </p>
-                <p className="mt-1 text-xs text-[#a1a1aa]">
+                <p className="mt-1 text-xs text-charcoal-muted">
                   {files.length} photo{files.length === 1 ? "" : "s"} attached
                 </p>
               </div>
@@ -358,10 +361,11 @@ export function SellPage() {
           )}
 
           {/* Footer Navigation */}
-          <div className="mt-8 flex items-center justify-between pt-4 border-t border-white/[0.08]">
+          <div className="mt-8 flex items-center justify-between pt-4 border-t border-sandstone-light">
             <Button
               variant="ghost"
               size="sm"
+              className="rounded-full"
               disabled={step === 0}
               onClick={() => setStep((s) => Math.max(s - 1, 0))}
             >
@@ -370,7 +374,7 @@ export function SellPage() {
             </Button>
 
             {step < STEPS.length - 1 ? (
-              <Button variant="gradient" size="sm" onClick={nextStep}>
+              <Button variant="gradient" size="sm" className="rounded-full" onClick={nextStep}>
                 Next
                 <ArrowRight className="h-4 w-4" />
               </Button>
@@ -378,6 +382,7 @@ export function SellPage() {
               <Button
                 variant="gradient"
                 size="sm"
+                className="rounded-full"
                 disabled={publishing}
                 onClick={handlePublish}
               >
