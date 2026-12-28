@@ -60,9 +60,11 @@ function CountCard({
   accent?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#121215] p-5">
-      <p className="text-xs text-[#a1a1aa]">{label}</p>
-      <p className={cn("mt-1 font-display text-3xl font-bold text-[#FAFAFA]", accent)}>
+    <div className="rounded-xl border border-sandstone-light bg-ivory-pure p-5 shadow-card">
+      <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-charcoal-muted">
+        {label}
+      </p>
+      <p className={cn("mt-1.5 font-mono text-3xl font-semibold tabular-nums text-maroon-deep", accent)}>
         {value}
       </p>
     </div>
@@ -172,10 +174,10 @@ export function DashboardPage() {
                   type="button"
                   onClick={() => setTab(t)}
                   className={cn(
-                    "shrink-0 rounded-xl px-4 py-2.5 text-left text-sm font-medium transition-colors",
+                    "shrink-0 rounded-full px-4 py-2 text-left text-xs font-semibold transition-colors",
                     tab === t
-                      ? "bg-[#10B981]/20 text-white border border-[#10B981]/35"
-                      : "text-[#a1a1aa] hover:bg-white/[0.04] hover:text-white"
+                      ? "bg-maroon text-ivory shadow-sm"
+                      : "border border-sandstone-light bg-ivory-pure text-charcoal-soft hover:border-brass hover:text-maroon"
                   )}
                 >
                   {t}
@@ -186,17 +188,17 @@ export function DashboardPage() {
 
           <div className="flex-1 min-w-0">
             {actionError && (
-              <p className="mb-4 rounded-xl border border-[#ef4444]/40 bg-[#ef4444]/10 px-4 py-2.5 text-xs text-[#fca5a5]">
+              <p className="mb-4 rounded-xl border border-maroon/40 bg-maroon/10 px-4 py-2.5 text-xs text-maroon-deep">
                 {actionError}
               </p>
             )}
             {tab === "Overview" && (
               <div className="space-y-6">
-                <div>
-                  <h1 className="font-display text-3xl font-bold text-[#FAFAFA]">
+                <div className="rounded-2xl border border-brass/30 bg-maroon-deep p-6 text-ivory shadow-heritage">
+                  <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-ivory">
                     Hey, {user?.name.split(" ")[0] ?? "Student"}
                   </h1>
-                  <p className="mt-1 text-sm text-[#a1a1aa]">
+                  <p className="mt-1 text-xs sm:text-sm text-ivory/75">
                     {[user?.hostelName, user?.departmentName, user?.year]
                       .filter(Boolean)
                       .join(" · ") || "Verified campus member"}
@@ -204,8 +206,8 @@ export function DashboardPage() {
                 </div>
 
                 {needsOnboarding && (
-                  <div className="flex flex-col gap-3 rounded-2xl border border-[#10B981]/35 bg-[#10B981]/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-sm text-[#fed7aa]">
+                  <div className="flex flex-col gap-3 rounded-2xl border border-brass/50 bg-ivory-warm px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm text-maroon-deep">
                       Finish your profile so buyers can find and trust you.
                     </p>
                     <Link to="/onboarding" className="shrink-0">
@@ -231,28 +233,28 @@ export function DashboardPage() {
                 </div>
 
                 {hasActions && (
-                  <div className="rounded-2xl border border-[#10B981]/35 bg-[#10B981]/[0.07] p-5">
-                    <h2 className="font-display text-lg font-bold text-[#FAFAFA]">
+                  <div className="rounded-2xl border border-brass/45 bg-ivory-pure p-5 shadow-card">
+                    <h2 className="font-editorial text-2xl font-semibold text-maroon-deep">
                       Action needed
                     </h2>
                     <div className="mt-3 space-y-3">
                       {activeReservations.map((r) => (
                         <div
                           key={r.id}
-                          className="rounded-xl border border-white/10 bg-[#09090B]/70 p-4"
+                          className="rounded-xl border border-sandstone-light bg-ivory p-4"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <Link
                               to={`/listing/${r.listingId}`}
-                              className="truncate font-display text-sm font-bold text-[#FAFAFA] hover:text-[#A1A1AA]"
+                              className="truncate font-editorial text-lg font-semibold text-maroon-deep hover:underline"
                             >
                               {r.listing?.title ?? "Listing"}
                             </Link>
-                            <span className="shrink-0 rounded-full border border-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#d4d4d8]">
+                            <span className="shrink-0 rounded-full border border-brass/45 bg-brass/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-maroon-deep">
                               {r.role === "seller" ? "Buyer waiting" : "Reserved"}
                             </span>
                           </div>
-                          <p className="mt-1 text-[11px] text-[#a1a1aa]">
+                          <p className="mt-1 text-[11px] text-charcoal-muted">
                             {r.role === "seller"
                               ? "A buyer reserved your item."
                               : "You reserved this item. Confirm once you have it."}
@@ -345,15 +347,15 @@ export function DashboardPage() {
                       {staleChecks.map((n) => (
                         <div
                           key={n.id}
-                          className="rounded-xl border border-white/10 bg-[#09090B]/70 p-4"
+                          className="rounded-xl border border-sandstone-light bg-ivory p-4"
                         >
                           <Link
                             to={`/listing/${n.listingId}`}
-                            className="font-display text-sm font-bold text-[#FAFAFA] hover:text-[#A1A1AA]"
+                            className="font-editorial text-lg font-semibold text-maroon-deep hover:underline"
                           >
                             Is this still available?
                           </Link>
-                          <p className="mt-1 text-[11px] text-[#a1a1aa]">
+                          <p className="mt-1 text-[11px] text-charcoal-muted">
                             {n.body || "Buyers saw this listing a while ago."}
                           </p>
                           <div className="mt-3 flex flex-wrap gap-2">
@@ -390,10 +392,10 @@ export function DashboardPage() {
 
                 <div className="flex flex-wrap gap-3">
                   <Link to="/sell">
-                    <Button variant="gradient">Post new listing</Button>
+                    <Button variant="gradient" className="rounded-full">Post new listing</Button>
                   </Link>
                   <Link to="/requests">
-                    <Button variant="ghost">View buyer requests</Button>
+                    <Button variant="ghost" className="rounded-full">View buyer requests</Button>
                   </Link>
                 </div>
               </div>
@@ -401,7 +403,7 @@ export function DashboardPage() {
 
             {tab === "My Listings" && (
               <div className="space-y-3">
-                <h2 className="font-display text-2xl font-bold text-[#FAFAFA] mb-4">
+                <h2 className="font-editorial text-3xl font-semibold text-maroon-deep mb-4">
                   My Listings
                 </h2>
                 {listings.length === 0 ? (
@@ -419,23 +421,23 @@ export function DashboardPage() {
                     return (
                     <div
                       key={item.id}
-                      className="rounded-2xl border border-white/10 bg-[#121215] p-4"
+                      className="rounded-2xl border border-sandstone-light bg-ivory-pure p-4 shadow-card"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
                             <Link
                               to={`/listing/${item.id}`}
-                              className="truncate font-display text-base font-bold text-[#FAFAFA] hover:text-[#A1A1AA]"
+                              className="truncate font-editorial text-xl font-semibold text-maroon-deep hover:underline"
                             >
                               {item.title}
                             </Link>
                             <StatusBadge status={item.status} />
                           </div>
-                          <p className="mt-1 text-xs text-[#a1a1aa] inline-flex items-center gap-1">
-                            ₹{item.price}
+                          <p className="mt-1 text-xs text-charcoal-muted inline-flex items-center gap-1">
+                            <span className="font-mono font-semibold text-charcoal">₹{item.price}</span>
                             <span aria-hidden="true">·</span>
-                            <MapPin className="h-3 w-3 text-[#10B981]" />
+                            <MapPin className="h-3 w-3 text-brass-dark" />
                             {item.pickupPoint}
                           </p>
                         </div>
@@ -445,6 +447,7 @@ export function DashboardPage() {
                               <Button
                                 variant="ghost"
                                 size="sm"
+                                className="rounded-full"
                                 onClick={() =>
                                   handleTogglePause(item.id, item.status !== "paused")
                                 }
@@ -464,6 +467,7 @@ export function DashboardPage() {
                               <Button
                                 variant="ghost"
                                 size="sm"
+                                className="rounded-full"
                                 onClick={() => handleMarkSold(item.id)}
                               >
                                 <Check className="h-3.5 w-3.5" />
@@ -474,24 +478,25 @@ export function DashboardPage() {
                           <Button
                             variant="outline"
                             size="sm"
+                            className="rounded-full"
                             aria-label={`Delete ${item.title}`}
                             onClick={() => handleDelete(item.id)}
                           >
-                            <Trash2 className="h-3.5 w-3.5 text-[#f87171]" />
+                            <Trash2 className="h-3.5 w-3.5 text-maroon" />
                           </Button>
                         </div>
                       </div>
 
                       {/* Who reserved it + the seller's post-reservation actions. */}
                       {item.status === "reserved" && res && (
-                        <div className="mt-3 rounded-xl border border-[#f59e0b]/35 bg-[#f59e0b]/10 p-3">
-                          <p className="text-xs text-[#fde68a]">
+                        <div className="mt-3 rounded-xl border border-brass/45 bg-ivory-warm p-3">
+                          <p className="text-xs font-semibold text-maroon-deep">
                             Reserved by {res.counterpart?.name ?? "a buyer"}
                             {res.counterpart?.hostel
                               ? ` · ${res.counterpart.hostel}`
                               : ""}
                           </p>
-                          <p className="mt-1 text-[11px] text-[#d4d4d8]">
+                          <p className="mt-1 text-[11px] text-charcoal-soft">
                             Meet: {res.meetupPoint || item.pickupPoint || "to confirm"}
                             {res.meetupTimeNote ? ` · ${res.meetupTimeNote}` : ""}
                           </p>
@@ -499,6 +504,7 @@ export function DashboardPage() {
                             <Button
                               size="sm"
                               variant="ghost"
+                              className="rounded-full"
                               disabled={actionBusy !== null}
                               onClick={() =>
                                 runAction(`rel-${res.id}`, () =>
@@ -511,6 +517,7 @@ export function DashboardPage() {
                             <Button
                               size="sm"
                               variant="ghost"
+                              className="rounded-full"
                               disabled={actionBusy !== null}
                               onClick={() =>
                                 runAction(`ext-${res.id}`, () =>
@@ -523,6 +530,7 @@ export function DashboardPage() {
                             <Button
                               size="sm"
                               variant="gradient"
+                              className="rounded-full"
                               disabled={actionBusy !== null}
                               onClick={() =>
                                 runAction(`sold-${res.id}`, () =>
@@ -535,6 +543,7 @@ export function DashboardPage() {
                             <Button
                               size="sm"
                               variant="outline"
+                              className="rounded-full"
                               disabled={actionBusy !== null}
                               onClick={() =>
                                 runAction(`soldout-${res.id}`, () =>
@@ -556,7 +565,7 @@ export function DashboardPage() {
 
             {tab === "Saved" && (
               <div>
-                <h2 className="font-display text-2xl font-bold text-[#FAFAFA] mb-4">
+                <h2 className="font-editorial text-3xl font-semibold text-maroon-deep mb-4">
                   Saved Items
                 </h2>
                 {saved.length === 0 ? (
@@ -570,13 +579,13 @@ export function DashboardPage() {
                       <Link
                         key={item.id}
                         to={`/listing/${item.id}`}
-                        className="rounded-2xl border border-white/10 bg-[#121215] p-4 hover:border-white/25 transition-colors"
+                        className="rounded-2xl border border-sandstone-light bg-ivory-pure p-4 shadow-card hover:border-brass transition-colors"
                       >
                         <StatusBadge status={item.status} />
-                        <h3 className="mt-2 font-display text-base font-bold text-[#FAFAFA]">
+                        <h3 className="mt-2 font-editorial text-xl font-semibold text-maroon-deep">
                           {item.title}
                         </h3>
-                        <p className="text-sm font-semibold text-[#FAFAFA] mt-1">
+                        <p className="font-mono text-sm font-semibold text-charcoal mt-1">
                           ₹{item.price}
                         </p>
                       </Link>
@@ -588,7 +597,7 @@ export function DashboardPage() {
 
             {tab === "Requests" && (
               <div>
-                <h2 className="font-display text-2xl font-bold text-[#FAFAFA] mb-4">
+                <h2 className="font-editorial text-3xl font-semibold text-maroon-deep mb-4">
                   My Requests
                 </h2>
                 {requests.length === 0 ? (
@@ -605,17 +614,17 @@ export function DashboardPage() {
                     {requests.map((req) => (
                       <div
                         key={req.id}
-                        className="rounded-2xl border border-white/10 bg-[#121215] p-4"
+                        className="rounded-2xl border border-sandstone-light bg-ivory-pure p-4 shadow-card"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <h3 className="font-display text-base font-bold text-[#FAFAFA]">
+                          <h3 className="font-editorial text-xl font-semibold text-maroon-deep">
                             {req.title}
                           </h3>
-                          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#d4d4d8]">
+                          <span className="rounded-full border border-brass/45 bg-brass/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-maroon-deep">
                             {req.status}
                           </span>
                         </div>
-                        <p className="mt-1 text-xs text-[#a1a1aa]">
+                        <p className="mt-1 font-mono text-xs text-charcoal-muted">
                           Budget ₹{req.budget} · {req.daysLeft}d left
                         </p>
                       </div>
@@ -627,7 +636,7 @@ export function DashboardPage() {
 
             {tab === "Reservations" && (
               <div>
-                <h2 className="font-display text-2xl font-bold text-[#FAFAFA] mb-4">
+                <h2 className="font-editorial text-3xl font-semibold text-maroon-deep mb-4">
                   Reservations
                 </h2>
                 {reservations.length === 0 ? (
@@ -640,21 +649,21 @@ export function DashboardPage() {
                     {reservations.map((r) => (
                       <div
                         key={r.id}
-                        className="rounded-2xl border border-white/10 bg-[#121215] p-4"
+                        className="rounded-2xl border border-sandstone-light bg-ivory-pure p-4 shadow-card"
                       >
                         <Link
                           to={`/listing/${r.listingId}`}
-                          className="block hover:text-[#A1A1AA]"
+                          className="block hover:opacity-85"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <h3 className="font-display text-base font-bold text-[#FAFAFA]">
+                            <h3 className="font-editorial text-xl font-semibold text-maroon-deep">
                               {r.listing?.title ?? "Listing"}
                             </h3>
-                            <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#d4d4d8]">
+                            <span className="rounded-full border border-sandstone bg-ivory-warm px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-maroon-deep">
                               {r.status}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-[#a1a1aa]">
+                          <p className="mt-1 text-xs text-charcoal-muted">
                             You are the {r.role} ·{" "}
                             {r.meetupPoint ? `Meet: ${r.meetupPoint}` : "Meetup to confirm"}
                           </p>
@@ -666,6 +675,7 @@ export function DashboardPage() {
                             <Button
                               size="sm"
                               variant="gradient"
+                              className="rounded-full"
                               disabled={actionBusy !== null}
                               onClick={() =>
                                 runAction(`rcv-${r.id}`, () =>
@@ -686,9 +696,9 @@ export function DashboardPage() {
             )}
 
             {tab === "Profile" && (
-              <div className="rounded-2xl border border-white/10 bg-[#121215] p-6 space-y-4 max-w-lg">
+              <div className="rounded-2xl border border-sandstone bg-ivory-pure p-6 space-y-4 max-w-lg shadow-card">
                 <div className="flex items-center gap-4">
-                  <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#10B981] to-[#10B981] font-display text-lg font-bold text-white">
+                  <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border border-brass/50 bg-maroon font-editorial text-xl font-semibold text-brass-pale">
                     {user?.avatarUrl ? (
                       <img
                         src={user.avatarUrl}
@@ -701,43 +711,43 @@ export function DashboardPage() {
                     )}
                   </div>
                   <div className="min-w-0">
-                    <h2 className="truncate font-display text-xl font-bold text-[#FAFAFA]">
+                    <h2 className="truncate font-editorial text-2xl font-semibold text-maroon-deep">
                       {user?.name}
                     </h2>
-                    <p className="truncate text-xs text-[#a1a1aa]">{user?.email}</p>
+                    <p className="truncate text-xs text-charcoal-muted">{user?.email}</p>
                   </div>
                 </div>
 
-                <dl className="grid grid-cols-1 gap-y-2 text-sm text-[#d4d4d8]">
+                <dl className="grid grid-cols-1 gap-y-2 border-t border-sandstone-light pt-4 text-sm text-charcoal-soft">
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[#a1a1aa]">Department</dt>
-                    <dd className="text-right">
+                    <dt className="text-charcoal-muted">Department</dt>
+                    <dd className="text-right font-medium text-charcoal">
                       {user?.departmentName || "Not set"}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[#a1a1aa]">Batch</dt>
-                    <dd className="text-right">
+                    <dt className="text-charcoal-muted">Batch</dt>
+                    <dd className="text-right font-medium text-charcoal">
                       {user?.batchYear ?? "Not set"}
                       {user?.year ? ` · ${user.year}` : ""}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[#a1a1aa]">Hostel</dt>
-                    <dd className="text-right">{user?.hostelName || "Not set"}</dd>
+                    <dt className="text-charcoal-muted">Hostel</dt>
+                    <dd className="text-right font-medium text-charcoal">{user?.hostelName || "Not set"}</dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[#a1a1aa]">Role</dt>
-                    <dd className="text-right capitalize">{user?.role}</dd>
+                    <dt className="text-charcoal-muted">Role</dt>
+                    <dd className="text-right font-medium capitalize text-charcoal">{user?.role}</dd>
                   </div>
                 </dl>
 
                 <Link to="/onboarding">
-                  <Button variant="ghost" size="sm" className="w-full">
+                  <Button variant="ghost" size="sm" className="w-full rounded-full mt-2">
                     Edit my details
                   </Button>
                 </Link>
-                <p className="text-xs text-[#71717a]">
+                <p className="text-xs text-charcoal-muted">
                   This info comes from your IIT BHU student account and the
                   details you confirmed at sign-up. Saving changes updates both
                   the database and the interface.
@@ -746,7 +756,7 @@ export function DashboardPage() {
             )}
 
             {loading && tab === "Overview" && (
-              <p className="mt-4 text-xs text-[#71717a]">Loading your stats...</p>
+              <p className="mt-4 text-xs text-charcoal-muted">Loading your stats...</p>
             )}
           </div>
         </div>
