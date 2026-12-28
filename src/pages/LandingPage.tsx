@@ -22,6 +22,7 @@ import { BackToTopButton } from "@/components/ui/BackToTopButton";
 import { ScrollProgressBar } from "@/components/landing/ScrollProgressBar";
 import { CustomCursor } from "@/components/landing/CustomCursor";
 import { CampusTelemetry } from "@/components/landing/CampusTelemetry";
+import { PreloaderCurtain } from "@/components/landing/PreloaderCurtain";
 import { usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -114,6 +115,7 @@ export function LandingPage() {
       ref={pageRef}
       className="relative min-h-screen bg-[#f3ebdd] text-charcoal overflow-x-clip"
     >
+      <PreloaderCurtain />
       <ScrollProgressBar />
       <CustomCursor />
       <CampusTelemetry />
