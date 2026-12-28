@@ -18,7 +18,7 @@ import {
 } from "../lib/listingQuery";
 
 const DEFAULT_COLLEGE_ID = "00000000-0000-0000-0000-000000000001";
-const MAX_IMAGE_BYTES = MARKETPLACE_RULES.MAX_IMAGE_BYTES; // 5 MB
+const MAX_IMAGE_BYTES = MARKETPLACE_RULES.MAX_IMAGE_BYTES; // 1 MB
 const ALLOWED_IMAGE_TYPES = new Set(["image/webp", "image/jpeg", "image/png"]);
 
 /** Verify real file magic bytes so spoofed MIME types are rejected server-side. */
@@ -409,16 +409,33 @@ listingRoutes.delete("/listings/:id", async (c) => {
   }
 
   const now = nowMs();
+  const imgRows = await c.env.DB.prepare(
+    "SELECT object_key, thumb_key FROM listing_images WHERE listing_id = ?"
+  )
+    .bind(id)
+    .all<{ object_key: string; thumb_key: string | null }>();
+
   await c.env.DB.prepare(
     "UPDATE listings SET deleted_at = ?, status = 'paused', updated_at = ? WHERE id = ?"
   )
     .bind(now, now, id)
     .run();
 
+  const keys = new Set<string>();
+  for (const row of imgRows.results ?? []) {
+    if (row.object_key) keys.add(row.object_key);
+    if (row.thumb_key) keys.add(row.thumb_key);
+  }
+  if (keys.size > 0) {
+    await Promise.allSettled(
+      Array.from(keys).map((key) => c.env.IMAGES.delete(key))
+    );
+  }
+
   return c.json({ ok: true });
 });
 
-/** Upload listing image pair (JPG/PNG/WebP up to 5 MB, magic-byte verified). */
+/** Upload listing image pair to Workers KV (JPG/PNG/WebP up to 1 MB, magic-byte verified). */
 listingRoutes.post("/listings/:id/images", async (c) => {
   const user = requireActiveUser(await getSessionUser(c));
   const listingId = c.req.param("id");
@@ -459,7 +476,7 @@ listingRoutes.post("/listings/:id/images", async (c) => {
     throw new ApiError("VALIDATION_ERROR", "Only JPG, PNG, or WebP images are allowed.", 400);
   }
   if (fullFile.size > MAX_IMAGE_BYTES) {
-    throw new ApiError("VALIDATION_ERROR", "Image exceeds 5 MB limit.", 400);
+    throw new ApiError("VALIDATION_ERROR", "Image exceeds 1 MB limit.", 400);
   }
 
   const rawFullBytes = new Uint8Array(await fullFile.arrayBuffer());
@@ -469,24 +486,35 @@ listingRoutes.post("/listings/:id/images", async (c) => {
   }
   // Strip EXIF/GPS/IPTC metadata segments from JPEG uploads on the server
   const fullBytes = detectedFull === "image/jpeg" ? stripJpegMetadata(rawFullBytes) : rawFullBytes;
+  if (fullBytes.byteLength > MAX_IMAGE_BYTES) {
+    throw new ApiError("VALIDATION_ERROR", "Image exceeds 1 MB limit.", 400);
+  }
 
   const imageId = newId();
   const ext = detectedFull === "image/png" ? "png" : detectedFull === "image/jpeg" ? "jpg" : "webp";
   const fullKey = `${user.id}/${listingId}/${imageId}-full.${ext}`;
-  await c.env.IMAGES.put(fullKey, fullBytes, {
-    httpMetadata: { contentType: detectedFull },
+  await c.env.IMAGES.put(fullKey, fullBytes.slice().buffer, {
+    metadata: { contentType: detectedFull },
   });
 
   let thumbKey = fullKey;
-  if (thumbFile instanceof File && ALLOWED_IMAGE_TYPES.has(thumbFile.type) && thumbFile.size <= MAX_IMAGE_BYTES) {
+  if (thumbFile instanceof File && ALLOWED_IMAGE_TYPES.has(thumbFile.type)) {
+    if (thumbFile.size > MAX_IMAGE_BYTES) {
+      await c.env.IMAGES.delete(fullKey).catch(() => {});
+      throw new ApiError("VALIDATION_ERROR", "Thumbnail image exceeds 1 MB limit.", 400);
+    }
     const rawThumbBytes = new Uint8Array(await thumbFile.arrayBuffer());
     const detectedThumb = detectImageType(rawThumbBytes);
     if (detectedThumb) {
       const thumbBytes = detectedThumb === "image/jpeg" ? stripJpegMetadata(rawThumbBytes) : rawThumbBytes;
+      if (thumbBytes.byteLength > MAX_IMAGE_BYTES) {
+        await c.env.IMAGES.delete(fullKey).catch(() => {});
+        throw new ApiError("VALIDATION_ERROR", "Thumbnail image exceeds 1 MB limit.", 400);
+      }
       const tExt = detectedThumb === "image/png" ? "png" : detectedThumb === "image/jpeg" ? "jpg" : "webp";
       thumbKey = `${user.id}/${listingId}/${imageId}-thumb.${tExt}`;
-      await c.env.IMAGES.put(thumbKey, thumbBytes, {
-        httpMetadata: { contentType: detectedThumb },
+      await c.env.IMAGES.put(thumbKey, thumbBytes.slice().buffer, {
+        metadata: { contentType: detectedThumb },
       });
     }
   }
@@ -510,7 +538,7 @@ listingRoutes.post("/listings/:id/images", async (c) => {
   );
 });
 
-/** Local-dev R2 object serving route; returns 404 for hidden/deleted/suspended-seller images. */
+/** Workers KV object serving route; returns 404 for hidden/deleted/suspended-seller images. */
 listingRoutes.get("/images/*", async (c) => {
   const key = c.req.path.replace(/^\/api\/images\//, "");
   if (!key || key.includes("..")) {
@@ -545,14 +573,16 @@ listingRoutes.get("/images/*", async (c) => {
     }
   }
 
-  const obj = await c.env.IMAGES.get(key);
-  if (!obj) {
+  const { value, metadata } = await c.env.IMAGES.getWithMetadata<{
+    contentType?: string;
+  }>(key, "arrayBuffer");
+  if (!value) {
     throw new ApiError("NOT_FOUND", "Image not found.", 404);
   }
   const headers = new Headers();
-  headers.set("Content-Type", obj.httpMetadata?.contentType || "image/webp");
+  headers.set("Content-Type", metadata?.contentType || "image/webp");
   headers.set("Cache-Control", "public, max-age=31536000, immutable");
-  return new Response(obj.body, { status: 200, headers });
+  return new Response(value, { status: 200, headers });
 });
 
 /** Saved listings (bookmarks). */

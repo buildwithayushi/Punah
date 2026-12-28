@@ -1,6 +1,6 @@
 export interface Env {
   DB: D1Database;
-  IMAGES: R2Bucket;
+  IMAGES: KVNamespace;
   DEV_ALLOW_ANY_GOOGLE?: string;
   ALLOWED_TEST_EMAILS?: string;
   ADMIN_EMAILS?: string;
@@ -45,7 +45,7 @@ export const MARKETPLACE_RULES = {
   NO_SHOW_UPHELD_THRESHOLD: 3,
   NO_SHOW_BLOCK_DURATION_MS: 7 * 24 * 60 * 60 * 1000,
   REVIEW_PAIR_COOLDOWN_MS: 30 * 24 * 60 * 60 * 1000,
-  MAX_IMAGE_BYTES: 5 * 1024 * 1024,
+  MAX_IMAGE_BYTES: 1 * 1024 * 1024,
   MAX_LISTING_PRICE: 1_000_000,
 } as const;
 

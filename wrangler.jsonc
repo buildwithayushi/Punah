@@ -16,10 +16,10 @@
 			"database_id": "03a6bb5a-a7c9-4a24-ab41-f2ae86e85f85"
 		}
 	],
-	"r2_buckets": [
+	"kv_namespaces": [
 		{
 			"binding": "IMAGES",
-			"bucket_name": "spotdeal-images"
+			"id": "ee62188b859247c4be9e821db7b77e75"
 		}
 	],
 	"vars": {
