@@ -108,10 +108,10 @@ export function CinematicHero(_props: CinematicHeroProps) {
       <div className="pointer-events-none relative z-30 mx-auto flex min-h-[100svh] lg:h-full max-w-[1440px] flex-col justify-between px-5 pt-24 pb-7 sm:px-10 sm:pt-28">
         <div className="flex items-center justify-between gap-4">
           <div className="font-mono text-[10px] uppercase tracking-[0.26em] text-brass-pale/90">
-            01 / IIT (BHU) Varanasi · Campus Marketplace
+            01 / IIT (BHU) Varanasi — Est. 1919 Heritage
           </div>
           <div className="hidden md:block font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/50">
-            @itbhu.ac.in • Verified Students
+            @itbhu.ac.in • Unified Campus Feed
           </div>
         </div>
 
@@ -120,7 +120,7 @@ export function CinematicHero(_props: CinematicHeroProps) {
             पुनः — वस्तूनां पुनः उपयोगः
           </div>
 
-          <h1 className="font-editorial text-[50px] sm:text-7xl xl:text-[88px] font-medium leading-[0.95] tracking-[-0.03em] text-ivory">
+          <h1 className="font-editorial text-[44px] sm:text-6xl xl:text-[78px] font-medium leading-[0.95] tracking-[-0.03em] text-ivory">
             <span className="block overflow-hidden">
               <motion.span
                 initial={false}
@@ -128,23 +128,34 @@ export function CinematicHero(_props: CinematicHeroProps) {
                 transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                 className="block"
               >
-                Used once.
+                Your Campus.
+              </motion.span>
+            </span>
+            <span className="block overflow-hidden">
+              <motion.span
+                initial={false}
+                animate={reduced ? undefined : { y: [15, 0] }}
+                transition={{ duration: 0.58, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+                className="block"
+              >
+                Your Things.
               </motion.span>
             </span>
             <span className="block overflow-hidden">
               <motion.span
                 initial={false}
                 animate={reduced ? undefined : { y: [16, 0] }}
-                transition={{ duration: 0.62, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.62, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
                 className="block italic text-brass-pale"
               >
-                Useful again.
+                Their Next Chapter.
               </motion.span>
             </span>
           </h1>
 
           <p className="mt-6 max-w-md text-sm sm:text-[15px] leading-relaxed text-ivory/80">
-            Buy, sell and request second-hand things within IIT BHU.
+            One calm, verified marketplace for IIT (BHU) hostels. Buy, sell, and hold everyday
+            essentials for 24 hours — zero noisy WhatsApp scroll.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3.5">
@@ -174,7 +185,7 @@ export function CinematicHero(_props: CinematicHeroProps) {
             <VaranasiLiveClock variant="dark" />
           </div>
           <div className="hidden lg:flex items-center gap-2 rounded-full border border-brass/30 bg-maroon-darker/70 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/90 backdrop-blur-md">
-            <span>Scroll to Explore</span>
+            <span>Scroll to Glide</span>
             <ArrowDown className="h-3.5 w-3.5 text-brass-light animate-bounce" />
           </div>
           <div className="w-0 sm:w-44" />

@@ -12,7 +12,7 @@ const CENTER_LINKS: Array<
 > = [
   { label: "Categories", href: "#categories", sectionId: "categories" },
   { label: "How it works", href: "#how-it-works", sectionId: "how-it-works" },
-  { label: "Trust", href: "#trust", sectionId: "trust" },
+  { label: "Campus guide", href: "#trust", sectionId: "trust" },
   { label: "Requests", to: "/requests", isRoute: true },
 ];
 
@@ -136,17 +136,15 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
     return () => window.removeEventListener("scroll", updateActive);
   }, []);
 
-  const isDarkHero = !scrolled;
-
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
       <nav
         aria-label="Primary navigation"
         className={cn(
-          "pointer-events-auto mx-auto flex h-14 sm:h-[62px] max-w-6xl items-center justify-between rounded-full border px-4 sm:px-6 backdrop-blur-xl transition-colors duration-200",
-          isDarkHero
-            ? "border-brass/30 bg-maroon-deep/75 text-ivory shadow-[0_14px_38px_-14px_rgba(29,10,17,0.7)]"
-            : "border-sandstone bg-ivory-pure/95 text-charcoal shadow-heritage"
+          "pointer-events-auto mx-auto flex h-14 sm:h-[62px] max-w-6xl items-center justify-between rounded-full border border-sandstone/90 bg-ivory-pure/[0.96] px-4 sm:px-6 text-charcoal backdrop-blur-xl transition-shadow duration-200",
+          scrolled
+            ? "shadow-heritage"
+            : "shadow-[0_14px_38px_-14px_rgba(29,10,17,0.45)]"
         )}
       >
         <a
@@ -156,23 +154,13 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
         >
           <PunahMark
             className="h-7 w-7 sm:h-8 sm:w-8 transition-transform duration-300 group-hover:scale-105"
-            variant={isDarkHero ? "brass" : "dark"}
+            variant="dark"
           />
           <span className="flex items-baseline gap-1.5 leading-none">
-            <span
-              className={cn(
-                "font-editorial text-xl sm:text-2xl font-semibold tracking-[0.06em]",
-                isDarkHero ? "text-ivory" : "text-maroon-deep"
-              )}
-            >
+            <span className="font-editorial text-xl sm:text-2xl font-semibold tracking-[0.06em] text-maroon-deep">
               PUNAH
             </span>
-            <span
-              className={cn(
-                "font-devanagari text-xs sm:text-sm",
-                isDarkHero ? "text-brass-pale" : "text-brass-dark"
-              )}
-            >
+            <span className="font-devanagari text-xs sm:text-sm text-brass-dark">
               पुनः
             </span>
           </span>
@@ -185,12 +173,7 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
                 <Link
                   key={link.label}
                   to={link.to}
-                  className={cn(
-                    "relative py-1 text-[13px] font-medium tracking-[0.02em] transition-colors",
-                    isDarkHero
-                      ? "text-ivory/80 hover:text-ivory"
-                      : "text-charcoal-soft hover:text-maroon"
-                  )}
+                  className="relative py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-charcoal-soft transition-colors hover:text-maroon"
                 >
                   {link.label}
                 </Link>
@@ -204,24 +187,17 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
                 onClick={(e) => handleNavClick(e, link.href, link.sectionId)}
                 aria-current={isActive ? "true" : undefined}
                 className={cn(
-                  "relative py-1 text-[13px] font-medium tracking-[0.02em] transition-colors",
-                  isDarkHero
-                    ? isActive
-                      ? "text-brass-pale"
-                      : "text-ivory/80 hover:text-ivory"
-                    : isActive
+                  "relative py-1 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors",
+                  isActive
                     ? "text-maroon font-semibold"
-                    : "text-charcoal-soft hover:text-maroon"
+                    : "font-medium text-charcoal-soft hover:text-maroon"
                 )}
               >
                 {link.label}
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className={cn(
-                      "absolute inset-x-0 -bottom-0.5 h-[1.5px]",
-                      isDarkHero ? "bg-brass-light" : "bg-maroon"
-                    )}
+                    className="absolute inset-x-0 -bottom-0.5 h-[1.5px] bg-maroon"
                   />
                 )}
               </a>
@@ -234,12 +210,7 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
             to="/browse"
             aria-label="Browse and search items"
             title="Browse items"
-            className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-full border transition-colors",
-              isDarkHero
-                ? "border-brass/35 text-ivory/85 hover:border-brass hover:bg-brass/15"
-                : "border-sandstone text-charcoal-soft hover:border-maroon hover:text-maroon"
-            )}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-sandstone text-charcoal-soft transition-colors hover:border-maroon hover:bg-ivory-warm hover:text-maroon"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
           </Link>
@@ -247,12 +218,7 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
           {isLoggedIn ? (
             <Link
               to="/dashboard"
-              className={cn(
-                "hidden md:inline-flex items-center justify-center rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition-all",
-                isDarkHero
-                  ? "bg-brass text-maroon-deep hover:bg-brass-light"
-                  : "bg-maroon text-ivory hover:bg-maroon-deep"
-              )}
+              className="hidden md:inline-flex items-center justify-center rounded-full bg-brass px-5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-maroon-deep shadow-brass transition-colors hover:bg-brass-light"
             >
               Dashboard
             </Link>
@@ -261,24 +227,14 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
               <button
                 type="button"
                 onClick={() => goToAuth("/login")}
-                className={cn(
-                  "hidden md:inline-flex items-center rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors",
-                  isDarkHero
-                    ? "border-brass/45 text-ivory hover:bg-brass/15"
-                    : "border-maroon/30 text-maroon hover:bg-maroon/5"
-                )}
+                className="hidden md:inline-flex items-center rounded-full border border-maroon/35 px-4 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-maroon transition-colors hover:bg-maroon/5"
               >
                 Login
               </button>
               <button
                 type="button"
                 onClick={() => goToAuth("/signup")}
-                className={cn(
-                  "hidden md:inline-flex items-center justify-center rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition-all",
-                  isDarkHero
-                    ? "bg-brass text-maroon-deep hover:bg-brass-light shadow-brass"
-                    : "bg-maroon text-ivory hover:bg-maroon-deep shadow-card"
-                )}
+                className="hidden md:inline-flex items-center justify-center rounded-full bg-brass px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-maroon-deep shadow-brass transition-colors hover:bg-brass-light"
               >
                 Get Started
               </button>
@@ -289,12 +245,7 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
             ref={menuTriggerRef}
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
-            className={cn(
-              "md:hidden flex h-9 w-9 items-center justify-center rounded-full border transition-colors",
-              isDarkHero
-                ? "border-brass/35 text-ivory hover:bg-brass/15"
-                : "border-sandstone text-charcoal hover:border-maroon"
-            )}
+            className="md:hidden flex h-9 w-9 items-center justify-center rounded-full border border-sandstone text-charcoal transition-colors hover:border-maroon hover:text-maroon"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-sheet"
