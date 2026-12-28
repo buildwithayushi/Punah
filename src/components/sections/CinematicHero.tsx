@@ -1,206 +1,185 @@
-import { useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import {
-  ArrowRight,
-  CheckCircle2,
-  ChevronDown,
-  MessageSquareOff,
-  Plus,
-  Radio,
-} from "lucide-react";
-import { BRAND } from "@/config/brand";
-import { Button } from "@/components/ui/button";
-import { MagneticButton } from "@/components/motion/MagneticButton";
-import { HeroProductShowcase } from "@/components/hero/HeroProductShowcase";
+import { ArrowDown, ArrowRight } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 import { usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
+import { HeritageStamp } from "@/components/landing/HeritageStamp";
+import { VaranasiLiveClock } from "@/components/landing/CampusTelemetry";
+import { MagneticButton } from "@/components/landing/MagneticButton";
+
+const HeroScene3D = lazy(() =>
+  import("@/components/hero/HeroScene3D").then((m) => ({
+    default: m.HeroScene3D,
+  }))
+);
 
 interface CinematicHeroProps {
   ready: boolean;
 }
 
-const HEADLINE_WORDS = ["Stop", "scrolling.", "Start", "finding."];
+const SCENE_CAT_TO_BROWSE: Record<string, string> = {
+  kitchen: "Hostel Gear",
+  electronics: "Electronics",
+  accessories: "Hostel Gear",
+  books: "Books",
+};
 
-const BADGES = [
-  { label: "Verified students only", icon: CheckCircle2 },
-  { label: "Live availability", icon: Radio },
-  { label: "No buried WhatsApp messages", icon: MessageSquareOff },
-];
+function HeroFallback() {
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-maroon-deep">
+      <img
+        src="/images/hero-fallback.jpg"
+        alt="Punah campus essentials"
+        className="h-full w-full object-cover opacity-80"
+      />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#1D0A11]/92 via-[#1D0A11]/45 to-transparent" />
+    </div>
+  );
+}
 
-export function CinematicHero({ ready }: CinematicHeroProps) {
+/**
+ * Deep maroon Punah hero with giant editorial serif headline ("Used once. / Useful again."),
+ * Devanagari accent (पुनः), and existing /browse and /sell actions.
+ */
+export function CinematicHero(_props: CinematicHeroProps) {
   const reduced = usePrefersReducedMotion();
-  const heroRef = useRef<HTMLElement>(null);
+  const { isLoggedIn } = useAuth();
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    // Keep hero clean and accessible without heavy scroll-pinning lag
-  }, []);
+  const handleSellClick = () => {
+    if (isLoggedIn) {
+      navigate("/sell");
+    } else {
+      navigate("/login", { state: { from: "/sell" } });
+    }
+  };
+
+  const handleSelectSceneCategory = (cat: string) => {
+    const mapped = SCENE_CAT_TO_BROWSE[cat];
+    navigate(mapped ? `/browse?cat=${encodeURIComponent(mapped)}` : "/browse");
+  };
 
   return (
     <section
       id="hero"
-      ref={heroRef}
-      className="relative flex min-h-[100svh] w-full items-center overflow-hidden bg-[#09090B] pt-24 pb-16 sm:pt-28 sm:pb-20"
+      className="maroon-stage relative min-h-[100svh] lg:h-[100svh] lg:max-h-[1040px] w-full overflow-hidden text-ivory"
     >
-      {/* Subtle architectural hairline grid & studio vignette */}
+      {/* Giant subtle background watermark */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 subtle-grid-bg opacity-60"
-      />
+        className="pointer-events-none absolute inset-x-0 top-[14%] flex justify-center overflow-hidden select-none"
+      >
+        <span className="font-editorial text-[26vw] font-medium leading-[0.82] tracking-[-0.05em] text-ivory/[0.04]">
+          PUNAH
+        </span>
+      </div>
+
+      {/* 3D Stage */}
+      <div className="absolute inset-0 z-10">
+        {reduced ? (
+          <HeroFallback />
+        ) : (
+          <Suspense fallback={<HeroFallback />}>
+            <HeroScene3D onSelectCategory={handleSelectSceneCategory} />
+          </Suspense>
+        )}
+      </div>
+
+      {/* Readability scrims */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 z-20 lg:hidden"
         style={{
           background:
-            "radial-gradient(ellipse 65% 55% at 72% 48%, rgba(16, 185, 129, 0.065), transparent 65%), radial-gradient(ellipse 55% 45% at 22% 30%, rgba(250, 250, 250, 0.03), transparent 70%)",
+            "linear-gradient(180deg, rgba(29,10,17,0.38) 0%, rgba(29,10,17,0.78) 42%, rgba(29,10,17,0.88) 70%, rgba(29,10,17,0.52) 100%)",
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#09090B] to-transparent"
+        className="pointer-events-none hidden lg:block absolute inset-y-0 left-0 z-20 w-[54%]"
+        style={{
+          background:
+            "linear-gradient(90deg, rgba(29,10,17,0.94) 0%, rgba(29,10,17,0.74) 52%, rgba(29,10,17,0) 100%)",
+        }}
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-          {/* Left Side: Editorial Typography & CTAs */}
-          <div className="lg:col-span-6 text-center lg:text-left">
-            {/* Subtle campus badge */}
-            <motion.div
-              initial={reduced ? false : { opacity: 0, y: 12 }}
-              animate={ready || reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#121215] px-3.5 py-1.5 text-xs font-medium text-[#A1A1AA]"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-              IIT (BHU) Student Marketplace
-            </motion.div>
-
-            {/* Tight Editorial Headline */}
-            <h1
-              className="font-display font-bold leading-[1.06] tracking-[-0.04em] text-[#FAFAFA]"
-              style={{ fontSize: "clamp(2.6rem, 5.4vw, 4.9rem)" }}
-            >
-              {HEADLINE_WORDS.map((word, idx) => (
-                <span
-                  key={word}
-                  className="inline-block overflow-hidden align-bottom mr-[0.2em] pb-1"
-                >
-                  <motion.span
-                    initial={reduced ? false : { y: "105%", opacity: 0 }}
-                    animate={
-                      ready || reduced
-                        ? { y: "0%", opacity: 1 }
-                        : { y: "105%", opacity: 0 }
-                    }
-                    transition={{
-                      duration: 0.62,
-                      delay: reduced ? 0 : 0.06 + idx * 0.07,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    className={`inline-block ${
-                      idx >= 2 ? "text-[#10B981]" : "text-[#FAFAFA]"
-                    }`}
-                  >
-                    {word}
-                  </motion.span>
-                </span>
-              ))}
-            </h1>
-
-            {/* Subtext */}
-            <motion.p
-              initial={reduced ? false : { opacity: 0, y: 16 }}
-              animate={ready || reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-              transition={{
-                duration: 0.5,
-                delay: reduced ? 0 : 0.28,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="mx-auto mt-5 max-w-lg text-[16px] sm:text-lg leading-relaxed text-[#A1A1AA] lg:mx-0"
-            >
-              {BRAND.heroSubtext}
-            </motion.p>
-
-            {/* Primary CTA (solid white, black text) + Secondary Outline CTA */}
-            <motion.div
-              initial={reduced ? false : { opacity: 0, y: 16 }}
-              animate={ready || reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-              transition={{
-                duration: 0.48,
-                delay: reduced ? 0 : 0.36,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="mt-8 flex flex-wrap items-center justify-center gap-3.5 lg:justify-start"
-            >
-              <MagneticButton>
-                <Link to="/browse">
-                  <Button
-                    size="lg"
-                    className="min-h-[48px] px-7 rounded-full bg-[#FAFAFA] text-[#09090B] font-semibold hover:bg-[#E4E4E7]"
-                  >
-                    Browse Items
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </Link>
-              </MagneticButton>
-
-              <MagneticButton>
-                <Link to="/requests">
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="min-h-[48px] px-7 rounded-full border-white/[0.14] bg-[#121215]/60 text-[#FAFAFA] hover:border-white/30 hover:bg-[#121215]"
-                  >
-                    <Plus className="h-4 w-4" />
-                    Post a request
-                  </Button>
-                </Link>
-              </MagneticButton>
-            </motion.div>
-
-            {/* Minimal Status Badges */}
-            <motion.div
-              initial={reduced ? false : { opacity: 0, y: 12 }}
-              animate={ready || reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-              transition={{
-                duration: 0.45,
-                delay: reduced ? 0 : 0.44,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 lg:justify-start"
-            >
-              {BADGES.map((badge) => {
-                const Icon = badge.icon;
-                return (
-                  <span
-                    key={badge.label}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA]"
-                  >
-                    <Icon className="h-3.5 w-3.5 text-[#10B981]" />
-                    {badge.label}
-                  </span>
-                );
-              })}
-            </motion.div>
+      {/* Foreground Copy (visible by default, never gated on opacity:0) */}
+      <div className="pointer-events-none relative z-30 mx-auto flex min-h-[100svh] lg:h-full max-w-[1440px] flex-col justify-between px-5 pt-24 pb-7 sm:px-10 sm:pt-28">
+        <div className="flex items-center justify-between gap-4">
+          <div className="font-mono text-[10px] uppercase tracking-[0.26em] text-brass-pale/90">
+            01 / IIT (BHU) Varanasi · Campus Marketplace
           </div>
-
-          {/* Right Side: Studio-lit layered 2.5D Product Showcase */}
-          <div className="lg:col-span-6">
-            <HeroProductShowcase ready={ready} reduced={reduced} />
+          <div className="hidden md:block font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/50">
+            @itbhu.ac.in • Verified Students
           </div>
         </div>
-      </div>
 
-      {/* Minimal Scroll Cue */}
-      <a
-        href="#problem-solution"
-        aria-label="Scroll to explore"
-        className="hidden sm:flex absolute bottom-6 left-1/2 -translate-x-1/2 flex-col items-center gap-1 text-[#71717A] transition-colors hover:text-[#FAFAFA]"
-      >
-        <span className="text-[10px] font-medium uppercase tracking-[0.28em]">
-          Scroll
-        </span>
-        <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
-      </a>
+        <div className="pointer-events-auto max-w-2xl my-auto py-8">
+          <div className="font-devanagari text-lg text-brass-pale/90 mb-3">
+            पुनः — वस्तूनां पुनः उपयोगः
+          </div>
+
+          <h1 className="font-editorial text-[50px] sm:text-7xl xl:text-[88px] font-medium leading-[0.95] tracking-[-0.03em] text-ivory">
+            <span className="block overflow-hidden">
+              <motion.span
+                initial={false}
+                animate={reduced ? undefined : { y: [14, 0] }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                className="block"
+              >
+                Used once.
+              </motion.span>
+            </span>
+            <span className="block overflow-hidden">
+              <motion.span
+                initial={false}
+                animate={reduced ? undefined : { y: [16, 0] }}
+                transition={{ duration: 0.62, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                className="block italic text-brass-pale"
+              >
+                Useful again.
+              </motion.span>
+            </span>
+          </h1>
+
+          <p className="mt-6 max-w-md text-sm sm:text-[15px] leading-relaxed text-ivory/80">
+            Buy, sell and request second-hand things within IIT BHU.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <Link
+              to="/browse"
+              data-cursor="EXPLORE"
+              className="group inline-flex items-center gap-2.5 rounded-full bg-brass px-7 py-3.5 text-sm font-semibold text-maroon-deep shadow-brass transition-colors hover:bg-brass-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory"
+            >
+              <span>Browse items</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+
+            <MagneticButton
+              type="button"
+              onClick={handleSellClick}
+              cursorLabel="SELL"
+              className="inline-flex items-center gap-2 rounded-full border border-ivory/35 bg-maroon-darker/45 px-6 py-3.5 text-sm font-medium text-ivory backdrop-blur-sm transition-colors hover:border-brass-pale hover:bg-ivory/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
+            >
+              <span>Sell an item</span>
+            </MagneticButton>
+          </div>
+        </div>
+
+        <div className="pointer-events-auto flex flex-wrap items-end justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <HeritageStamp className="hidden sm:flex h-20 w-20" variant="light" />
+            <VaranasiLiveClock variant="dark" />
+          </div>
+          <div className="hidden lg:flex items-center gap-2 rounded-full border border-brass/30 bg-maroon-darker/70 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-ivory/90 backdrop-blur-md">
+            <span>Scroll to Explore</span>
+            <ArrowDown className="h-3.5 w-3.5 text-brass-light animate-bounce" />
+          </div>
+          <div className="w-0 sm:w-44" />
+        </div>
+      </div>
     </section>
   );
 }

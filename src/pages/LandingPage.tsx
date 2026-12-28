@@ -3,33 +3,30 @@ import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BRAND } from "@/config/brand";
-import { Preloader } from "@/components/hero/Preloader";
-import { CustomCursor } from "@/components/hero/CustomCursor";
 import { HeroNavbar } from "@/components/sections/HeroNavbar";
 import { CinematicHero } from "@/components/sections/CinematicHero";
-import { ProblemSolutionSection } from "@/components/problem-solution/ProblemSolutionSection";
-import { LiveAvailabilitySection } from "@/components/live-availability/LiveAvailabilitySection";
-import { TrustSection } from "@/components/trust/TrustSection";
-import { StatsSection } from "@/components/landing/StatsSection";
+import { KineticMarquee } from "@/components/landing/KineticMarquee";
+import { ArchDoorTransition } from "@/components/landing/ArchDoorTransition";
+import { CategoriesShelf } from "@/components/landing/CategoriesShelf";
+import { CuratedCollectionsStrip } from "@/components/landing/CuratedCollectionsStrip";
+import { ManifestoSection } from "@/components/landing/ManifestoSection";
+import { HowItWorksStacked } from "@/components/landing/HowItWorksStacked";
+import { CampusGuideAccordion } from "@/components/landing/CampusGuideAccordion";
 import { FinalCtaSection } from "@/components/landing/FinalCtaSection";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { BackToTopButton } from "@/components/ui/BackToTopButton";
+import { ScrollProgressBar } from "@/components/landing/ScrollProgressBar";
+import { CustomCursor } from "@/components/landing/CustomCursor";
+import { CampusTelemetry } from "@/components/landing/CampusTelemetry";
 import { usePrefersReducedMotion } from "@/hooks/useMediaPreferences";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function LandingPage() {
-  const [ready, setReady] = useState(false);
+  const [ready] = useState(true);
   const pageRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const reduced = usePrefersReducedMotion();
-
-  const handlePreloaderComplete = useCallback(() => {
-    setReady(true);
-    window.setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 120);
-  }, []);
 
   const scrollToTopFast = useCallback(() => {
     const lenis = lenisRef.current;
@@ -58,7 +55,7 @@ export function LandingPage() {
   }, [reduced]);
 
   useEffect(() => {
-    document.title = `${BRAND.name} — Campus Marketplace`;
+    document.title = `${BRAND.name} — Used once. Useful again.`;
   }, []);
 
   useEffect(() => {
@@ -111,17 +108,21 @@ export function LandingPage() {
   return (
     <div
       ref={pageRef}
-      className="relative min-h-screen bg-[#09090B] text-[#FAFAFA] overflow-x-clip"
+      className="relative min-h-screen bg-[#f1e8d8] text-charcoal overflow-x-clip"
     >
+      <ScrollProgressBar />
       <CustomCursor />
-      <Preloader onComplete={handlePreloaderComplete} />
+      <CampusTelemetry />
       <HeroNavbar onScrollTop={scrollToTopFast} />
       <main>
         <CinematicHero ready={ready} />
-        <ProblemSolutionSection />
-        <LiveAvailabilitySection />
-        <TrustSection />
-        <StatsSection />
+        <KineticMarquee />
+        <ArchDoorTransition />
+        <CategoriesShelf />
+        <CuratedCollectionsStrip />
+        <ManifestoSection />
+        <HowItWorksStacked />
+        <CampusGuideAccordion />
         <FinalCtaSection />
       </main>
       <SiteFooter />
