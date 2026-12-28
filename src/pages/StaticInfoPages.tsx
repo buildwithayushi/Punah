@@ -3,14 +3,23 @@ import { Link } from "react-router-dom";
 import {
   ArrowLeft,
   CheckCircle2,
+  Clock,
   ExternalLink,
   Github,
   Instagram,
   Linkedin,
+  Lock,
+  MapPin,
+  ShieldCheck,
+  Users,
 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
+import { TiltCard } from "@/components/ui/TiltCard";
+import { HalftoneBand } from "@/components/landing/HalftoneBand";
+import { HeritageStamp } from "@/components/landing/HeritageStamp";
+import { GoldenEmbers } from "@/components/landing/GoldenEmbers";
 import { DEVELOPER } from "@/config/developer";
 
 function InfoShell({
@@ -261,19 +270,168 @@ export function PrivacyPage() {
   );
 }
 
+const CAMPUS_GUIDE_HUBS = [
+  {
+    name: "Limbdi Corner (LC)",
+    zone: "Social Hub",
+    hours: "8:00 AM – 9:30 PM",
+    tip: "Bustling chai & hangout hub between classes — ideal for daylight handoffs.",
+  },
+  {
+    name: "Hyderabad Gate",
+    zone: "South Gate",
+    hours: "7:00 AM – 10:00 PM",
+    tip: "Well-lit south entrance with foot traffic all day — great for quick pickups.",
+  },
+  {
+    name: "Rajputana Courtyard Gate",
+    zone: "1927 Belt",
+    hours: "7:30 AM – 9:00 PM",
+    tip: "Right on the Limbdi–Rajputana axis; convenient for cycle test rides.",
+  },
+  {
+    name: "Lecture Theatre Complex (LTC)",
+    zone: "Academics",
+    hours: "8:00 AM – 7:00 PM",
+    tip: "Easy book, calculator, and drafter handoffs between tutorial hours.",
+  },
+  {
+    name: "Vishwanath Temple (VT) Lawns",
+    zone: "BHU Core",
+    hours: "7:00 AM – 8:30 PM",
+    tip: "Open landmark lawns in the heart of BHU — calm spot to test electronics.",
+  },
+  {
+    name: "GSMC / Girls Hostel Main Gate",
+    zone: "Girls Zone",
+    hours: "7:00 AM – 9:00 PM",
+    tip: "Guarded public hostel gate — keep room numbers private and meet outside.",
+  },
+];
+
 export function SafetyTipsPage() {
   return (
-    <InfoShell title="Campus Safety Tips" eyebrow="Stay Safe">
-      <ul className="list-disc space-y-2 pl-5">
-        <li>
-          Always meet at public campus spots (Main Gate, Library, Canteen, or
-          hostel gate).
-        </li>
-        <li>Inspect and test electronics, calculators, and cycles before paying.</li>
-        <li>Never share OTPs or send advance payments to unverified accounts.</li>
-        <li>Use the Report button if a listing feels suspicious.</li>
-      </ul>
-    </InfoShell>
+    <AppLayout title="Campus Guide & Safety">
+      <div className="min-h-screen">
+        {/* Burgundy Heritage Masthead */}
+        <section className="burgundy-stage relative overflow-hidden pt-20 pb-20 text-ivory">
+          <div className="heritage-grid pointer-events-none absolute inset-0 opacity-45" />
+          <GoldenEmbers count={14} />
+
+          <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-6 px-5 sm:px-10 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-3xl">
+              <div className="font-mono text-[10.5px] uppercase tracking-[0.24em] text-brass-pale">
+                Safety, Charter &amp; Campus Heritage •{" "}
+                <span className="font-devanagari text-xs">नियमावली</span>
+              </div>
+              <h1 className="mt-3 font-editorial text-5xl sm:text-7xl font-medium leading-[1.0] tracking-[-0.02em]">
+                Safe Exchanges Across{" "}
+                <span className="italic text-brass-pale">IIT (BHU).</span>
+              </h1>
+              <p className="mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-ivory/80">
+                Punah is an independent student-built community marketplace crafted specifically for
+                IIT (BHU), Varanasi. Trust comes from verified institutional email access, clear
+                reservation rules, and public daylight handoffs.
+              </p>
+            </div>
+            <HeritageStamp className="hidden md:flex h-28 w-28 shrink-0" variant="light" />
+          </div>
+        </section>
+
+        <HalftoneBand from="burgundy" to="sandstone" heightClass="h-12 sm:h-16" />
+
+        <div className="sandstone-surface py-16 sm:py-24">
+          <div className="mx-auto max-w-7xl px-5 sm:px-10">
+            {/* Fair-Use Reservation Rules */}
+            <div className="grid grid-cols-1 gap-px border border-sandstone bg-sandstone sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  icon: Clock,
+                  title: "24h / 48h",
+                  label: "Hold Duration",
+                  desc: "Pending holds last 24 hours; accepted holds extend to 48 hours automatically.",
+                },
+                {
+                  icon: Users,
+                  title: "Max 3",
+                  label: "Active Holds / Buyer",
+                  desc: "Up to 3 active holds, 3 per item, 3 per seller, and 3 per day (IST).",
+                },
+                {
+                  icon: ShieldCheck,
+                  title: "5 / Day",
+                  label: "Listing Limit",
+                  desc: "Up to 5 new listings per student each day (IST) to keep the feed clean.",
+                },
+                {
+                  icon: Lock,
+                  title: "@itbhu.ac.in",
+                  label: "Verified Access",
+                  desc: "Personal Gmail, Yahoo, or Outlook accounts are strictly blocked.",
+                },
+              ].map((rule) => {
+                const Icon = rule.icon;
+                return (
+                  <div key={rule.label} className="bg-ivory-pure p-7 transition-colors hover:bg-ivory">
+                    <Icon className="h-5 w-5 text-brass-dark" />
+                    <div className="mt-4 font-editorial text-3xl font-semibold text-maroon-deep break-words">
+                      {rule.title}
+                    </div>
+                    <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-river-deep">
+                      {rule.label}
+                    </div>
+                    <p className="mt-2.5 text-xs leading-relaxed text-charcoal-muted">{rule.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Pickup Hubs */}
+            <div className="mt-20">
+              <div className="font-mono text-[10.5px] uppercase tracking-[0.24em] text-brass-dark">
+                Public Daylight Exchange Spots
+              </div>
+              <h2 className="mt-2 font-editorial text-4xl sm:text-5xl font-medium text-maroon-deep">
+                Recommended Pickup Landmarks
+              </h2>
+              <p className="mt-2 text-sm text-charcoal-muted">
+                Always inspect items in well-lit public campus spaces. Never publish exact hostel
+                room numbers on listings.
+              </p>
+              <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {CAMPUS_GUIDE_HUBS.map((hub) => (
+                  <TiltCard key={hub.name} maxTilt={4} className="rounded-xl">
+                    <div className="h-full rounded-xl border border-sandstone-light bg-ivory-pure p-6 shadow-card">
+                      <div className="flex items-center gap-2 font-editorial text-2xl font-semibold text-maroon-deep">
+                        <MapPin className="h-4 w-4 text-brass-dark shrink-0" />
+                        <span>{hub.name}</span>
+                      </div>
+                      <div className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-river-deep">
+                        {hub.zone} • {hub.hours}
+                      </div>
+                      <p className="mt-3 text-xs leading-relaxed text-charcoal-muted">{hub.tip}</p>
+                    </div>
+                  </TiltCard>
+                ))}
+              </div>
+            </div>
+
+            {/* Safety Checklist */}
+            <div className="mt-16 rounded-2xl border border-sandstone-light bg-ivory-pure p-6 sm:p-8 shadow-card">
+              <h2 className="font-editorial text-3xl font-semibold text-maroon-deep">
+                Before You Pay
+              </h2>
+              <ul className="mt-4 list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-charcoal-soft">
+                <li>Always meet at public campus spots (Main Gate, Library, Canteen, or hostel gate).</li>
+                <li>Inspect and test electronics, calculators, and cycles before paying.</li>
+                <li>Never share OTPs or send advance payments to unverified accounts.</li>
+                <li>Use the Report button on any live listing page if something feels suspicious.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </AppLayout>
   );
 }
 

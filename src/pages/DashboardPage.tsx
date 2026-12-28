@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, MapPin, Pause, Play, Trash2 } from "lucide-react";
+import { Check, MapPin, Pause, Play, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { StatusBadge } from "@/components/live-availability/StatusBadge";
 import { EmptyState } from "@/components/states/StateViews";
 import { Button } from "@/components/ui/button";
+import { CountdownBadge } from "@/components/ui/CountdownBadge";
+import { TiltCard } from "@/components/ui/TiltCard";
 import { useAuth } from "@/context/AuthContext";
 import type { Listing } from "@/data/listings";
 import type { BuyerRequest } from "@/data/requests";
@@ -60,14 +62,16 @@ function CountCard({
   accent?: string;
 }) {
   return (
-    <div className="rounded-xl border border-sandstone-light bg-ivory-pure p-5 shadow-card">
-      <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-charcoal-muted">
-        {label}
-      </p>
-      <p className={cn("mt-1.5 font-mono text-3xl font-semibold tabular-nums text-maroon-deep", accent)}>
-        {value}
-      </p>
-    </div>
+    <TiltCard maxTilt={3.5} className="rounded-xl">
+      <div className="h-full rounded-xl border border-sandstone-light bg-ivory-pure p-5 shadow-card">
+        <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-charcoal-muted">
+          {label}
+        </p>
+        <p className={cn("mt-1.5 font-mono text-3xl font-semibold tabular-nums text-maroon-deep", accent)}>
+          {value}
+        </p>
+      </div>
+    </TiltCard>
   );
 }
 
@@ -194,15 +198,35 @@ export function DashboardPage() {
             )}
             {tab === "Overview" && (
               <div className="space-y-6">
-                <div className="rounded-2xl border border-brass/30 bg-maroon-deep p-6 text-ivory shadow-heritage">
-                  <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-ivory">
-                    Hey, {user?.name.split(" ")[0] ?? "Student"}
-                  </h1>
-                  <p className="mt-1 text-xs sm:text-sm text-ivory/75">
-                    {[user?.hostelName, user?.departmentName, user?.year]
-                      .filter(Boolean)
-                      .join(" · ") || "Verified campus member"}
-                  </p>
+                <div className="flex flex-col gap-4 rounded-2xl border border-brass/30 bg-maroon-deep p-6 sm:p-8 text-ivory shadow-heritage sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-4">
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-brass/60 bg-maroon font-editorial text-2xl font-semibold text-brass-pale">
+                      {user?.initials ?? "P"}
+                    </span>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h1 className="font-editorial text-3xl sm:text-4xl font-semibold leading-none text-ivory">
+                          Hey, {user?.name.split(" ")[0] ?? "Student"}
+                        </h1>
+                        <span className="inline-flex items-center gap-1 rounded-full border border-brass/40 bg-brass/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-brass-pale">
+                          <ShieldCheck className="h-3 w-3" />
+                          Verified
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-xs sm:text-sm text-ivory/75">
+                        {[user?.hostelName, user?.departmentName, user?.year]
+                          .filter(Boolean)
+                          .join(" · ") || "Verified campus member"}
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    to="/sell"
+                    className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-brass px-5 py-2.5 text-xs sm:text-sm font-semibold text-maroon-deep shadow-brass transition-colors hover:bg-brass-light"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>List an item</span>
+                  </Link>
                 </div>
 
                 {needsOnboarding && (
@@ -250,9 +274,18 @@ export function DashboardPage() {
                             >
                               {r.listing?.title ?? "Listing"}
                             </Link>
-                            <span className="shrink-0 rounded-full border border-brass/45 bg-brass/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-maroon-deep">
-                              {r.role === "seller" ? "Buyer waiting" : "Reserved"}
-                            </span>
+                            <div className="flex shrink-0 items-center gap-2">
+                              {r.expiresAt && (
+                                <CountdownBadge
+                                  expiresAt={r.expiresAt}
+                                  compact
+                                  className="rounded-full border border-sandstone bg-ivory-pure px-2.5 py-0.5 text-[10px]"
+                                />
+                              )}
+                              <span className="rounded-full border border-brass/45 bg-brass/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-maroon-deep">
+                                {r.role === "seller" ? "Buyer waiting" : "Reserved"}
+                              </span>
+                            </div>
                           </div>
                           <p className="mt-1 text-[11px] text-charcoal-muted">
                             {r.role === "seller"
