@@ -261,11 +261,153 @@ export function TermsPage() {
 
 export function PrivacyPage() {
   return (
-    <InfoShell title="Privacy Policy" eyebrow="Legal">
-      <p>
-        This preview runs entirely in your browser with mock data. No personal
-        information, emails, or uploaded photos are sent to any server yet.
+    <InfoShell title="Privacy Policy" eyebrow="Legal · No login required">
+      <p className="text-xs font-mono uppercase tracking-[0.14em] text-brass-dark">
+        Last updated: December 2026
       </p>
+
+      <p>
+        Punah is a student-built campus marketplace for IIT (BHU), Varanasi. This
+        page explains in plain English what information the app actually collects,
+        how it is used, who can see it, where it lives, and how to ask for it to
+        be deleted.
+      </p>
+
+      <section className="space-y-2 pt-2">
+        <h2 className="font-editorial text-2xl font-semibold text-maroon-deep">
+          1. What data we collect
+        </h2>
+        <ul className="list-disc space-y-1.5 pl-5">
+          <li>
+            <strong>Google sign-in details:</strong> When you sign in with Google,
+            we receive your <code>@itbhu.ac.in</code> email address, display name,
+            and profile photo URL. We never see or store your Google password.
+          </li>
+          <li>
+            <strong>Profile details:</strong> During onboarding you can add your
+            name, department, batch year, hostel, and an optional WhatsApp number.
+          </li>
+          <li>
+            <strong>Login cookies:</strong> We set an <code>httpOnly</code> cookie
+            (<code>sd_session</code>) for up to 14 days so you stay signed in. Only
+            a SHA-256 hash of that token is stored in our database. Two temporary
+            cookies (<code>sd_oauth_state</code> and <code>sd_oauth_verifier</code>,
+            max 10 minutes) protect the Google sign-in step and are cleared right
+            afterward.
+          </li>
+          <li>
+            <strong>Listings, photos, and requests:</strong> Titles, descriptions,
+            categories, conditions, prices, pickup spots, listing photos, saved
+            items, and buyer &ldquo;wanted&rdquo; requests (including max budget).
+            For JPEG uploads, camera/EXIF/GPS metadata is stripped on the server
+            before saving.
+          </li>
+          <li>
+            <strong>Reservations and messages:</strong> Meetup spot, optional meetup
+            note, reservation status/expiry, and messages sent inside a reservation
+            thread.
+          </li>
+          <li>
+            <strong>Reviews, reports, and notifications:</strong> Star ratings and
+            comments after completed handoffs, listing/user reports (reason and
+            details), no-show reports and dispute notes, and in-app notifications.
+          </li>
+          <li>
+            <strong>Browser storage:</strong> Your browser&apos;s session storage
+            saves a small flag (<code>punah_preloader_seen</code>) so the intro
+            animation plays once per tab session.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2 pt-2">
+        <h2 className="font-editorial text-2xl font-semibold text-maroon-deep">
+          2. Why we use it
+        </h2>
+        <ul className="list-disc space-y-1.5 pl-5">
+          <li>To confirm that accounts belong to IIT (BHU) students.</li>
+          <li>To keep you signed in and protect state-changing actions.</li>
+          <li>
+            To show listings and buyer requests, let you save items, manage holds,
+            and coordinate public campus handoffs.
+          </li>
+          <li>
+            To send in-app notifications, calculate seller ratings, and enforce
+            anti-spam and safety limits (daily caps, no-show reviews, moderation).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2 pt-2">
+        <h2 className="font-editorial text-2xl font-semibold text-maroon-deep">
+          3. Who can see it
+        </h2>
+        <ul className="list-disc space-y-1.5 pl-5">
+          <li>
+            <strong>Anyone browsing the site:</strong> Listings (title,
+            description, price, condition, photos, pickup point, status, and
+            seller display name/hostel/rating) and open buyer requests can be
+            viewed without logging in. Your email address and WhatsApp number are
+            not shown publicly.
+          </li>
+          <li>
+            <strong>Buyer and seller on a reservation:</strong> Meetup notes and
+            reservation messages are visible only to the two people on that
+            reservation. Your optional WhatsApp number is shared through the
+            contact endpoint only <strong>after the seller accepts</strong> the
+            reservation, and only with the other party.
+          </li>
+          <li>
+            <strong>Only you:</strong> Your saved items, notifications, and
+            reservation history are tied to your signed-in account.
+          </li>
+          <li>
+            <strong>Admins:</strong> Student admins can see moderation reports
+            (including reporter name, target, reason, and details), no-show reports
+            and dispute notes, and can pause listings or suspend accounts (which
+            signs the user out immediately).
+          </li>
+          <li>
+            <strong>Email alerts (when enabled):</strong> If report alert emails
+            are configured on the server, the report target, reason, and details
+            are sent to admin email addresses using Resend.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2 pt-2">
+        <h2 className="font-editorial text-2xl font-semibold text-maroon-deep">
+          4. Where it is stored
+        </h2>
+        <p>
+          Account records, hashed sessions, listings, requests, saved items,
+          reservations, messages, reviews, notifications, and reports are stored in{" "}
+          <strong>Cloudflare D1</strong> (SQLite). Uploaded listing photos are
+          stored in <strong>Cloudflare R2</strong>. The site also loads font files
+          from Google Fonts. We do not sell personal data or run ad trackers.
+        </p>
+      </section>
+
+      <section className="space-y-2 pt-2">
+        <h2 className="font-editorial text-2xl font-semibold text-maroon-deep">
+          5. How to ask for deletion
+        </h2>
+        <p>
+          Right now there is no one-click &ldquo;Delete account&rdquo; button
+          inside the app. You can sign out at any time (which deletes your active
+          session immediately), close your requests, and remove your listings
+          (deleted listings are hidden using a soft-delete timestamp so past
+          reservation, report, and review history stays intact).
+        </p>
+        <p>
+          To ask for your account and personal data to be deleted, email{" "}
+          <span className="rounded bg-ivory-warm px-1.5 py-0.5 font-mono text-xs text-maroon-deep border border-sandstone">
+            [YOUR_CONTACT_EMAIL]
+          </span>{" "}
+          from your <code>@itbhu.ac.in</code> address so we can verify it is you
+          and process the removal.
+        </p>
+      </section>
     </InfoShell>
   );
 }
