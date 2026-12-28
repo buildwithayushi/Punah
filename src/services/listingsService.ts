@@ -95,7 +95,7 @@ export function formatPostedLabel(iso: string): string {
 }
 
 export function mapApiListing(row: ApiListing): Listing {
-  const name = row.seller.name || "SpotDeal user";
+  const name = row.seller.name || "Punah user";
   const seller: ListingSeller = {
     id: row.seller.id,
     name,

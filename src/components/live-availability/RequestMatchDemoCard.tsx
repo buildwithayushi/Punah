@@ -12,14 +12,6 @@ interface RequestMatchDemoCardProps {
   onStageChange?: (stage: 0 | 1 | 2 | 3 | 4) => void;
 }
 
-/**
- * Scripted match timeline stages:
- *   0 = idle (form ready)
- *   1 = request card appears
- *   2 = glowing beam travels outward
- *   3 = matching listing slides in from right + connects with pulse
- *   4 = toast notification pops up
- */
 type DemoStage = 0 | 1 | 2 | 3 | 4;
 
 export function RequestMatchDemoCard({
@@ -44,12 +36,10 @@ export function RequestMatchDemoCard({
 
   const runDemo = () => {
     clearTimers();
-
     if (reduced) {
       setStage(4);
       return;
     }
-
     setStage(1);
     timersRef.current.push(
       window.setTimeout(() => setStage(2), 380),
@@ -76,10 +66,15 @@ export function RequestMatchDemoCard({
       <div>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#a1a1aa]">
-              Interactive Demo 02
-            </p>
-            <h3 className="mt-1.5 font-display text-xl sm:text-2xl font-bold text-[#FAFAFA]">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.2em] text-brass-dark">
+                Interactive preview · 02
+              </p>
+              <span className="rounded-full border border-sandstone-light bg-ivory-warm px-2.5 py-0.5 font-mono text-[9.5px] uppercase tracking-wider text-charcoal-muted">
+                Local demo only
+              </span>
+            </div>
+            <h3 className="mt-1.5 font-editorial text-2xl sm:text-3xl font-semibold text-maroon-deep">
               Buyer Request Matching
             </h3>
           </div>
@@ -89,7 +84,7 @@ export function RequestMatchDemoCard({
               type="button"
               onClick={handleReplay}
               aria-label="Replay matching demo"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#e4e4e7] transition-colors hover:bg-white/[0.09] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-sandstone bg-ivory-warm px-3 py-1.5 text-xs font-medium text-charcoal hover:border-maroon"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Replay
@@ -97,16 +92,9 @@ export function RequestMatchDemoCard({
           )}
         </div>
 
-        {/* Form-like UI */}
-        <form
-          onSubmit={handleSubmit}
-          className="mt-5 grid gap-2.5 sm:grid-cols-[1fr_110px_auto] items-end"
-        >
+        <form onSubmit={handleSubmit} className="mt-5 grid gap-2.5 sm:grid-cols-[1fr_110px_auto] items-end">
           <div>
-            <label
-              htmlFor="req-item"
-              className="mb-1 block text-[11px] font-medium text-[#a1a1aa]"
-            >
+            <label htmlFor="req-item" className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-charcoal-muted">
               I need
             </label>
             <input
@@ -114,15 +102,12 @@ export function RequestMatchDemoCard({
               type="text"
               value={itemQuery}
               onChange={(e) => setItemQuery(e.target.value)}
-              className="h-10 w-full rounded-xl border border-white/12 bg-[#09090B]/90 px-3 text-sm text-[#FAFAFA] placeholder:text-[#71717a] focus:border-[#10B981] focus:outline-none"
+              className="h-10 w-full rounded-xl border border-sandstone bg-ivory px-3 text-sm text-charcoal placeholder:text-charcoal-light focus:border-maroon focus:outline-none"
             />
           </div>
 
           <div>
-            <label
-              htmlFor="req-budget"
-              className="mb-1 block text-[11px] font-medium text-[#a1a1aa]"
-            >
+            <label htmlFor="req-budget" className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-charcoal-muted">
               Budget (₹)
             </label>
             <input
@@ -131,105 +116,76 @@ export function RequestMatchDemoCard({
               min={50}
               value={budget}
               onChange={(e) => setBudget(e.target.value)}
-              className="h-10 w-full rounded-xl border border-white/12 bg-[#09090B]/90 px-3 text-sm text-[#FAFAFA] focus:border-[#10B981] focus:outline-none"
+              className="h-10 w-full rounded-xl border border-sandstone bg-ivory px-3 text-sm text-charcoal focus:border-maroon focus:outline-none"
             />
           </div>
 
-          <Button
-            type="submit"
-            variant="gradient"
-            size="sm"
-            className="h-10 px-4 rounded-xl"
-            aria-label="Post buyer request"
-          >
+          <Button type="submit" variant="default" size="sm" className="h-10 px-4 rounded-full" aria-label="Preview request match">
             <Send className="h-3.5 w-3.5" />
-            Post request
+            Preview match
           </Button>
         </form>
 
-        {/* Animated Request -> Beam -> Match Stage */}
-        <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 rounded-2xl border border-white/[0.08] bg-[#09090B]/65 p-4 min-h-[168px]">
-          {/* Request Card */}
+        <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 rounded-2xl border border-sandstone-light bg-ivory p-4 min-h-[168px]">
           <motion.div
             initial={false}
-            animate={
-              isRunning
-                ? { opacity: 1, x: 0, scale: 1 }
-                : { opacity: 0.45, x: 0, scale: 0.98 }
-            }
-            transition={{ duration: reduced ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
+            animate={isRunning ? { opacity: 1, scale: 1 } : { opacity: 0.72, scale: 0.99 }}
+            transition={{ duration: reduced ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
             className={`flex-1 rounded-xl border p-3.5 transition-colors duration-300 ${
-              stage >= 1
-                ? "border-[#10B981]/50 bg-[#171229]/90 shadow-[0_0_24px_-10px_rgba(16,185,129,0.6)]"
-                : "border-dashed border-white/12 bg-[#121215]/60"
+              stage >= 1 ? "border-brass bg-ivory-pure shadow-card" : "border-dashed border-sandstone bg-ivory-warm/50"
             }`}
           >
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#A1A1AA]">
-              Your Request
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-brass-dark">
+              Your Request (Demo)
             </p>
-            <p className="mt-1 font-display text-sm font-bold text-[#FAFAFA] truncate">
+            <p className="mt-1 font-editorial text-lg font-semibold text-maroon-deep truncate">
               {itemQuery || "Scientific calculator"}
             </p>
-            <p className="mt-1 text-xs text-[#a1a1aa]">
-              Budget: ₹{budget || "700"}
-            </p>
-            <span className="mt-2.5 inline-block rounded-full bg-[#10B981]/20 px-2 py-0.5 text-[10px] font-medium text-[#ddd6fe]">
-              {stage >= 3 ? "Matched!" : stage >= 1 ? "Scanning..." : "Ready"}
+            <p className="mt-1 font-mono text-xs text-charcoal-muted">Budget: ₹{budget || "700"}</p>
+            <span className="mt-2.5 inline-block rounded-full bg-maroon-deep px-2.5 py-0.5 text-[10px] font-medium text-brass-pale">
+              {stage >= 3 ? "Preview match" : stage >= 1 ? "Checking keywords..." : "Ready"}
             </span>
           </motion.div>
 
-          {/* Connecting Glowing Beam */}
-          <MatchBeam
-            active={stage >= 2}
-            connected={stage >= 3}
-            reduced={reduced}
-          />
+          <MatchBeam active={stage >= 2} connected={stage >= 3} reduced={reduced} />
 
-          {/* Matched New Listing Card */}
           <motion.div
             initial={false}
-            animate={
-              stage >= 3
-                ? { opacity: 1, x: 0, scale: 1 }
-                : { opacity: 0.2, x: reduced ? 0 : 18, scale: 0.96 }
-            }
-            transition={{ duration: reduced ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+            animate={stage >= 3 ? { opacity: 1, x: 0, scale: 1 } : { opacity: 0.5, x: reduced ? 0 : 10, scale: 0.98 }}
+            transition={{ duration: reduced ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] }}
             className={`flex-1 rounded-xl border p-3.5 transition-colors duration-300 will-change-transform ${
-              stage >= 3
-                ? "border-[#22c55e]/45 bg-[#0f1f16]/90 shadow-[0_0_26px_-10px_rgba(34,197,94,0.5)]"
-                : "border-dashed border-white/10 bg-[#121215]/40"
+              stage >= 3 ? "border-river bg-ivory-pure shadow-card" : "border-dashed border-sandstone bg-ivory-warm/40"
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#4ade80]">
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-river">
                 <Calculator className="h-3 w-3" />
-                New listing
+                Sample listing
               </span>
               {stage >= 3 && <StatusBadge status="available" />}
             </div>
-            <p className="mt-1 font-display text-sm font-bold text-[#FAFAFA] truncate">
+            <p className="mt-1 font-editorial text-lg font-semibold text-charcoal truncate">
               {MATCH_DEMO_LISTING.title}
             </p>
-            <p className="mt-0.5 text-xs font-semibold text-[#FAFAFA]">
+            <p className="mt-0.5 font-mono text-xs font-semibold text-maroon-deep">
               ₹{MATCH_DEMO_LISTING.price}
             </p>
-            <p className="mt-1 flex items-center gap-1 text-[11px] text-[#a1a1aa] truncate">
-              <MapPin className="h-3 w-3 shrink-0 text-[#10B981]" />
+            <p className="mt-1 flex items-center gap-1 text-[11px] text-charcoal-muted truncate">
+              <MapPin className="h-3 w-3 shrink-0 text-brass-dark" />
               {MATCH_DEMO_LISTING.hostelName} ({MATCH_DEMO_LISTING.seller})
             </p>
           </motion.div>
         </div>
 
-        {/* Toast Notification */}
         <ToastNotification
           visible={stage >= 4}
           reduced={reduced}
-          message={`Match found! ${MATCH_DEMO_LISTING.hostelName} just listed a calculator within your budget.`}
+          message={`Demo preview only — keyword match shown locally. Real requests are posted on /requests.`}
         />
       </div>
 
-      <p className="mt-4 border-t border-white/[0.06] pt-3.5 text-xs text-[#a1a1aa]">
-        Keyword matching today, AI semantic matching coming later.
+      <p className="mt-4 border-t border-sandstone-light pt-3.5 text-xs text-charcoal-muted">
+        Matching is keyword-based. This preview runs locally and does not post a request.
       </p>
     </div>
   );

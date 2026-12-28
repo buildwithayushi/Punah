@@ -23,7 +23,7 @@ export type AuthStatus = "loading" | "ready";
 const DENIED_MESSAGE =
   "Only IIT (BHU) college email (@itbhu.ac.in) is allowed.";
 const SUSPENDED_MESSAGE =
-  "Your SpotDeal account has been suspended. Please contact the campus admin if you think this is a mistake.";
+  "Your Punah account has been suspended. Please contact the campus admin if you think this is a mistake.";
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   domain_not_allowed: DENIED_MESSAGE,
