@@ -24,7 +24,8 @@ INSERT INTO dept_codes (code, full_name, needs_review) VALUES
   ('mining',  'Mining Engineering',                     1),
   ('pharma',  'Pharmaceutical Engineering & Technology', 1),
   ('bce',     'Biochemical Engineering',                1),
-  ('mst',     'Material Science and Technology',        1)
+  ('mst',     'Material Science and Technology',        1),
+  ('mnc',     'Mathematics and Computing',              0)
 ON CONFLICT (code) DO NOTHING;
 
 -- Categories ----------------------------------------------------------------

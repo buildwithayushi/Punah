@@ -72,6 +72,7 @@ const FALLBACK_DEPARTMENTS: DepartmentOption[] = [
   { code: "pharma", name: "Pharmaceutical Engineering & Technology" },
   { code: "bce", name: "Biochemical Engineering" },
   { code: "mst", name: "Material Science and Technology" },
+  { code: "mnc", name: "Mathematics and Computing" },
 ];
 
 const DEPARTMENT_LABELS: Record<string, string> = Object.fromEntries(
