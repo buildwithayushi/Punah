@@ -109,15 +109,16 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
   }, [isHome]);
 
   return (
-    <header
-      style={!isDarkHero ? { backgroundColor: "rgba(250, 245, 236, 0.96)" } : undefined}
-      className={cn(
-        "fixed top-0 left-0 right-0 z-40 transition-all duration-300",
-        isDarkHero
-          ? "bg-maroon-deep/55 backdrop-blur-md border-b border-brass/20 text-ivory"
-          : "backdrop-blur-xl border-b border-sandstone/80 text-charcoal shadow-sm"
-      )}
-    >
+    <>
+      <header
+        style={!isDarkHero ? { backgroundColor: "rgba(250, 245, 236, 0.96)" } : undefined}
+        className={cn(
+          "fixed top-0 left-0 right-0 z-40 transition-all duration-300",
+          isDarkHero
+            ? "bg-maroon-deep/55 backdrop-blur-md border-b border-brass/20 text-ivory"
+            : "backdrop-blur-xl border-b border-sandstone/80 text-charcoal shadow-sm"
+        )}
+      >
       <div className="mx-auto flex h-16 sm:h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Left: Wordmark + Devanagari */}
         <a
@@ -317,12 +318,13 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
           </button>
         </div>
       </div>
+      </header>
 
       <FullScreenMenu
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
         returnFocusRef={menuTriggerRef}
       />
-    </header>
+    </>
   );
 }

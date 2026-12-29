@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Bell,
   LayoutDashboard,
   LogOut,
+  Menu,
   Plus,
   Search,
   Shield,
 } from "lucide-react";
 import { Wordmark } from "@/components/brand/Wordmark";
+import { FullScreenMenu } from "@/components/landing/FullScreenMenu";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
@@ -34,6 +36,8 @@ export function AppLayout({ children, title }: AppLayoutProps) {
   const [searchValue, setSearchValue] = useState("");
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -321,9 +325,26 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                 </Button>
               </Link>
             )}
+
+            <button
+              ref={menuTriggerRef}
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open full navigation menu"
+              aria-expanded={menuOpen}
+              className="sm:hidden flex h-9 w-9 items-center justify-center rounded-full border border-sandstone-light bg-ivory text-charcoal transition-colors hover:border-maroon/40 hover:bg-ivory-warm"
+            >
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
         </div>
       </header>
+
+      <FullScreenMenu
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        returnFocusRef={menuTriggerRef}
+      />
 
       <main className="flex-1">{children}</main>
       <SiteFooter />
