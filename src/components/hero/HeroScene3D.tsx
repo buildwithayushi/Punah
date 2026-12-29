@@ -995,7 +995,33 @@ export const HeroScene3D: React.FC<HeroScene3DProps> = ({ onSelectCategory }) =>
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [webglReady, setWebglReady] = useState(true);
   const [preset, setPreset] = useState<CameraPreset>('showcase');
+  const [isVisible, setIsVisible] = useState(true);
+  const [tabVisible, setTabVisible] = useState(true);
+  const hostRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<any>(null);
+
+  useEffect(() => {
+    const el = hostRef.current;
+    const onVis = () => setTabVisible(document.visibilityState === 'visible');
+    onVis();
+    document.addEventListener('visibilitychange', onVis);
+
+    let io: IntersectionObserver | null = null;
+    if (el && typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        (entries) => setIsVisible(entries.some((e) => e.isIntersecting)),
+        { rootMargin: '120px' }
+      );
+      io.observe(el);
+    }
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      io?.disconnect();
+    };
+  }, []);
+
+  const frameloop = isVisible && tabVisible ? 'always' : 'demand';
 
   const activeMeta = useMemo(
     () => (hoveredId ? SCENE_ITEMS[hoveredId] : null),
@@ -1005,7 +1031,7 @@ export const HeroScene3D: React.FC<HeroScene3DProps> = ({ onSelectCategory }) =>
   const fallbackView = (
     <div className="relative h-full w-full overflow-hidden bg-maroon-deep">
       <img
-        src="/images/hero-fallback.jpg"
+        src="/images/hero-fallback.webp"
         alt="PUNAH curated student essentials on Chunar sandstone plinth"
         className="h-full w-full object-cover opacity-85"
       />
@@ -1015,6 +1041,7 @@ export const HeroScene3D: React.FC<HeroScene3DProps> = ({ onSelectCategory }) =>
 
   return (
     <div
+      ref={hostRef}
       data-cursor="DRAG 3D"
       className="relative h-full w-full select-none"
     >
@@ -1028,8 +1055,9 @@ export const HeroScene3D: React.FC<HeroScene3DProps> = ({ onSelectCategory }) =>
         {webglReady ? (
           <Suspense fallback={fallbackView}>
             <Canvas
+              frameloop={frameloop}
               shadows
-              dpr={[1, 2]}
+              dpr={[1, 1.5]}
               camera={{ position: [-0.95, 1.92, 6.25], fov: 36 }}
               gl={{
                 antialias: true,
@@ -1058,7 +1086,7 @@ export const HeroScene3D: React.FC<HeroScene3DProps> = ({ onSelectCategory }) =>
                 intensity={2.25}
                 color="#FFE5BA"
                 castShadow
-                shadow-mapSize={[2048, 2048]}
+                shadow-mapSize={[1024, 1024]}
                 shadow-bias={-0.0003}
               />
               <directionalLight position={[-4.8, 3.2, -3.2]} intensity={0.95} color="#8CC4BE" />
@@ -1084,6 +1112,8 @@ export const HeroScene3D: React.FC<HeroScene3DProps> = ({ onSelectCategory }) =>
                 />
                 <ContactShadows
                   position={[0, -1.36, 0]}
+                  frames={1}
+                  resolution={256}
                   opacity={0.6}
                   scale={9}
                   blur={2.2}

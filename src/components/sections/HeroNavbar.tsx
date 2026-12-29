@@ -68,31 +68,25 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
   };
 
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 36);
-      if (y < 240) setActiveId(null);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    if (!isHome) {
-      setActiveId(null);
-      return;
-    }
-    const sectionLinks = CENTER_LINKS.filter(
-      (l): l is { label: string; href: string; sectionId: string } => !l.isRoute
-    );
+    let rafId = 0;
+    const sectionLinks = isHome
+      ? CENTER_LINKS.filter(
+          (l): l is { label: string; href: string; sectionId: string } => !l.isRoute
+        )
+      : [];
     const sections = sectionLinks
       .map((l) => document.getElementById(l.sectionId))
       .filter((el): el is HTMLElement => el !== null);
-    if (sections.length === 0) return;
 
-    const updateActive = () => {
-      const probe = window.scrollY + window.innerHeight * 0.4;
+    const update = () => {
+      rafId = 0;
+      const y = window.scrollY;
+      setScrolled(y > 36);
+      if (!isHome || y < 240) {
+        setActiveId(null);
+        return;
+      }
+      const probe = y + window.innerHeight * 0.4;
       let matched: string | null = null;
       for (const sec of sections) {
         if (probe >= sec.offsetTop && probe < sec.offsetTop + sec.offsetHeight) {
@@ -103,9 +97,17 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
       setActiveId(matched);
     };
 
-    updateActive();
-    window.addEventListener("scroll", updateActive, { passive: true });
-    return () => window.removeEventListener("scroll", updateActive);
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [isHome]);
 
   return (
@@ -234,7 +236,7 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
             title="Search marketplace"
             aria-label="Search marketplace"
             className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-full border transition-colors",
+              "flex h-11 w-11 lg:h-9 lg:w-9 items-center justify-center rounded-full border transition-colors",
               isDarkHero
                 ? "border-brass/30 text-ivory/85 hover:border-brass hover:bg-brass/15"
                 : "border-sandstone-light text-charcoal-soft hover:border-maroon/40 hover:bg-ivory-warm"
@@ -308,7 +310,7 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
             aria-label="Open full navigation menu"
             aria-expanded={menuOpen}
             className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-full border transition-colors",
+              "flex h-11 w-11 lg:h-9 lg:w-9 items-center justify-center rounded-full border transition-colors",
               isDarkHero
                 ? "border-brass/35 text-ivory hover:bg-brass/15"
                 : "border-sandstone-light text-charcoal hover:border-maroon/40 hover:bg-ivory-warm"

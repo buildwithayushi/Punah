@@ -9,49 +9,49 @@ const CATEGORY_BENTO_META: Record<
   Books: {
     sanskrit: "पुस्तकानि",
     desc: "Semester texts, GATE prep, notes & core engineering books.",
-    image: "/images/prod-books.jpg",
+    image: "/images/prod-books",
     span: "wide",
   },
   Calculators: {
     sanskrit: "गणकयन्त्रम्",
     desc: "Scientific calculators & lab instruments across years.",
-    image: "/images/prod-induction.jpg",
+    image: "/images/prod-induction",
   },
   Cycles: {
     sanskrit: "द्विचक्रिका",
     desc: "Geared & commuter cycles ready for campus test rides.",
-    image: "/images/prod-cycle.jpg",
+    image: "/images/prod-cycle",
   },
   "Hostel Gear": {
     sanskrit: "निवासः",
     desc: "Kettles, steel tiffins, fans, lamps & daily room staples.",
-    image: "/images/prod-kettle.jpg",
+    image: "/images/prod-kettle",
     span: "wide",
   },
   Electronics: {
     sanskrit: "यन्त्राणि",
     desc: "Headphones, study lamps, inductions & desk gadgets.",
-    image: "/images/prod-headphones.jpg",
+    image: "/images/prod-headphones",
   },
   Stationery: {
     sanskrit: "उपकरणानि",
     desc: "Mini drafters, drawing kits & everyday lecture essentials.",
-    image: "/images/prod-lamp.jpg",
+    image: "/images/prod-lamp",
   },
   Clothes: {
     sanskrit: "वस्त्राणि",
     desc: "Lab coats, hoodies, winter gear & festwear.",
-    image: "/images/prod-tiffin.jpg",
+    image: "/images/prod-tiffin",
   },
   Furniture: {
     sanskrit: "आसनम्",
     desc: "Study chairs, folding tables, shoe racks & storage.",
-    image: "/images/prod-chair.jpg",
+    image: "/images/prod-chair",
   },
   Others: {
     sanskrit: "अन्यत्",
     desc: "Guitars, sports gear, fans & campus finds.",
-    image: "/images/prod-guitar.jpg",
+    image: "/images/prod-guitar",
     span: "wide",
   },
 };
@@ -98,8 +98,14 @@ export function CategoriesShelf() {
                 }`}
               >
                 <img
-                  src={meta.image}
+                  src={`${meta.image}.webp`}
+                  srcSet={`${meta.image}-sm.webp 800w, ${meta.image}.webp 1400w`}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  width={1152}
+                  height={864}
                   alt={cat}
+                  loading="lazy"
+                  decoding="async"
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.08]"
                 />
                 <div

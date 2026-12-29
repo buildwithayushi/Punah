@@ -21,14 +21,29 @@ function IlluminatedWord({
   progress,
   range,
   italic,
+  staticMode,
 }: {
   word: string;
   progress: ReturnType<typeof useScroll>["scrollYProgress"];
   range: [number, number];
   italic?: boolean;
+  staticMode?: boolean;
 }) {
   const opacity = useTransform(progress, range, [0.38, 1]);
   const color = useTransform(progress, range, ["#B59A74", "#FAF5EC"]);
+
+  if (staticMode) {
+    return (
+      <span
+        className={`inline-block mr-[0.26em] ${
+          italic ? "italic text-brass-pale" : "text-ivory"
+        }`}
+      >
+        {word}
+      </span>
+    );
+  }
+
   return (
     <motion.span
       style={{ opacity, color }}
@@ -46,13 +61,35 @@ function IlluminatedWord({
 export function ManifestoSection() {
   const ref = useRef<HTMLDivElement>(null);
   const [shouldLoadOrb, setShouldLoadOrb] = useState(false);
+  const [isMobileStatic, setIsMobileStatic] = useState(() =>
+    typeof window !== "undefined"
+      ? window.innerWidth < 768 ||
+        Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+      : false
+  );
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start 0.85", "end 0.45"],
   });
 
   useEffect(() => {
+    const mq = window.matchMedia?.("(max-width: 767px)");
+    const rm = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const update = () => setIsMobileStatic(Boolean(mq?.matches || rm?.matches));
+    update();
+    mq?.addEventListener?.("change", update);
+    rm?.addEventListener?.("change", update);
+    return () => {
+      mq?.removeEventListener?.("change", update);
+      rm?.removeEventListener?.("change", update);
+    };
+  }, []);
+
+  useEffect(() => {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    // Skip downloading Three.js / AmbientOrb3D on mobile & touch devices
+    const isDesktop = window.matchMedia?.("(min-width: 768px) and (pointer: fine)").matches;
+    if (!isDesktop) return;
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") {
       setShouldLoadOrb(true);
@@ -138,6 +175,7 @@ export function ManifestoSection() {
                 progress={scrollYProgress}
                 range={[start * 0.85, Math.min(1, end * 0.85)]}
                 italic={w.italic}
+                staticMode={isMobileStatic}
               />
             );
           })}

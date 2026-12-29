@@ -15,10 +15,10 @@
     overflow-x: clip;
     background-color: #f3ebdd;
     color: #201c1a;
-    min-height: 100vh;
+    min-height: 100svh;
   }
 
-  /* Tactile editorial film/paper grain overlay (Punah preview warmth) */
+  /* Tactile editorial film/paper grain overlay (desktop only — avoids mobile scroll raster cost) */
   body::after {
     content: "";
     position: fixed;
@@ -28,6 +28,12 @@
     opacity: 0.035;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     background-size: 220px 220px;
+  }
+
+  @media (max-width: 767px) {
+    body::after {
+      display: none;
+    }
   }
 
   ::-webkit-scrollbar {
@@ -60,6 +66,11 @@
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 600px;
   }
 
   /* Multi-layered Banaras Chunar sandstone surface with delicate jali lattice & golden washes */

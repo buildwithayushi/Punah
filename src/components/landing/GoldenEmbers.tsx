@@ -10,9 +10,17 @@ interface GoldenEmbersProps {
  * over heritage sandstone photography.
  */
 export const GoldenEmbers: React.FC<GoldenEmbersProps> = ({ count = 20 }) => {
+  const effectiveCount =
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+      ? 0
+      : typeof window !== "undefined" && window.innerWidth < 768
+      ? Math.min(count, 6)
+      : count;
+
   const particles = useMemo(
     () =>
-      Array.from({ length: count }, (_, i) => {
+      Array.from({ length: effectiveCount }, (_, i) => {
         const seed = (i + 1) * 7919;
         return {
           id: i,
@@ -23,8 +31,10 @@ export const GoldenEmbers: React.FC<GoldenEmbersProps> = ({ count = 20 }) => {
           drift: ((i % 2 === 0 ? 1 : -1) * (12 + (i % 5) * 6)),
         };
       }),
-    [count]
+    [effectiveCount]
   );
+
+  if (effectiveCount === 0) return null;
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">

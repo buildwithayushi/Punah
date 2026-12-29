@@ -44,9 +44,14 @@ export function PhilosophySection() {
               <div className="relative overflow-hidden rounded-t-[280px] border-2 border-sandstone shadow-heritage aspect-[4/3] bg-maroon-deep">
                 <motion.img
                   style={{ y: philoImgY, scale: 1.12 }}
-                  src="/images/philosophy-handoff.jpg"
+                  src="/images/philosophy-handoff.webp"
+                  srcSet="/images/philosophy-handoff-sm.webp 800w, /images/philosophy-handoff.webp 1400w"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  width={1152}
+                  height={864}
                   alt="Well-loved student essentials ready on a sunlit sandstone veranda"
                   loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-maroon-darker/35 via-transparent to-transparent" />

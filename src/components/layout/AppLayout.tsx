@@ -332,7 +332,7 @@ export function AppLayout({ children, title }: AppLayoutProps) {
               onClick={() => setMenuOpen(true)}
               aria-label="Open full navigation menu"
               aria-expanded={menuOpen}
-              className="sm:hidden flex h-9 w-9 items-center justify-center rounded-full border border-sandstone-light bg-ivory text-charcoal transition-colors hover:border-maroon/40 hover:bg-ivory-warm"
+              className="sm:hidden flex h-11 w-11 items-center justify-center rounded-full border border-sandstone-light bg-ivory text-charcoal transition-colors hover:border-maroon/40 hover:bg-ivory-warm"
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>

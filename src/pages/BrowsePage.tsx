@@ -302,7 +302,7 @@ export function BrowsePage() {
               type="button"
               onClick={() => setCategory(cat)}
               className={cn(
-                "shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
+                "shrink-0 rounded-full border px-4 py-2.5 sm:px-3.5 sm:py-1.5 text-xs font-medium transition-colors",
                 category === cat
                   ? "border-maroon bg-maroon text-ivory"
                   : "border-sandstone-light bg-ivory-pure text-charcoal-soft hover:border-maroon/50 hover:text-maroon"

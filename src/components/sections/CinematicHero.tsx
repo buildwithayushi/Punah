@@ -29,7 +29,13 @@ function HeroFallback() {
   return (
     <div className="relative h-full w-full overflow-hidden bg-maroon-deep">
       <img
-        src="/images/hero-fallback.jpg"
+        src="/images/hero-fallback.webp"
+        srcSet="/images/hero-fallback-sm.webp 800w, /images/hero-fallback.webp 1400w"
+        sizes="100vw"
+        width={1400}
+        height={933}
+        decoding="async"
+        fetchPriority="high"
         alt="Punah campus essentials"
         className="h-full w-full object-cover opacity-80"
       />
@@ -48,9 +54,12 @@ export function CinematicHero(_props: CinematicHeroProps) {
   const { isLoggedIn } = useAuth();
   const navigate = useNavigate();
 
-  // Let headline, navbar, and CTAs paint first before requesting the 3D chunk.
+  // Let headline, navbar, and CTAs paint first; skip downloading Three.js entirely on mobile.
   useEffect(() => {
     if (reduced) return;
+    const isDesktop =
+      window.matchMedia?.("(min-width: 768px) and (pointer: fine)").matches;
+    if (!isDesktop) return;
     const raf = window.requestAnimationFrame(() => {
       setMount3D(true);
     });

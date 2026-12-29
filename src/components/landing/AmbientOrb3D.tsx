@@ -88,26 +88,37 @@ class OrbErrorBoundary extends Component<{ children: ReactNode }, { err: boolean
 export function AmbientOrb3D() {
   const hostRef = useRef<HTMLDivElement>(null);
   const [mountCanvas, setMountCanvas] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [tabVisible, setTabVisible] = useState(true);
 
   useEffect(() => {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const onVis = () => setTabVisible(document.visibilityState === "visible");
+    onVis();
+    document.addEventListener("visibilitychange", onVis);
+
     const el = hostRef.current;
     if (!el || typeof IntersectionObserver === "undefined") {
       setMountCanvas(true);
-      return;
+      setInView(true);
+      return () => document.removeEventListener("visibilitychange", onVis);
     }
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setMountCanvas(true);
-          io.disconnect();
-        }
+        const visible = entries.some((e) => e.isIntersecting);
+        setInView(visible);
+        if (visible) setMountCanvas(true);
       },
       { rootMargin: "250px" }
     );
     io.observe(el);
-    return () => io.disconnect();
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      io.disconnect();
+    };
   }, []);
+
+  const frameloop = inView && tabVisible ? "always" : "demand";
 
   return (
     <div
@@ -120,6 +131,7 @@ export function AmbientOrb3D() {
           <OrbErrorBoundary>
             <Suspense fallback={null}>
               <Canvas
+                frameloop={frameloop}
                 dpr={[1, 1.5]}
                 camera={{ position: [0, 0, 5.4], fov: 42 }}
                 gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}

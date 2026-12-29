@@ -11,7 +11,7 @@ const SAMPLE_DROPS = [
     label: "Kitchen / Hostel",
     spot: "Limbdi Corner (LC)",
     condition: "Good",
-    image: "/images/prod-kettle.jpg",
+    image: "/images/prod-kettle",
   },
   {
     id: "books",
@@ -20,7 +20,7 @@ const SAMPLE_DROPS = [
     label: "Books",
     spot: "LTC & ABLT Foyer",
     condition: "Like New",
-    image: "/images/prod-books.jpg",
+    image: "/images/prod-books",
   },
   {
     id: "cycle",
@@ -29,7 +29,7 @@ const SAMPLE_DROPS = [
     label: "Cycles",
     spot: "Rajputana Gate",
     condition: "Good",
-    image: "/images/prod-cycle.jpg",
+    image: "/images/prod-cycle",
   },
   {
     id: "lamp",
@@ -38,7 +38,7 @@ const SAMPLE_DROPS = [
     label: "Desk & Light",
     spot: "DG Hostel",
     condition: "Like New",
-    image: "/images/prod-lamp.jpg",
+    image: "/images/prod-lamp",
   },
   {
     id: "headphones",
@@ -47,7 +47,7 @@ const SAMPLE_DROPS = [
     label: "Electronics",
     spot: "Morvi Hostel",
     condition: "Good",
-    image: "/images/prod-headphones.jpg",
+    image: "/images/prod-headphones",
   },
   {
     id: "chair",
@@ -56,7 +56,7 @@ const SAMPLE_DROPS = [
     label: "Furniture",
     spot: "Hyderabad Gate",
     condition: "Good",
-    image: "/images/prod-chair.jpg",
+    image: "/images/prod-chair",
   },
 ];
 
@@ -122,9 +122,14 @@ export function HorizontalGalleryRail() {
               className="group relative flex h-[54vh] min-h-[370px] max-h-[520px] w-[32vw] shrink-0 flex-col justify-between overflow-hidden border border-brass/25 bg-maroon-deep text-left transition-colors duration-500 hover:border-brass-pale"
             >
               <img
-                src={item.image}
+                src={`${item.image}.webp`}
+                srcSet={`${item.image}-sm.webp 800w, ${item.image}.webp 1400w`}
+                sizes="(max-width: 1024px) 82vw, 32vw"
+                width={1152}
+                height={864}
                 alt={item.title}
                 loading="lazy"
+                decoding="async"
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.07]"
               />
               <div
@@ -180,9 +185,14 @@ export function HorizontalGalleryRail() {
               className="group relative flex h-[380px] w-[82vw] max-w-[340px] shrink-0 snap-center flex-col justify-between overflow-hidden border border-brass/30 bg-maroon-deep text-left"
             >
               <img
-                src={item.image}
+                src={`${item.image}.webp`}
+                srcSet={`${item.image}-sm.webp 800w, ${item.image}.webp 1400w`}
+                sizes="82vw"
+                width={1152}
+                height={864}
                 alt={item.title}
                 loading="lazy"
+                decoding="async"
                 className="absolute inset-0 h-full w-full object-cover"
               />
               <div

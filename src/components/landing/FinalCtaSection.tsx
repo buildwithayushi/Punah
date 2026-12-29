@@ -13,9 +13,14 @@ export function FinalCtaSection() {
       className="relative overflow-hidden py-28 sm:py-36 text-ivory bg-[#1B090F]"
     >
       <img
-        src="/images/campus-corridor.jpg"
+        src="/images/campus-corridor.webp"
+        srcSet="/images/campus-corridor-sm.webp 800w, /images/campus-corridor.webp 1400w"
+        sizes="100vw"
+        width={1400}
+        height={933}
         alt="Golden hour sandstone archway corridor evoking IIT (BHU) Varanasi heritage"
         loading="lazy"
+        decoding="async"
         className="absolute inset-0 h-full w-full object-cover"
       />
       <div

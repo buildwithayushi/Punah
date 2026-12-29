@@ -27,7 +27,7 @@ const MENU_LINKS: Array<{
     label: "Marketplace",
     sanskrit: "पण्यशाला",
     to: "/browse",
-    preview: "/images/prod-kettle.jpg",
+    preview: "/images/prod-kettle.webp",
     caption: "Filter kettles, cycles, books, chairs & hostel gear",
   },
   {
@@ -36,7 +36,7 @@ const MENU_LINKS: Array<{
     sanskrit: "श्रेणयः",
     to: "/#categories",
     sectionId: "categories",
-    preview: "/images/prod-books.jpg",
+    preview: "/images/prod-books.webp",
     caption: "Browse books, calculators, cycles, electronics & more",
   },
   {
@@ -45,7 +45,7 @@ const MENU_LINKS: Array<{
     sanskrit: "विधिः",
     to: "/#how-it-works",
     sectionId: "how-it-works",
-    preview: "/images/campus-corridor.jpg",
+    preview: "/images/campus-corridor.webp",
     caption: "24h/48h holds, public campus handoffs & zero commission",
   },
   {
@@ -53,7 +53,7 @@ const MENU_LINKS: Array<{
     label: "Campus Guide",
     sanskrit: "नियमाः",
     to: "/safety",
-    preview: "/images/hero-fallback.jpg",
+    preview: "/images/hero-fallback.webp",
     caption: "Verified @itbhu.ac.in rules & public handoff checklist",
   },
   {
@@ -61,7 +61,7 @@ const MENU_LINKS: Array<{
     label: "Requests",
     sanskrit: "अपेक्षाः",
     to: "/requests",
-    preview: "/images/philosophy-handoff.jpg",
+    preview: "/images/philosophy-handoff.webp",
     caption: "Post what you need with keyword-based matching",
   },
 ];

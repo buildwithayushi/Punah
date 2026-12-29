@@ -65,6 +65,10 @@ export function LandingPage() {
 
   useEffect(() => {
     if (reduced) return;
+    // Never hijack scroll on touch devices or narrow mobile viewports (use native scroll)
+    const isDesktopFinePointer =
+      window.matchMedia?.("(pointer: fine)").matches && window.innerWidth >= 1024;
+    if (!isDesktopFinePointer) return;
 
     const lenis = new Lenis({
       duration: 1.05,
@@ -79,7 +83,7 @@ export function LandingPage() {
     gsap.ticker.lagSmoothing(0);
 
     const refresh = () => ScrollTrigger.refresh();
-    window.addEventListener("load", refresh);
+    window.addEventListener("load", refresh, { passive: true });
     const lateRefresh = window.setTimeout(refresh, 350);
     if ("fonts" in document) {
       document.fonts.ready.then(refresh).catch(() => {});
@@ -131,24 +135,40 @@ export function LandingPage() {
         {/* 4. Sharp architectural pulse strip */}
         <ArchitecturalPulseStrip />
         {/* 5. Architectural category gallery */}
-        <CategoriesShelf />
+        <div className="cv-auto">
+          <CategoriesShelf />
+        </div>
         {/* 6. Halftone + illuminated manifesto with 3D brass armillary orb */}
         <HalftoneBand from="sandstone" to="burgundy" heightClass="h-14 sm:h-20" />
-        <ManifestoSection />
+        <div className="cv-auto">
+          <ManifestoSection />
+        </div>
         {/* 7. Sticky 3D scroll storytelling */}
-        <ScrollShowcase3D />
+        <div className="cv-auto">
+          <ScrollShowcase3D />
+        </div>
         <HalftoneBand from="burgundy" to="ivory" heightClass="h-14 sm:h-20" />
         {/* 8. Curated campus collections */}
-        <CuratedCollectionsStrip />
+        <div className="cv-auto">
+          <CuratedCollectionsStrip />
+        </div>
         {/* 9. Recently Released / Discover section intentionally omitted */}
         {/* 10. Interactive campus hub schematic */}
-        <CampusHubMap />
+        <div className="cv-auto">
+          <CampusHubMap />
+        </div>
         {/* 11. Parallax editorial philosophy */}
-        <PhilosophySection />
+        <div className="cv-auto">
+          <PhilosophySection />
+        </div>
         {/* 12. FAQ accordion */}
-        <CampusGuideAccordion />
+        <div className="cv-auto">
+          <CampusGuideAccordion />
+        </div>
         {/* 13. Full-bleed golden-hour closing */}
-        <FinalCtaSection />
+        <div className="cv-auto">
+          <FinalCtaSection />
+        </div>
       </main>
       <SiteFooter />
       <BackToTopButton onScrollTop={scrollToTopFast} />

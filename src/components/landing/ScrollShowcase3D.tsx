@@ -22,7 +22,7 @@ const CHAPTERS: StoryChapter[] = [
     title: "Before the 8:30 Lecture Bell.",
     caption:
       "Pick up a pre-loved kettle right outside LC steps over cutting chai — zero Lanka trip, zero shipping wait.",
-    image: "/images/prod-kettle.jpg",
+    image: "/images/prod-kettle",
     category: "Hostel Gear",
     ctaLabel: "Browse Hostel Gear",
   },
@@ -33,7 +33,7 @@ const CHAPTERS: StoryChapter[] = [
     title: "Semester Books, Zero Scroll.",
     caption:
       "Core Thermodynamics, Calculus, and Mechanics bundles handed across between tutorials — no buried WhatsApp links.",
-    image: "/images/prod-books.jpg",
+    image: "/images/prod-books",
     category: "Books",
     ctaLabel: "Browse Books",
   },
@@ -44,7 +44,7 @@ const CHAPTERS: StoryChapter[] = [
     title: "Golden-Hour Test Rides.",
     caption:
       "Try out a geared commuter cycle around Gymkhana track or strum an acoustic guitar near VT Lawns before paying.",
-    image: "/images/prod-cycle.jpg",
+    image: "/images/prod-cycle",
     category: "Cycles",
     ctaLabel: "Browse Cycles",
   },
@@ -55,7 +55,7 @@ const CHAPTERS: StoryChapter[] = [
     title: "24h / 48h Hold for Midnight Finds.",
     caption:
       "Pending reservations hold for 24 hours; once the seller accepts, it extends to 48 hours. Max 3 active holds per buyer.",
-    image: "/images/prod-induction.jpg",
+    image: "/images/prod-induction",
     category: "Electronics",
     ctaLabel: "Browse Electronics",
   },
@@ -139,8 +139,14 @@ export function ScrollShowcase3D() {
                 {CHAPTERS.map((ch, i) => (
                   <motion.img
                     key={ch.spot}
-                    src={ch.image}
+                    src={`${ch.image}.webp`}
+                    srcSet={`${ch.image}-sm.webp 800w, ${ch.image}.webp 1400w`}
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    width={1152}
+                    height={864}
                     alt={ch.title}
+                    loading="lazy"
+                    decoding="async"
                     initial={false}
                     animate={{
                       opacity: i === activeIndex ? 1 : 0,
