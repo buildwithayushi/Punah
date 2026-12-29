@@ -4,54 +4,63 @@ import { CATEGORIES } from "@/data/listings";
 
 const CATEGORY_BENTO_META: Record<
   (typeof CATEGORIES)[number],
-  { sanskrit: string; desc: string; image: string; span?: "wide" }
+  { sanskrit: string; desc: string; image: string; alt: string; span?: "wide" }
 > = {
   Books: {
     sanskrit: "पुस्तकानि",
     desc: "Semester texts, GATE prep, notes & core engineering books.",
     image: "/images/prod-books",
+    alt: "Books — stack of hardcover textbooks",
     span: "wide",
   },
   Calculators: {
     sanskrit: "गणकयन्त्रम्",
     desc: "Scientific calculators & lab instruments across years.",
-    image: "/images/prod-induction",
+    image: "/images/prod-calculator",
+    alt: "Matte charcoal scientific calculator beside a wooden pencil with brass ferrule on a warm sandstone desk",
   },
   Cycles: {
     sanskrit: "द्विचक्रिका",
     desc: "Geared & commuter cycles ready for campus test rides.",
     image: "/images/prod-cycle",
+    alt: "Cycles — burgundy geared commuter bicycle",
   },
   "Hostel Gear": {
     sanskrit: "निवासः",
     desc: "Kettles, steel tiffins, fans, lamps & daily room staples.",
     image: "/images/prod-kettle",
+    alt: "Hostel Gear — stainless-steel electric kettle",
     span: "wide",
   },
   Electronics: {
     sanskrit: "यन्त्राणि",
     desc: "Headphones, study lamps, inductions & desk gadgets.",
     image: "/images/prod-headphones",
+    alt: "Electronics — over-ear matte black and brass headphones",
   },
   Stationery: {
     sanskrit: "उपकरणानि",
     desc: "Mini drafters, drawing kits & everyday lecture essentials.",
-    image: "/images/prod-lamp",
+    image: "/images/prod-stationery",
+    alt: "Neatly arranged burgundy and oatmeal notebooks, black and brass pens, and a mini drafter set on a warm sandstone desk",
   },
   Clothes: {
     sanskrit: "वस्त्राणि",
     desc: "Lab coats, hoodies, winter gear & festwear.",
-    image: "/images/prod-tiffin",
+    image: "/images/prod-clothes",
+    alt: "Neatly folded deep burgundy cotton hoodie with cream drawstrings on a warm sandstone surface",
   },
   Furniture: {
     sanskrit: "आसनम्",
     desc: "Study chairs, folding tables, shoe racks & storage.",
     image: "/images/prod-chair",
+    alt: "Furniture — mesh rolling study chair",
   },
   Others: {
     sanskrit: "अन्यत्",
     desc: "Guitars, sports gear, fans & campus finds.",
     image: "/images/prod-guitar",
+    alt: "Others — acoustic guitar on a wooden stand",
     span: "wide",
   },
 };
@@ -103,7 +112,7 @@ export function CategoriesShelf() {
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   width={1152}
                   height={864}
-                  alt={cat}
+                  alt={meta.alt}
                   loading="lazy"
                   decoding="async"
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.08]"
