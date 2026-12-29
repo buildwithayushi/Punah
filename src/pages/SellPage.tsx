@@ -1,10 +1,21 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, CheckCircle2, Sparkles, Upload } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Loader2,
+  RefreshCw,
+  Sparkles,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, type Category, type ItemCondition } from "@/data/listings";
 import { createListing } from "@/services/listingsService";
+import { prepareListingImage } from "@/services/imageService";
 import { buildPickupPoints } from "@/data/pickupPoints";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
@@ -12,6 +23,27 @@ import { cn } from "@/lib/utils";
 const STEPS = ["Photos", "Details", "Price & Pickup", "Review"];
 const CONDITIONS: ItemCondition[] = ["New", "Like New", "Good", "Fair"];
 const MAX_IMAGES = 5;
+const MAX_RAW_FILE_BYTES = 25 * 1024 * 1024; // Accept large camera photos; browser compresses to <= 1 MB
+
+interface PhotoItem {
+  id: string;
+  file: File;
+  previewUrl: string;
+  status: "processing" | "ready" | "error";
+  error?: string;
+}
+
+let photoSeq = 0;
+const nextPhotoId = () => `photo-${++photoSeq}-${Date.now()}`;
+
+function isAllowedCandidate(file: File): boolean {
+  const mime = (file.type || "").toLowerCase();
+  const name = (file.name || "").toLowerCase();
+  return (
+    mime.startsWith("image/") ||
+    /\.(jpe?g|png|webp|avif|gif|heic|heif)$/i.test(name)
+  );
+}
 
 export function SellPage() {
   const navigate = useNavigate();
@@ -20,10 +52,11 @@ export function SellPage() {
   const [publishing, setPublishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // We keep the raw File objects (compressed + uploaded to R2 on publish)
-  // and lightweight preview URLs purely for the form.
-  const [files, setFiles] = useState<File[]>([]);
-  const [previews, setPreviews] = useState<string[]>([]);
+  const [photos, setPhotos] = useState<PhotoItem[]>([]);
+  const replaceIndexRef = useRef<number | null>(null);
+  const replaceInputRef = useRef<HTMLInputElement>(null);
+  const previewUrlsRef = useRef<Set<string>>(new Set());
+
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<Category>("Books");
   const [description, setDescription] = useState("");
@@ -36,24 +69,129 @@ export function SellPage() {
   const pickupOptions = buildPickupPoints(user?.hostelName);
   const [pickupPoint, setPickupPoint] = useState(pickupOptions[0] ?? "Main Gate");
 
+  // Revoke any remaining preview object URLs when leaving the page
+  useEffect(() => {
+    const urls = previewUrlsRef.current;
+    return () => {
+      for (const u of urls) URL.revokeObjectURL(u);
+      urls.clear();
+    };
+  }, []);
+
+  const createPreview = (file: File) => {
+    const url = URL.createObjectURL(file);
+    previewUrlsRef.current.add(url);
+    return url;
+  };
+
+  const revokePreview = (url?: string) => {
+    if (!url) return;
+    URL.revokeObjectURL(url);
+    previewUrlsRef.current.delete(url);
+  };
+
+  const validateOnePhoto = async (id: string, file: File) => {
+    if (file.size > MAX_RAW_FILE_BYTES) {
+      setPhotos((prev) =>
+        prev.map((p) =>
+          p.id === id
+            ? {
+                ...p,
+                status: "error",
+                error: "File is over 25 MB. Please choose a smaller JPG or PNG.",
+              }
+            : p
+        )
+      );
+      return;
+    }
+
+    try {
+      await prepareListingImage(file);
+      setPhotos((prev) =>
+        prev.map((p) =>
+          p.id === id ? { ...p, status: "ready", error: undefined } : p
+        )
+      );
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Could not decode this photo. Please try a JPG or PNG.";
+      setPhotos((prev) =>
+        prev.map((p) =>
+          p.id === id ? { ...p, status: "error", error: msg } : p
+        )
+      );
+    }
+  };
+
   const handleFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileList = e.target.files;
     if (!fileList) return;
-    const valid = Array.from(fileList)
-      .filter((f) => f.type.startsWith("image/") && f.size <= 10 * 1024 * 1024)
-      .slice(0, MAX_IMAGES - files.length);
+    const picked = Array.from(fileList)
+      .filter(isAllowedCandidate)
+      .slice(0, Math.max(0, MAX_IMAGES - photos.length));
     e.target.value = "";
-    if (valid.length === 0) return;
-    setFiles((prev) => [...prev, ...valid].slice(0, MAX_IMAGES));
-    setPreviews((prev) =>
-      [...prev, ...valid.map((f) => URL.createObjectURL(f))].slice(0, MAX_IMAGES)
+    if (picked.length === 0) return;
+
+    setError(null);
+    const items: PhotoItem[] = picked.map((file) => ({
+      id: nextPhotoId(),
+      file,
+      previewUrl: createPreview(file),
+      status: "processing",
+    }));
+
+    setPhotos((prev) => [...prev, ...items].slice(0, MAX_IMAGES));
+    for (const item of items) {
+      void validateOnePhoto(item.id, item.file);
+    }
+  };
+
+  const triggerReplace = (index: number) => {
+    replaceIndexRef.current = index;
+    replaceInputRef.current?.click();
+  };
+
+  const handleReplaceFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    const idx = replaceIndexRef.current;
+    e.target.value = "";
+    replaceIndexRef.current = null;
+    if (!file || idx === null || !isAllowedCandidate(file)) return;
+
+    setError(null);
+    const newId = nextPhotoId();
+    const newPreview = createPreview(file);
+    setPhotos((prev) =>
+      prev.map((item, i) => {
+        if (i !== idx) return item;
+        revokePreview(item.previewUrl);
+        return {
+          id: newId,
+          file,
+          previewUrl: newPreview,
+          status: "processing",
+          error: undefined,
+        };
+      })
     );
+    void validateOnePhoto(newId, file);
   };
 
   const removeImage = (index: number) => {
-    setFiles((prev) => prev.filter((_, i) => i !== index));
-    setPreviews((prev) => prev.filter((_, i) => i !== index));
+    setPhotos((prev) => {
+      const target = prev[index];
+      if (target) revokePreview(target.previewUrl);
+      return prev.filter((_, i) => i !== index);
+    });
+    setError(null);
   };
+
+  const failedPhotos = photos.filter((p) => p.status === "error");
+  const processingPhotos = photos.filter((p) => p.status === "processing");
+  const readyPhotos = photos.filter((p) => p.status === "ready");
 
   const nextStep = () => {
     setError(null);
@@ -72,6 +210,10 @@ export function SellPage() {
   };
 
   const handlePublish = async () => {
+    if (processingPhotos.length > 0) {
+      setError("Please wait a moment while your photos finish optimizing.");
+      return;
+    }
     setPublishing(true);
     setError(null);
     try {
@@ -83,7 +225,7 @@ export function SellPage() {
         price: Number(price),
         originalPrice: originalPrice ? Number(originalPrice) : undefined,
         pickupPoint: pickupPoint.trim() || "Main Gate",
-        files,
+        files: readyPhotos.map((p) => p.file),
       });
       navigate(`/listing/${created.id}`);
     } catch (err) {
@@ -96,8 +238,78 @@ export function SellPage() {
     }
   };
 
+  const renderPhotoCard = (item: PhotoItem, idx: number) => (
+    <div
+      key={item.id}
+      className={cn(
+        "relative overflow-hidden rounded-xl border bg-ivory",
+        item.status === "error" ? "border-maroon" : "border-sandstone"
+      )}
+    >
+      <div className="relative h-24 w-full bg-ivory-warm">
+        <img
+          src={item.previewUrl}
+          alt={`Photo ${idx + 1}: ${item.file.name}`}
+          className={cn(
+            "h-full w-full object-cover",
+            item.status === "error" && "opacity-35"
+          )}
+        />
+        {item.status === "processing" && (
+          <div className="absolute inset-0 flex items-center justify-center bg-maroon-darker/40 text-ivory">
+            <Loader2 className="h-5 w-5 animate-spin" aria-label="Optimizing photo" />
+          </div>
+        )}
+        {item.status === "error" && (
+          <div className="absolute inset-0 flex items-center justify-center bg-maroon-darker/55 text-ivory">
+            <AlertCircle className="h-6 w-6 text-brass-pale" aria-hidden="true" />
+          </div>
+        )}
+      </div>
+      <div className="flex items-center justify-between gap-1 px-2 py-1.5">
+        <span className="truncate font-mono text-[10px] text-charcoal-muted">
+          #{idx + 1}
+        </span>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => triggerReplace(idx)}
+            aria-label={`Replace photo ${idx + 1}`}
+            title="Replace photo"
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-sandstone-light bg-ivory-pure text-charcoal-soft hover:border-maroon hover:text-maroon"
+          >
+            <RefreshCw className="h-3 w-3" />
+          </button>
+          <button
+            type="button"
+            onClick={() => removeImage(idx)}
+            aria-label={`Remove photo ${idx + 1}`}
+            title="Remove photo"
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-sandstone-light bg-ivory-pure text-maroon hover:bg-maroon hover:text-ivory"
+          >
+            <Trash2 className="h-3 w-3" />
+          </button>
+        </div>
+      </div>
+      {item.status === "error" && item.error && (
+        <p className="border-t border-maroon/25 bg-maroon/10 px-2 py-1.5 text-[10px] leading-snug text-maroon-deep">
+          {item.error}
+        </p>
+      )}
+    </div>
+  );
+
   return (
     <AppLayout title="Sell an Item">
+      {/* Hidden input used by Replace buttons on both Photos and Review steps */}
+      <input
+        ref={replaceInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/*"
+        onChange={handleReplaceFile}
+        className="hidden"
+      />
+
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <div className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-brass-dark">
           Pass It On • IIT (BHU), Varanasi
@@ -145,46 +357,39 @@ export function SellPage() {
 
           {step === 0 && (
             <div className="space-y-4">
-              <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-sandstone bg-ivory p-10 text-center hover:border-maroon transition-colors">
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-sandstone bg-ivory p-8 sm:p-10 text-center hover:border-maroon transition-colors">
                 <Upload className="h-7 w-7 text-brass-dark" />
                 <p className="mt-3 text-sm font-semibold text-maroon-deep">
                   Upload up to {MAX_IMAGES} photos
                 </p>
                 <p className="mt-1 text-xs text-charcoal-muted">
-                  PNG or JPG. They are compressed and stored securely on publish.
+                  JPG, PNG, or WebP. Large phone photos are resized and compressed automatically before upload.
                 </p>
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/*"
                   multiple
                   onChange={handleFiles}
                   className="hidden"
                 />
               </label>
 
-              {previews.length > 0 && (
-                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-                  {previews.map((url, idx) => (
-                    <div
-                      key={url}
-                      className="group relative h-20 overflow-hidden rounded-xl border border-sandstone"
-                    >
-                      <img
-                        src={url}
-                        alt={`Upload preview ${idx + 1}`}
-                        className="h-full w-full object-cover"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => removeImage(idx)}
-                        aria-label="Remove photo"
-                        className="absolute right-1 top-1 rounded-full bg-maroon-darker/80 px-1.5 text-xs text-ivory opacity-0 transition-opacity group-hover:opacity-100"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
+              {photos.length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {photos.map((item, idx) => renderPhotoCard(item, idx))}
                 </div>
+              )}
+
+              {failedPhotos.length > 0 && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-maroon/35 bg-maroon/10 px-3.5 py-2.5 text-xs text-maroon-deep"
+                >
+                  {failedPhotos.length} photo{failedPhotos.length === 1 ? "" : "s"} couldn&apos;t be
+                  decoded. Replace or remove {failedPhotos.length === 1 ? "it" : "them"} above —
+                  your other {readyPhotos.length} photo{readyPhotos.length === 1 ? "" : "s"} will
+                  still upload normally.
+                </p>
               )}
             </div>
           )}
@@ -354,8 +559,15 @@ export function SellPage() {
                   Pickup: {pickupPoint}
                 </p>
                 <p className="mt-1 text-xs text-charcoal-muted">
-                  {files.length} photo{files.length === 1 ? "" : "s"} attached
+                  {readyPhotos.length} photo{readyPhotos.length === 1 ? "" : "s"} ready to upload
+                  {failedPhotos.length > 0 && ` · ${failedPhotos.length} skipped (replace or remove below)`}
                 </p>
+
+                {photos.length > 0 && (
+                  <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {photos.map((item, idx) => renderPhotoCard(item, idx))}
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -383,10 +595,14 @@ export function SellPage() {
                 variant="gradient"
                 size="sm"
                 className="rounded-full"
-                disabled={publishing}
+                disabled={publishing || processingPhotos.length > 0}
                 onClick={handlePublish}
               >
-                {publishing ? "Publishing..." : "Publish listing"}
+                {publishing
+                  ? "Publishing..."
+                  : processingPhotos.length > 0
+                  ? "Optimizing photos..."
+                  : "Publish listing"}
               </Button>
             )}
           </div>
