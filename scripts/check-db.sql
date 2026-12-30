@@ -43,3 +43,22 @@ EXPLAIN QUERY PLAN
 SELECT COUNT(*) AS cnt
 FROM reservations
 WHERE buyer_id = 'buyer-1' AND seller_id = 'seller-1';
+
+-- 6) Verify main listings & requests feed queries with removed_at IS NULL use partial indexes
+EXPLAIN QUERY PLAN
+SELECT id, title, price, status, created_at
+FROM listings
+WHERE college_id = '00000000-0000-0000-0000-000000000001'
+  AND status = 'available'
+  AND removed_at IS NULL
+ORDER BY created_at DESC
+LIMIT 24;
+
+EXPLAIN QUERY PLAN
+SELECT id, title, max_budget, status, created_at
+FROM requests
+WHERE college_id = '00000000-0000-0000-0000-000000000001'
+  AND status = 'open'
+  AND removed_at IS NULL
+ORDER BY created_at DESC
+LIMIT 24;
