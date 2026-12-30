@@ -345,7 +345,7 @@ export function SellPage() {
           ))}
         </div>
 
-        <div className="mt-6 rounded-2xl border border-sandstone bg-ivory-pure p-6 sm:p-8 shadow-card">
+        <div className="mt-6 min-w-0 rounded-2xl border border-sandstone bg-ivory-pure p-4 sm:p-8 shadow-card">
           {error && (
             <p
               role="alert"

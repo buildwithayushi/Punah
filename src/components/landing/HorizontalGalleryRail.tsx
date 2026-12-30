@@ -78,9 +78,9 @@ export function HorizontalGalleryRail() {
   return (
     <section
       ref={sectionRef}
-      className="relative h-auto py-16 lg:py-0 lg:h-[210vh] bg-[#1D0A11] text-ivory"
+      className="relative overflow-x-clip h-auto py-16 lg:py-0 lg:h-[210dvh] bg-[#1D0A11] text-ivory"
     >
-      <div className="lg:sticky lg:top-0 flex lg:h-screen flex-col justify-center overflow-hidden">
+      <div className="relative lg:sticky lg:top-0 flex lg:h-[100dvh] flex-col justify-center overflow-hidden">
         <motion.div
           aria-hidden="true"
           style={{ x: watermarkX }}

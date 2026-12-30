@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -7,6 +7,7 @@ import {
   Heart,
   Loader2,
   MapPin,
+  MessageSquare,
   Pause,
   Pencil,
   Play,
@@ -66,6 +67,7 @@ export function ListingDetailPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
+  const touchStartXRef = useRef<number | null>(null);
 
   // Owner-only: saved + enquiry counts.
   const [stats, setStats] = useState<ListingStats | null>(null);
@@ -351,34 +353,70 @@ export function ListingDetailPage() {
   const activeImageUrl = images[activeImage];
   const pickupOptions = buildPickupPoints(listing.seller.hostelName);
 
+  const handleGalleryTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleGalleryTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const startX = touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (startX === null || images.length <= 1) return;
+    const endX = e.changedTouches[0]?.clientX ?? startX;
+    const delta = endX - startX;
+    if (Math.abs(delta) < 40) return;
+    setActiveImage((idx) =>
+      delta < 0 ? (idx + 1) % images.length : (idx - 1 + images.length) % images.length
+    );
+  };
+
+  const scrollToReservationPanel = () => {
+    document.getElementById("reservation-panel")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  const showMobileActionBar = !isOwner && (listing.effectiveStatus === "available" || Boolean(reservation));
+
   return (
     <AppLayout title={listing.title}>
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <div
+        className={cn(
+          "mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8",
+          showMobileActionBar && "pb-28 md:pb-8"
+        )}
+      >
         <Link
           to="/browse"
-          className="mb-6 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-charcoal-muted hover:text-maroon transition-colors"
+          className="mb-5 inline-flex min-h-[44px] md:min-h-0 items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-charcoal-muted hover:text-maroon transition-colors"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4 shrink-0" />
           Back to Browse
         </Link>
 
-        <div className="grid gap-8 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12">
           {/* Left: Gallery & Description */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="space-y-3">
-              <div className="relative h-72 sm:h-96 overflow-hidden rounded-2xl border border-sandstone bg-ivory-warm shadow-card">
+          <div className="min-w-0 w-full space-y-5 sm:space-y-6 lg:col-span-7">
+            <div className="min-w-0 w-full space-y-3">
+              <div
+                onTouchStart={handleGalleryTouchStart}
+                onTouchEnd={handleGalleryTouchEnd}
+                className="relative aspect-[4/3] w-full max-w-full overflow-hidden rounded-2xl border border-sandstone bg-ivory-warm shadow-card touch-pan-y sm:aspect-auto sm:h-96"
+              >
                 <CategoryIllustration
                   category={listing.category}
                   imageUrl={activeImageUrl}
                   alt={listing.title}
                   size="lg"
                 />
-                <div className="absolute top-4 left-4">
+                <div className="absolute top-3 left-3 sm:top-4 sm:left-4 max-w-[calc(100%-1.5rem)]">
                   <StatusBadge status={listing.status} size="lg" />
                 </div>
+                {images.length > 1 && (
+                  <div className="absolute bottom-3 right-3 rounded-full bg-maroon-darker/75 px-2.5 py-0.5 font-mono text-[11px] text-ivory backdrop-blur-sm">
+                    {activeImage + 1} / {images.length}
+                  </div>
+                )}
               </div>
               {images.length > 1 && (
-                <div className="flex gap-2 overflow-x-auto pb-1">
+                <div className="flex max-w-full gap-2 overflow-x-auto pb-1">
                   {images.map((url, idx) => (
                     <button
                       key={url}
@@ -386,48 +424,48 @@ export function ListingDetailPage() {
                       onClick={() => setActiveImage(idx)}
                       aria-label={`Show photo ${idx + 1}`}
                       className={cn(
-                        "h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-colors",
+                        "h-14 w-14 sm:h-16 sm:w-16 min-w-[56px] shrink-0 overflow-hidden rounded-xl border-2 transition-colors",
                         idx === activeImage
                           ? "border-maroon"
                           : "border-sandstone-light hover:border-brass"
                       )}
                     >
-                      <img src={url} alt="" className="h-full w-full object-cover" />
+                      <img src={url} alt="" className="h-full w-full max-w-full object-cover" />
                     </button>
                   ))}
                 </div>
               )}
             </div>
 
-            <div className="rounded-2xl border border-sandstone-light bg-ivory-pure p-6 shadow-card">
+            <div className="min-w-0 w-full rounded-2xl border border-sandstone-light bg-ivory-pure p-4 sm:p-6 shadow-card">
               <div className="flex flex-wrap items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-brass-dark">
-                <span className="rounded-full border border-sandstone-light bg-ivory-warm px-2.5 py-0.5 text-maroon-deep">
+                <span className="max-w-full rounded-full border border-sandstone-light bg-ivory-warm px-2.5 py-0.5 text-maroon-deep break-words">
                   {listing.category}
                 </span>
-                <span>•</span>
+                <span aria-hidden="true">•</span>
                 <span className="text-charcoal-soft">{listing.condition}</span>
-                <span>•</span>
+                <span aria-hidden="true">•</span>
                 <span className="text-charcoal-muted">Posted {listing.postedLabel}</span>
               </div>
 
-              <h1 className="mt-3 font-editorial text-3xl sm:text-4xl font-semibold text-maroon-deep">
+              <h1 className="mt-3 font-editorial text-2xl sm:text-4xl font-semibold leading-tight text-maroon-deep [overflow-wrap:anywhere]">
                 {listing.title}
               </h1>
 
-              <p className="mt-4 text-sm sm:text-base leading-relaxed text-charcoal-soft">
+              <p className="mt-4 text-base leading-relaxed text-charcoal-soft [overflow-wrap:anywhere]">
                 {listing.description}
               </p>
 
-              <div className="mt-5 flex items-center gap-2 text-sm text-charcoal border-t border-sandstone-light pt-4">
-                <MapPin className="h-4 w-4 text-brass-dark" />
-                <span>Pickup: {listing.pickupPoint}</span>
+              <div className="mt-5 flex items-start gap-2 border-t border-sandstone-light pt-4 text-sm sm:text-base text-charcoal">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brass-dark" />
+                <span className="min-w-0 [overflow-wrap:anywhere]">Pickup: {listing.pickupPoint}</span>
               </div>
             </div>
           </div>
 
           {/* Right: Price, Actions, Seller, Safety */}
-          <div className="lg:col-span-5 space-y-5">
-            <div className="rounded-2xl border border-sandstone-light bg-ivory-pure p-6 shadow-card">
+          <div className="min-w-0 w-full space-y-5 lg:col-span-5">
+            <div className="min-w-0 w-full rounded-2xl border border-sandstone-light bg-ivory-pure p-4 sm:p-6 shadow-card">
               {isOwner && (
                 <div className="mb-4 rounded-xl border border-river/35 bg-river-tint px-3.5 py-2.5">
                   <p className="text-xs font-semibold text-river-deep">
@@ -441,8 +479,8 @@ export function ListingDetailPage() {
                 </div>
               )}
 
-              <div className="flex items-baseline gap-3">
-                <span className="font-mono text-4xl font-semibold tabular-nums text-maroon-deep">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
+                <span className="font-mono text-3xl sm:text-4xl font-semibold tabular-nums text-maroon-deep">
                   ₹{listing.price}
                 </span>
                 {listing.originalPrice && (
@@ -451,21 +489,21 @@ export function ListingDetailPage() {
                   </span>
                 )}
                 {savings > 0 && (
-                  <span className="rounded-full bg-river/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-river-deep">
+                  <span className="shrink-0 rounded-full bg-river/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-river-deep">
                     Save {savings}%
                   </span>
                 )}
               </div>
 
               {feedback && (
-                <p className="mt-3 rounded-xl border border-river/35 bg-river-tint px-3 py-2 text-xs text-river-deep">
+                <p className="mt-3 rounded-xl border border-river/35 bg-river-tint px-3 py-2 text-xs text-river-deep [overflow-wrap:anywhere]">
                   {feedback}
                 </p>
               )}
 
               {/* Active reservation: buyer and seller see the hold + actions. */}
               {reservation && user && (
-                <div className="mt-5">
+                <div id="reservation-panel" className="mt-5 min-w-0">
                   <ReservationPanel
                     listing={listing}
                     reservation={reservation}
@@ -619,15 +657,15 @@ export function ListingDetailPage() {
                 </div>
               )}
 
-              <div className="mt-4 flex items-center gap-2 pt-4 border-t border-sandstone-light">
+              <div className="mt-4 flex flex-wrap items-center gap-2 pt-4 border-t border-sandstone-light">
                 <Button
                   variant="outline"
                   size="sm"
-                  className="flex-1"
+                  className="min-h-[44px] sm:min-h-0 flex-1 min-w-[96px]"
                   onClick={() => toggleSaved(listing.id)}
                 >
                   <Heart
-                    className={`h-3.5 w-3.5 ${
+                    className={`h-3.5 w-3.5 shrink-0 ${
                       isSaved ? "fill-maroon text-maroon" : ""
                     }`}
                   />
@@ -636,7 +674,7 @@ export function ListingDetailPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="flex-1"
+                  className="min-h-[44px] sm:min-h-0 flex-1 min-w-[96px]"
                   onClick={() => {
                     navigator.clipboard
                       ?.writeText(window.location.href)
@@ -644,7 +682,7 @@ export function ListingDetailPage() {
                       .catch(() => setFeedback("Copy the URL from your browser."));
                   }}
                 >
-                  <Share2 className="h-3.5 w-3.5" />
+                  <Share2 className="h-3.5 w-3.5 shrink-0" />
                   Share
                 </Button>
                 {!isOwner && (
@@ -652,6 +690,7 @@ export function ListingDetailPage() {
                     <Button
                       variant="outline"
                       size="sm"
+                      className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0"
                       onClick={() => setReportOpen((v) => !v)}
                       aria-label="Report listing"
                     >
@@ -660,6 +699,7 @@ export function ListingDetailPage() {
                     <Button
                       variant="outline"
                       size="sm"
+                      className="min-h-[44px] sm:min-h-0"
                       onClick={async () => {
                         try {
                           await reportUser(listing.sellerId, "Suspicious account behaviour");
@@ -853,9 +893,9 @@ export function ListingDetailPage() {
             )}
 
             {/* Seller Card */}
-            <div className="rounded-2xl border border-sandstone-light bg-ivory-pure p-5 shadow-card">
-              <div className="flex items-center gap-3.5">
-                <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-brass/50 bg-maroon font-editorial text-lg font-semibold text-brass-pale">
+            <div className="min-w-0 w-full rounded-2xl border border-sandstone-light bg-ivory-pure p-4 sm:p-5 shadow-card">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-3.5">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-brass/50 bg-maroon font-editorial text-lg font-semibold text-brass-pale">
                   {listing.seller.avatarUrl ? (
                     <img
                       src={listing.seller.avatarUrl}
@@ -867,15 +907,15 @@ export function ListingDetailPage() {
                     listing.seller.initials
                   )}
                 </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <p className="truncate font-editorial text-xl font-semibold text-maroon-deep">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <p className="font-editorial text-xl font-semibold text-maroon-deep [overflow-wrap:anywhere]">
                       {listing.seller.name}
                       {isOwner ? " (you)" : ""}
                     </p>
-                    <ShieldCheck className="h-4 w-4 text-river" />
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-river" />
                   </div>
-                  <p className="text-xs text-charcoal-muted">
+                  <p className="text-xs text-charcoal-muted [overflow-wrap:anywhere]">
                     {[listing.seller.department, listing.seller.year, listing.seller.hostelName]
                       .filter(Boolean)
                       .join(" · ")}
@@ -916,19 +956,19 @@ export function ListingDetailPage() {
 
         {/* Similar Items */}
         {similar.length > 0 && (
-          <div className="mt-14">
-            <h2 className="font-editorial text-3xl font-semibold text-maroon-deep mb-5">
+          <div className="mt-12 sm:mt-14">
+            <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-maroon-deep mb-5">
               Similar items
             </h2>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {similar.map((item) => (
                 <Link
                   key={item.id}
                   to={`/listing/${item.id}`}
-                  className="rounded-2xl border border-sandstone-light bg-ivory-pure p-4 shadow-card hover:border-brass transition-colors"
+                  className="min-w-0 rounded-2xl border border-sandstone-light bg-ivory-pure p-4 shadow-card hover:border-brass transition-colors"
                 >
                   <StatusBadge status={item.status} />
-                  <h3 className="mt-3 font-editorial text-xl font-semibold text-maroon-deep truncate">
+                  <h3 className="mt-3 font-editorial text-xl font-semibold text-maroon-deep [overflow-wrap:anywhere] line-clamp-2">
                     {item.title}
                   </h3>
                   <p className="mt-1 font-mono text-lg font-semibold text-charcoal">
@@ -940,6 +980,57 @@ export function ListingDetailPage() {
           </div>
         )}
       </div>
+
+      {/* Sticky mobile bottom action bar (safe-area aware, never covers content thanks to pb-28) */}
+      {showMobileActionBar && (
+        <div
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-sandstone bg-ivory-pure/95 px-4 pt-3 shadow-[0_-8px_24px_rgba(32,28,26,0.12)] backdrop-blur-md md:hidden"
+          style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+        >
+          <div className="mx-auto flex max-w-md items-center gap-2.5">
+            {reservation ? (
+              <>
+                <Button
+                  variant="gradient"
+                  className="min-h-[44px] flex-1 rounded-full"
+                  onClick={scrollToReservationPanel}
+                >
+                  View hold
+                </Button>
+                <Button
+                  variant="outline"
+                  className="min-h-[44px] flex-1 rounded-full"
+                  onClick={scrollToReservationPanel}
+                >
+                  <MessageSquare className="h-4 w-4 shrink-0" />
+                  Message
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  variant="gradient"
+                  className="min-h-[44px] flex-1 rounded-full"
+                  onClick={handleReserve}
+                  disabled={busy}
+                >
+                  {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+                  Reserve
+                </Button>
+                <Button
+                  variant="outline"
+                  className="min-h-[44px] flex-1 rounded-full"
+                  onClick={handleReserve}
+                  disabled={busy}
+                >
+                  <MessageSquare className="h-4 w-4 shrink-0" />
+                  Message
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       {reserveSheetOpen && !isOwner && (
         <ReserveSheet

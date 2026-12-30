@@ -51,8 +51,8 @@ function InfoShell({
           </h1>
         </div>
       </section>
-      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-        <div className="space-y-5 rounded-2xl border border-sandstone bg-ivory-pure p-6 sm:p-8 text-sm sm:text-base leading-relaxed text-charcoal-soft shadow-card">
+      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
+        <div className="min-w-0 space-y-5 rounded-2xl border border-sandstone bg-ivory-pure p-5 sm:p-8 text-base leading-relaxed text-charcoal-soft shadow-card [overflow-wrap:anywhere]">
           {children}
         </div>
       </div>
@@ -454,7 +454,7 @@ const CAMPUS_GUIDE_HUBS = [
 export function SafetyTipsPage() {
   return (
     <AppLayout title="Campus Guide & Safety">
-      <div className="min-h-screen">
+      <div className="min-h-[100dvh]">
         {/* Burgundy Heritage Masthead */}
         <section className="burgundy-stage relative overflow-hidden pt-20 pb-20 text-ivory">
           <div className="heritage-grid pointer-events-none absolute inset-0 opacity-45" />

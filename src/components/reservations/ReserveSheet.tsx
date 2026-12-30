@@ -61,7 +61,8 @@ export function ReserveSheet({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-t-3xl border border-sandstone bg-ivory-pure p-6 shadow-heritage sm:rounded-2xl"
+        className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl border border-sandstone bg-ivory-pure p-5 sm:p-6 shadow-heritage sm:rounded-2xl"
+        style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
       >
         <div className="mb-4 flex items-center justify-between border-b border-sandstone-light pb-3">
           <h2 className="font-editorial text-2xl font-semibold text-maroon-deep">

@@ -3,19 +3,40 @@
 @tailwind utilities;
 
 @layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
   html {
     scroll-behavior: smooth;
     background-color: #f3ebdd;
     color: #201c1a;
     font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-    overflow-x: clip;
+    font-size: 16px;
   }
 
   body {
-    overflow-x: clip;
     background-color: #f3ebdd;
     color: #201c1a;
     min-height: 100svh;
+    font-size: 16px;
+  }
+
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+
+  @media (max-width: 767px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
   }
 
   /* Tactile editorial film/paper grain overlay (desktop only — avoids mobile scroll raster cost) */

@@ -160,12 +160,12 @@ export function RequestsPage() {
             ))}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               aria-label="Filter requests by category"
-              className="h-9 rounded-full border border-sandstone bg-ivory-pure px-3.5 text-xs font-medium text-charcoal focus:border-maroon focus:outline-none"
+              className="h-11 sm:h-9 max-w-full rounded-full border border-sandstone bg-ivory-pure px-3.5 text-base sm:text-xs font-medium text-charcoal focus:border-maroon focus:outline-none"
             >
               <option value="All">All categories</option>
               {CATEGORIES.map((c) => (
@@ -180,7 +180,7 @@ export function RequestsPage() {
                 setSort(e.target.value as "newest" | "budget_desc" | "expiring")
               }
               aria-label="Sort requests"
-              className="h-9 rounded-full border border-sandstone bg-ivory-pure px-3.5 text-xs font-medium text-charcoal focus:border-maroon focus:outline-none"
+              className="h-11 sm:h-9 max-w-full rounded-full border border-sandstone bg-ivory-pure px-3.5 text-base sm:text-xs font-medium text-charcoal focus:border-maroon focus:outline-none"
             >
               <option value="newest">Newest</option>
               <option value="budget_desc">Highest budget</option>
@@ -200,11 +200,11 @@ export function RequestsPage() {
               onAction={() => setDrawerOpen(true)}
             />
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {requests.map((req) => (
                 <article
                   key={req.id}
-                  className="rounded-2xl border border-sandstone-light bg-ivory-pure p-5 shadow-card flex flex-col justify-between hover:border-brass transition-colors"
+                  className="min-w-0 rounded-2xl border border-sandstone-light bg-ivory-pure p-5 shadow-card flex flex-col justify-between hover:border-brass transition-colors"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">

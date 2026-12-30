@@ -214,7 +214,7 @@ export function ReservationPanel({
     : null;
 
   return (
-    <div className="rounded-2xl border border-brass/50 bg-ivory-warm p-5 space-y-4">
+    <div className="min-w-0 rounded-2xl border border-brass/50 bg-ivory-warm p-4 sm:p-5 space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Timer className="h-4 w-4 text-brass-dark" />

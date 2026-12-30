@@ -117,7 +117,7 @@ export function LandingPage() {
   return (
     <div
       ref={pageRef}
-      className="relative min-h-screen bg-[#f3ebdd] text-charcoal overflow-x-clip"
+      className="relative min-h-[100dvh] bg-[#f3ebdd] text-charcoal"
     >
       <PreloaderCurtain />
       <ScrollProgressBar />

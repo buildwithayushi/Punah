@@ -16,10 +16,10 @@ const buttonVariants = cva(
         subtle: "border border-sandstone-light bg-ivory-warm text-charcoal-soft hover:text-maroon hover:border-brass/60 active:scale-[0.98]",
       },
       size: {
-        sm: "h-9 px-4 text-xs",
+        sm: "min-h-[44px] sm:min-h-0 h-9 px-4 text-xs",
         default: "h-11 px-5 text-sm",
         lg: "h-12 px-7 text-sm sm:text-base",
-        icon: "h-10 w-10",
+        icon: "h-11 w-11 sm:h-10 sm:w-10",
       },
     },
     defaultVariants: {

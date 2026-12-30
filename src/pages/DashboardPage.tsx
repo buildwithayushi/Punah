@@ -178,7 +178,7 @@ export function DashboardPage() {
                   type="button"
                   onClick={() => setTab(t)}
                   className={cn(
-                    "shrink-0 rounded-full px-4 py-2 text-left text-xs font-semibold transition-colors",
+                    "shrink-0 min-h-[44px] lg:min-h-0 rounded-full px-4 py-2 text-left text-xs font-semibold transition-colors",
                     tab === t
                       ? "bg-maroon text-ivory shadow-sm"
                       : "border border-sandstone-light bg-ivory-pure text-charcoal-soft hover:border-brass hover:text-maroon"

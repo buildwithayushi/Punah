@@ -121,7 +121,7 @@ export function HeroNavbar({ onScrollTop }: HeroNavbarProps) {
             : "backdrop-blur-xl border-b border-sandstone/80 text-charcoal shadow-sm"
         )}
       >
-      <div className="mx-auto flex h-16 sm:h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 sm:h-[72px] max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
         {/* Left: Wordmark + Devanagari */}
         <a
           href="#hero"

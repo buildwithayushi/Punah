@@ -15,11 +15,11 @@ export function Wordmark({
   showSubtitle = false,
 }: WordmarkProps) {
   const iconSize = { sm: "h-7 w-7", md: "h-8 w-8", lg: "h-10 w-10" }[size];
-  const textSize = { sm: "text-xl", md: "text-2xl", lg: "text-3xl" }[size];
+  const textSize = { sm: "text-lg min-[360px]:text-xl", md: "text-2xl", lg: "text-3xl" }[size];
 
   return (
     <span
-      className={cn("inline-flex items-center gap-2.5 text-left select-none leading-none", className)}
+      className={cn("inline-flex items-center gap-1.5 min-[360px]:gap-2.5 text-left select-none leading-none", className)}
       aria-label="Punah"
     >
       <PunahMark className={cn(iconSize, "shrink-0")} variant={tone === "light" ? "brass" : "dark"} />
@@ -37,6 +37,7 @@ export function Wordmark({
           <span
             className={cn(
               "font-devanagari text-xs sm:text-sm",
+              size === "sm" && "hidden sm:inline",
               tone === "light" ? "text-brass-pale" : "text-brass-dark"
             )}
           >

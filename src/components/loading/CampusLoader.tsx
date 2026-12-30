@@ -68,7 +68,7 @@ export function CampusLoader({
       aria-busy="true"
       className={cn(
         "flex flex-col items-center justify-center gap-4 select-none",
-        fullScreen ? "min-h-screen w-full bg-[#1D0A11] px-6" : "py-10 px-4",
+        fullScreen ? "min-h-[100dvh] w-full bg-[#1D0A11] px-6" : "py-10 px-4",
         className
       )}
     >

@@ -192,7 +192,7 @@ export function FullScreenMenu({
                 type="button"
                 onClick={handleClose}
                 aria-label="Close navigation menu"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-brass/45 text-brass-pale hover:bg-brass hover:text-maroon-deep transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-pale"
+                className="flex h-11 w-11 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-brass/45 text-brass-pale hover:bg-brass hover:text-maroon-deep transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-pale"
               >
                 <X className="h-5 w-5" />
               </button>

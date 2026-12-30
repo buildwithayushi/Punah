@@ -18,7 +18,8 @@
     "db:migrate:local": "wrangler d1 migrations apply spotdeal-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply spotdeal-db --remote",
     "db:seed:local": "wrangler d1 execute spotdeal-db --local --file=scripts/seed.sql",
-    "check:db": "wrangler d1 execute spotdeal-db --local --file=scripts/check-db.sql"
+    "check:db": "wrangler d1 execute spotdeal-db --local --file=scripts/check-db.sql",
+    "check:overflow": "node scripts/check-overflow.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^9.114.3",
@@ -47,6 +48,7 @@
     "@types/three": "^0.169.0",
     "@vitejs/plugin-react": "^4.3.2",
     "autoprefixer": "^10.4.20",
+    "playwright-core": "^1.66.1",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.14",
     "typescript": "^5.6.2",

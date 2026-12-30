@@ -27,7 +27,7 @@ function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid min-h-screen bg-ivory text-charcoal lg:grid-cols-2">
+    <div className="grid min-h-[100dvh] bg-ivory text-charcoal lg:grid-cols-2">
       <div className="relative hidden lg:flex flex-col justify-between overflow-hidden border-r border-brass/30 bg-[#1D0A11] p-12 text-ivory">
         <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-1/4 h-80 w-80 rounded-full bg-brass/20 blur-[120px]" />
         <Link to="/" className="relative z-10 w-fit">
@@ -47,8 +47,8 @@ function AuthShell({
         </p>
       </div>
 
-      <div className="sandstone-surface flex flex-col items-center justify-center px-5 py-12 sm:px-8">
-        <div className="w-full max-w-md rounded-2xl border border-sandstone bg-ivory-pure p-7 sm:p-8 shadow-heritage">
+      <div className="sandstone-surface min-w-0 flex flex-col items-center justify-center px-4 py-8 sm:px-8 sm:py-12">
+        <div className="w-full min-w-0 max-w-md rounded-2xl border border-sandstone bg-ivory-pure p-5 sm:p-8 shadow-heritage">
           <div className="mb-8 lg:hidden">
             <Link to="/">
               <Wordmark size="md" tone="dark" showSubtitle />
@@ -75,7 +75,7 @@ function FullPageSpinner({ label }: { label: string }) {
 /** Google's "G" mark, drawn inline so no extra asset or network call is needed. */
 function GoogleMark() {
   return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
       <path
         fill="#4285F4"
         d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.87c2.27-2.09 3.55-5.17 3.55-8.87Z"
@@ -276,16 +276,16 @@ function GoogleAuthScreen({
       <Button
         variant="default"
         size="lg"
-        className="w-full rounded-full"
+        className="h-auto min-h-[48px] w-full whitespace-normal rounded-full px-5 py-3 text-center leading-snug"
         onClick={handleGoogle}
         disabled={loading || Boolean(configError)}
       >
         {loading ? (
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
         ) : (
           <GoogleMark />
         )}
-        Continue with your IIT BHU Google account
+        <span>Continue with your IIT BHU Google account</span>
       </Button>
 
       <p className="mt-4 text-center text-xs leading-relaxed text-charcoal-muted">

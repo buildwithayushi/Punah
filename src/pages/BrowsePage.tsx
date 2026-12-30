@@ -314,14 +314,14 @@ export function BrowsePage() {
         </div>
 
         {/* Main Layout: Sidebar + Grid */}
-        <div className="mt-6 grid gap-8 lg:grid-cols-12">
-          <aside className="hidden lg:block lg:col-span-3">
+        <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <aside className="hidden lg:block lg:col-span-3 min-w-0">
             <div className="sticky top-24 rounded-2xl border border-sandstone-light bg-ivory-pure p-5 shadow-card">
               {filtersPanel}
             </div>
           </aside>
 
-          <div className="lg:col-span-9">
+          <div className="min-w-0 lg:col-span-9">
             {loading ? (
               <ListingGridSkeleton count={6} />
             ) : error ? (
@@ -611,7 +611,7 @@ export function BrowsePage() {
           onClick={() => setMobileFiltersOpen(false)}
         >
           <div
-            className="w-full max-h-[85vh] overflow-y-auto rounded-t-3xl border-t border-sandstone bg-ivory-pure p-6 shadow-heritage"
+            className="w-full max-h-[85dvh] overflow-y-auto rounded-t-3xl border-t border-sandstone bg-ivory-pure p-6 shadow-heritage"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between border-b border-sandstone-light pb-3">

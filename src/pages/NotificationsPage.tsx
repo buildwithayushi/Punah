@@ -44,7 +44,7 @@ export function NotificationsPage() {
   return (
     <AppLayout title="Notifications">
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-        <div className="flex items-center justify-between border-b border-sandstone-light pb-5 mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sandstone-light pb-5 mb-6">
           <div>
             <div className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-brass-dark">
               Activity Feed
