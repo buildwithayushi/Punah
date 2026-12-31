@@ -79,6 +79,9 @@ app.get("/api/health", async (c) => {
 // Google OAuth & session routes
 app.route("/api/auth", authRoutes);
 
+// Convenience alias: GET /api/me returns the same server-computed payload as /api/auth/me
+app.get("/api/me", (c) => authRoutes.fetch(new Request(new URL("/me", c.req.url), c.req.raw), c.env, c.executionCtx));
+
 // Categories, listings CRUD, R2 images, and saved bookmarks
 app.route("/api", listingRoutes);
 

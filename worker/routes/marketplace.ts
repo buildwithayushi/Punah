@@ -80,7 +80,7 @@ export const marketplaceRoutes = new Hono<{ Bindings: Env; Variables: AppVariabl
 marketplaceRoutes.get("/requests", async (c) => {
   const viewer = await getSessionUser(c);
   const q = c.req.query();
-  const where: string[] = [];
+  const where: string[] = ["r.removed_at IS NULL"];
   const params: unknown[] = [];
 
   if (q.onlyMine === "1" || q.onlyMine === "true") {
@@ -295,7 +295,7 @@ marketplaceRoutes.post("/listings/:id/reserve", async (c) => {
   }
 
   const listing = await c.env.DB.prepare(
-    "SELECT id, seller_id, title, status, reserved_until FROM listings WHERE id = ? LIMIT 1"
+    "SELECT id, seller_id, title, status, reserved_until, removed_at FROM listings WHERE id = ? LIMIT 1"
   )
     .bind(listingId)
     .first<{
@@ -304,9 +304,10 @@ marketplaceRoutes.post("/listings/:id/reserve", async (c) => {
       title: string;
       status: string;
       reserved_until: number | null;
+      removed_at: number | null;
     }>();
 
-  if (!listing) throw new ApiError("NOT_FOUND", "Listing not found.", 404);
+  if (!listing || listing.removed_at != null) throw new ApiError("NOT_FOUND", "Listing not found.", 404);
   if (listing.seller_id === user.id) {
     return c.json(
       { ok: false, code: "SELF_RESERVE", message: "You cannot reserve your own listing" },
@@ -1178,10 +1179,10 @@ marketplaceRoutes.post("/users/:id/report", async (c) => {
 
 marketplaceRoutes.get("/stats/public", async (c) => {
   const [active, students, matched, sold] = await Promise.all([
-    c.env.DB.prepare("SELECT COUNT(*) AS cnt FROM listings WHERE status = 'available'").first<{ cnt: number }>(),
+    c.env.DB.prepare("SELECT COUNT(*) AS cnt FROM listings WHERE status = 'available' AND removed_at IS NULL AND deleted_at IS NULL").first<{ cnt: number }>(),
     c.env.DB.prepare("SELECT COUNT(*) AS cnt FROM users WHERE status = 'active'").first<{ cnt: number }>(),
-    c.env.DB.prepare("SELECT COUNT(*) AS cnt FROM requests WHERE status = 'fulfilled'").first<{ cnt: number }>(),
-    c.env.DB.prepare("SELECT COUNT(*) AS cnt FROM listings WHERE status = 'sold'").first<{ cnt: number }>(),
+    c.env.DB.prepare("SELECT COUNT(*) AS cnt FROM requests WHERE status = 'fulfilled' AND removed_at IS NULL").first<{ cnt: number }>(),
+    c.env.DB.prepare("SELECT COUNT(*) AS cnt FROM listings WHERE status = 'sold' AND removed_at IS NULL AND deleted_at IS NULL").first<{ cnt: number }>(),
   ]);
   return c.json({
     activeListings: active?.cnt ?? 0,

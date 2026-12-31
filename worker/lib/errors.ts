@@ -6,6 +6,8 @@ export type ErrorCode =
   | "VALIDATION_ERROR"
   | "UNAUTHORIZED"
   | "FORBIDDEN"
+  | "ADMIN_MODE_EXPIRED"
+  | "REAUTH_REQUIRED"
   | "NOT_FOUND"
   | "CONFLICT"
   | "CSRF_FAILED"

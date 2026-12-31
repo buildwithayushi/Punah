@@ -37,6 +37,115 @@ export interface AdminCounts {
   categories: number;
 }
 
+export const REMOVAL_REASONS = [
+  "Prohibited item",
+  "Misleading listing",
+  "Spam",
+  "Inappropriate content",
+  "Other",
+] as const;
+
+export type RemovalReason = (typeof REMOVAL_REASONS)[number];
+
+export interface AdminModeResponse {
+  ok: boolean;
+  adminModeActive: boolean;
+  adminModeUntil: number | null;
+}
+
+export interface RemovedListingItem {
+  id: string;
+  title: string;
+  price: number;
+  category: string;
+  ownerName: string;
+  removedAt: string;
+  removalReason: string;
+}
+
+export interface RemovedRequestItem {
+  id: string;
+  title: string;
+  budget: number;
+  category: string;
+  ownerName: string;
+  removedAt: string;
+  removalReason: string;
+}
+
+export interface AdminRemoveResponse {
+  ok: boolean;
+  id: string;
+  removedAt?: string;
+  removalReason?: string;
+  cancelledReservations?: number;
+  adminModeUntil?: number;
+}
+
+export interface AdminRestoreResponse {
+  ok: boolean;
+  id: string;
+  adminModeUntil?: number;
+}
+
+export async function enterAdminMode(): Promise<AdminModeResponse> {
+  return apiFetch<AdminModeResponse>("/api/admin/mode/enter", { method: "POST" });
+}
+
+export async function exitAdminMode(): Promise<AdminModeResponse> {
+  return apiFetch<AdminModeResponse>("/api/admin/mode/exit", { method: "POST" });
+}
+
+export async function adminRemoveListing(
+  listingId: string,
+  reason: RemovalReason,
+  note?: string
+): Promise<AdminRemoveResponse> {
+  return apiFetch<AdminRemoveResponse>(
+    `/api/admin/listings/${encodeURIComponent(listingId)}/remove`,
+    { method: "POST", body: { reason, note: note?.trim() || undefined } }
+  );
+}
+
+export async function adminRestoreListing(
+  listingId: string,
+  note?: string
+): Promise<AdminRestoreResponse> {
+  return apiFetch<AdminRestoreResponse>(
+    `/api/admin/listings/${encodeURIComponent(listingId)}/restore`,
+    { method: "POST", body: { note: note?.trim() || undefined } }
+  );
+}
+
+export async function adminRemoveRequest(
+  requestId: string,
+  reason: RemovalReason,
+  note?: string
+): Promise<AdminRemoveResponse> {
+  return apiFetch<AdminRemoveResponse>(
+    `/api/admin/requests/${encodeURIComponent(requestId)}/remove`,
+    { method: "POST", body: { reason, note: note?.trim() || undefined } }
+  );
+}
+
+export async function adminRestoreRequest(
+  requestId: string,
+  note?: string
+): Promise<AdminRestoreResponse> {
+  return apiFetch<AdminRestoreResponse>(
+    `/api/admin/requests/${encodeURIComponent(requestId)}/restore`,
+    { method: "POST", body: { note: note?.trim() || undefined } }
+  );
+}
+
+export async function getRemovedItems(): Promise<{
+  listings: RemovedListingItem[];
+  requests: RemovedRequestItem[];
+  adminModeUntil?: number;
+}> {
+  return apiFetch("/api/admin/removed", { method: "GET" });
+}
+
 export async function getOpenReports(): Promise<AdminReport[]> {
   const res = await apiFetch<{ reports: AdminReport[] }>("/api/admin/reports", {
     method: "GET",

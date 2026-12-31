@@ -10,7 +10,19 @@ export interface Env {
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   GOOGLE_REDIRECT_URI?: string;
+  ADMIN_MODE_TTL_MS?: string;
+  ADMIN_MODE_MAX_SESSION_AGE_MS?: string;
 }
+
+export const REMOVAL_REASONS = [
+  "Prohibited item",
+  "Misleading listing",
+  "Spam",
+  "Inappropriate content",
+  "Other",
+] as const;
+
+export type RemovalReason = (typeof REMOVAL_REASONS)[number];
 
 export interface SessionUser {
   id: string;
@@ -23,6 +35,9 @@ export interface SessionUser {
   hostelId: string | null;
   role: "user" | "admin";
   status: "active" | "suspended";
+  sessionTokenHash?: string;
+  sessionCreatedAt?: number;
+  adminModeUntil?: number | null;
 }
 
 export interface AppVariables {
@@ -47,6 +62,8 @@ export const MARKETPLACE_RULES = {
   REVIEW_PAIR_COOLDOWN_MS: 30 * 24 * 60 * 60 * 1000,
   MAX_IMAGE_BYTES: 1 * 1024 * 1024,
   MAX_LISTING_PRICE: 1_000_000,
+  ADMIN_MODE_TTL_MS: 30 * 60 * 1000,
+  ADMIN_MODE_MAX_SESSION_AGE_MS: 12 * 60 * 60 * 1000,
 } as const;
 
 export const MAX_RESERVATIONS_PER_BUYER_PER_SELLER =

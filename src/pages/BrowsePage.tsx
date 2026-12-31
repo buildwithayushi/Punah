@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -31,13 +31,28 @@ import { getListings } from "@/services/listingsService";
 import { getRequests } from "@/services/requestsService";
 import { getHostels, type Hostel } from "@/services/hostelsService";
 import type { BuyerRequest } from "@/data/requests";
+import type { RemoveTarget } from "@/components/admin/AdminModeUI";
 import { cn } from "@/lib/utils";
+
+const LazyAdminRemoveButton = lazy(() =>
+  import("@/components/admin/AdminModeUI").then((m) => ({ default: m.AdminRemoveButton }))
+);
+const LazyAdminRemoveDialog = lazy(() =>
+  import("@/components/admin/AdminModeUI").then((m) => ({ default: m.AdminRemoveDialog }))
+);
+const LazyAdminUndoToast = lazy(() =>
+  import("@/components/admin/AdminModeUI").then((m) => ({ default: m.AdminUndoToast }))
+);
 
 const CONDITIONS: ItemCondition[] = ["New", "Like New", "Good", "Fair"];
 
 export function BrowsePage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { savedIds, toggleSaved } = useAuth();
+  const { user, isAdmin, adminModeActive, savedIds, toggleSaved } = useAuth();
+  const [removeTarget, setRemoveTarget] = useState<RemoveTarget | null>(null);
+  const [undoTarget, setUndoTarget] = useState<RemoveTarget | null>(null);
+  const [removedSnapshot, setRemovedSnapshot] = useState<Map<string, Listing>>(() => new Map());
+  const canModerate = isAdmin && adminModeActive;
 
   const urlQuery = searchParams.get("q") ?? "";
   const [category, setCategory] = useState(searchParams.get("cat") ?? "All");
@@ -448,6 +463,15 @@ export function BrowsePage() {
                                   <span>Details</span>
                                   <ArrowRight className="h-3.5 w-3.5" />
                                 </Link>
+                                {canModerate && user?.id !== item.sellerId && (
+                                  <Suspense fallback={null}>
+                                    <LazyAdminRemoveButton
+                                      onClick={() =>
+                                        setRemoveTarget({ type: "listing", id: item.id, title: item.title })
+                                      }
+                                    />
+                                  </Suspense>
+                                )}
                               </div>
                             </div>
                           </div>
@@ -546,6 +570,19 @@ export function BrowsePage() {
                                 <span className="font-mono text-[10px]">{item.postedLabel}</span>
                               </span>
                             </div>
+                            {canModerate && user?.id !== item.sellerId && (
+                              <div className="mt-3 pt-2 border-t border-sandstone-light/60">
+                                <Suspense fallback={null}>
+                                  <LazyAdminRemoveButton
+                                    className="w-full"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      setRemoveTarget({ type: "listing", id: item.id, title: item.title });
+                                    }}
+                                  />
+                                </Suspense>
+                              </div>
+                            )}
                           </div>
                         </motion.article>
                       </TiltCard>
@@ -637,6 +674,35 @@ export function BrowsePage() {
             </Button>
           </div>
         </div>
+      )}
+      {canModerate && (
+        <Suspense fallback={null}>
+          <LazyAdminRemoveDialog
+            target={removeTarget}
+            onClose={() => setRemoveTarget(null)}
+            onRemoved={({ target }) => {
+              const found = listings.find((l) => l.id === target.id);
+              if (found) {
+                setRemovedSnapshot((prev) => new Map(prev).set(target.id, found));
+              }
+              setListings((prev) => prev.filter((l) => l.id !== target.id));
+              setUndoTarget(target);
+            }}
+          />
+          <LazyAdminUndoToast
+            target={undoTarget}
+            onDismiss={() => setUndoTarget(null)}
+            onUndone={(target) => {
+              const snap = removedSnapshot.get(target.id);
+              if (snap) {
+                setListings((prev) => [snap, ...prev]);
+              } else {
+                void loadData();
+              }
+              setUndoTarget(null);
+            }}
+          />
+        </Suspense>
       )}
     </AppLayout>
   );

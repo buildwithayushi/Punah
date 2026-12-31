@@ -32,6 +32,8 @@ export interface ListingApiDto {
   sellerRatingAvg: number | null;
   sellerRatingCount: number;
   sellerResponseRate: number | null;
+  removedAt?: string | null;
+  removalReason?: string | null;
 }
 
 export interface RawListingRow {
@@ -62,6 +64,9 @@ export interface RawListingRow {
   seller_rating_count: number;
   seller_res_total: number;
   seller_res_responded: number;
+  removed_at: number | null;
+  removed_by: string | null;
+  removal_reason: string | null;
 }
 
 export function buildImageUrl(env: Env, objectKey: string | null | undefined): string {
@@ -99,7 +104,10 @@ export const LISTING_SELECT_BASE = `
     (SELECT AVG(r.rating) FROM reviews r WHERE r.reviewee_id = l.seller_id AND r.counts_for_rating = 1) AS seller_rating_avg,
     (SELECT COUNT(*) FROM reviews r WHERE r.reviewee_id = l.seller_id AND r.counts_for_rating = 1) AS seller_rating_count,
     (SELECT COUNT(*) FROM reservations res WHERE res.seller_id = l.seller_id) AS seller_res_total,
-    (SELECT COUNT(*) FROM reservations res WHERE res.seller_id = l.seller_id AND (res.accepted_at IS NOT NULL OR res.rejected_at IS NOT NULL OR res.status = 'completed')) AS seller_res_responded
+    (SELECT COUNT(*) FROM reservations res WHERE res.seller_id = l.seller_id AND (res.accepted_at IS NOT NULL OR res.rejected_at IS NOT NULL OR res.status = 'completed')) AS seller_res_responded,
+    l.removed_at,
+    l.removed_by,
+    l.removal_reason
   FROM listings l
   INNER JOIN users u ON u.id = l.seller_id
   LEFT JOIN categories c ON c.id = l.category_id
@@ -110,7 +118,8 @@ export const LISTING_SELECT_BASE = `
 export async function hydrateListings(
   env: Env,
   rows: RawListingRow[],
-  viewerId: string | null
+  viewerId: string | null,
+  viewerIsAdmin = false
 ): Promise<ListingApiDto[]> {
   if (rows.length === 0) return [];
   const now = nowMs();
@@ -189,6 +198,12 @@ export async function hydrateListings(
         Number(row.seller_res_total ?? 0) > 0
           ? Math.round((Number(row.seller_res_responded ?? 0) / Number(row.seller_res_total)) * 100)
           : null,
+      ...(row.removed_at != null && (viewerIsAdmin || (viewerId != null && row.seller_id === viewerId))
+        ? {
+            removedAt: new Date(row.removed_at).toISOString(),
+            removalReason: row.removal_reason ?? null,
+          }
+        : {}),
     };
   });
 }
@@ -206,13 +221,17 @@ export async function fetchListingById(
     .first<RawListingRow>();
   if (!row) return null;
 
-  // Hide paused listings and suspended sellers' listings from other users (404)
+  // Hide paused, removed, and suspended sellers' listings from other users (404)
   const isOwner = viewerId != null && row.seller_id === viewerId;
-  if (!isOwner && !viewerIsAdmin && (row.status === "paused" || row.seller_status !== "active")) {
+  if (
+    !isOwner &&
+    !viewerIsAdmin &&
+    (row.status === "paused" || row.removed_at != null || row.seller_status !== "active")
+  ) {
     return null;
   }
 
-  const hydrated = await hydrateListings(env, [row], viewerId);
+  const hydrated = await hydrateListings(env, [row], viewerId, viewerIsAdmin);
   return hydrated[0] ?? null;
 }
 

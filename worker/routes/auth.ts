@@ -10,6 +10,7 @@ import {
   generateSessionToken,
   getSessionUser,
   hashSessionToken,
+  isAdminModeActive,
   isAdminUser,
   requireActiveUser,
   SESSION_COOKIE_NAME,
@@ -218,6 +219,14 @@ authRoutes.get("/google/callback", async (c) => {
   const isTestUser = policy.isTestUser === true;
   const now = nowMs();
 
+  // Derive admin role strictly from admin_emails table at login. No API endpoint may ever change role.
+  const adminEmailRow = await c.env.DB.prepare(
+    "SELECT 1 AS ok FROM admin_emails WHERE email = lower(?) LIMIT 1"
+  )
+    .bind(email.trim())
+    .first<{ ok: number }>();
+  const loginRole: "user" | "admin" = adminEmailRow?.ok === 1 ? "admin" : "user";
+
   // Look up existing user by email
   let user = await c.env.DB.prepare(
     `SELECT id, college_id, email, name, avatar_url, department, batch_year, hostel_id, role, status
@@ -261,7 +270,7 @@ authRoutes.get("/google/callback", async (c) => {
     await c.env.DB.prepare(
       `INSERT INTO users
          (id, college_id, email, name, avatar_url, department, batch_year, role, status, is_test_user, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'user', 'active', ?, ?)`
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)`
     )
       .bind(
         id,
@@ -271,6 +280,7 @@ authRoutes.get("/google/callback", async (c) => {
         avatarUrl,
         validDept,
         batchYear,
+        loginRole,
         isTestUser ? 1 : 0,
         now
       )
@@ -285,9 +295,14 @@ authRoutes.get("/google/callback", async (c) => {
       department: validDept,
       batch_year: batchYear,
       hostel_id: null,
-      role: "user",
+      role: loginRole,
       status: "active",
     };
+  } else if (user.role !== loginRole) {
+    await c.env.DB.prepare("UPDATE users SET role = ? WHERE id = ?")
+      .bind(loginRole, user.id)
+      .run();
+    user.role = loginRole;
   }
 
   if (user.status !== "active") {
@@ -320,12 +335,20 @@ authRoutes.get("/me", async (c) => {
       user: null,
       needsOnboarding: false,
       suspended: user?.status === "suspended",
+      isAdmin: false,
+      adminModeActive: false,
+      adminModeUntil: null,
     });
   }
+  const admin = isAdminUser(user, c.env);
+  const modeActive = admin && isAdminModeActive(user);
   return c.json({
     user: toPublicUser(user, c.env),
     needsOnboarding: !user.hostelId,
     suspended: false,
+    isAdmin: admin,
+    adminModeActive: modeActive,
+    adminModeUntil: modeActive ? user.adminModeUntil ?? null : null,
   });
 });
 

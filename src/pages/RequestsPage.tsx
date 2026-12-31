@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Clock, Loader2, MapPin, Plus, Sparkles, X } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { EmptyState, ListingGridSkeleton } from "@/components/states/StateViews";
@@ -9,10 +9,25 @@ import type { BuyerRequest } from "@/data/requests";
 import { createRequest, getRequests } from "@/services/requestsService";
 import { getListings } from "@/services/listingsService";
 import { iHaveThis } from "@/services/listingActionsService";
+import type { RemoveTarget } from "@/components/admin/AdminModeUI";
 import { cn } from "@/lib/utils";
 
+const LazyAdminRemoveButton = lazy(() =>
+  import("@/components/admin/AdminModeUI").then((m) => ({ default: m.AdminRemoveButton }))
+);
+const LazyAdminRemoveDialog = lazy(() =>
+  import("@/components/admin/AdminModeUI").then((m) => ({ default: m.AdminRemoveDialog }))
+);
+const LazyAdminUndoToast = lazy(() =>
+  import("@/components/admin/AdminModeUI").then((m) => ({ default: m.AdminUndoToast }))
+);
+
 export function RequestsPage() {
-  const { user } = useAuth();
+  const { user, isAdmin, adminModeActive } = useAuth();
+  const canModerate = isAdmin && adminModeActive;
+  const [removeTarget, setRemoveTarget] = useState<RemoveTarget | null>(null);
+  const [undoTarget, setUndoTarget] = useState<RemoveTarget | null>(null);
+  const [removedSnapshot, setRemovedSnapshot] = useState<Map<string, BuyerRequest>>(() => new Map());
   const [requests, setRequests] = useState<BuyerRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<"all" | "mine">("all");
@@ -241,12 +256,13 @@ export function RequestsPage() {
                     </div>
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-sandstone-light/80 pt-3.5">
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-sandstone-light/80 pt-3.5">
                     <span className="inline-flex items-center gap-1 font-mono text-[11px] text-charcoal-muted">
                       <Clock className="h-3.5 w-3.5 text-brass-dark" />
                       {req.daysLeft}d left
                     </span>
 
+                    <div className="flex flex-wrap items-center gap-2">
                     {req.status === "open" ? (
                       req.isMine ? (
                         <span className="text-xs font-medium text-charcoal-light">
@@ -268,6 +284,16 @@ export function RequestsPage() {
                         Matched with listing
                       </span>
                     )}
+                    {canModerate && !req.isMine && (
+                      <Suspense fallback={null}>
+                        <LazyAdminRemoveButton
+                          onClick={() =>
+                            setRemoveTarget({ type: "request", id: req.id, title: req.title })
+                          }
+                        />
+                      </Suspense>
+                    )}
+                    </div>
                   </div>
                 </article>
               ))}
@@ -466,6 +492,35 @@ export function RequestsPage() {
             )}
           </div>
         </div>
+      )}
+      {canModerate && (
+        <Suspense fallback={null}>
+          <LazyAdminRemoveDialog
+            target={removeTarget}
+            onClose={() => setRemoveTarget(null)}
+            onRemoved={({ target }) => {
+              const found = requests.find((r) => r.id === target.id);
+              if (found) {
+                setRemovedSnapshot((prev) => new Map(prev).set(target.id, found));
+              }
+              setRequests((prev) => prev.filter((r) => r.id !== target.id));
+              setUndoTarget(target);
+            }}
+          />
+          <LazyAdminUndoToast
+            target={undoTarget}
+            onDismiss={() => setUndoTarget(null)}
+            onUndone={(target) => {
+              const snap = removedSnapshot.get(target.id);
+              if (snap) {
+                setRequests((prev) => [snap, ...prev]);
+              } else {
+                void load();
+              }
+              setUndoTarget(null);
+            }}
+          />
+        </Suspense>
       )}
     </AppLayout>
   );

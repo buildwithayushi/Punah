@@ -49,6 +49,13 @@ interface AuthContextValue {
   isLoggedIn: boolean;
   user: AuthUser | null;
   role: "student" | "admin" | null;
+  isAdmin: boolean;
+  adminModeActive: boolean;
+  adminModeUntil: number | null;
+  adminNotice: string | null;
+  setAdminModeState: (active: boolean, until: number | null) => void;
+  handleAdminModeExpired: (msg?: string) => void;
+  clearAdminNotice: () => void;
   needsOnboarding: boolean;
   accessDenied: string | null;
   configError: string | null;
@@ -73,6 +80,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [accessDenied, setAccessDenied] = useState<string | null>(null);
   const [configError, setConfigError] = useState<string | null>(null);
   const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminModeActive, setAdminModeActive] = useState(false);
+  const [adminModeUntil, setAdminModeUntil] = useState<number | null>(null);
+  const [adminNotice, setAdminNotice] = useState<string | null>(null);
+
+  const setAdminModeState = useCallback((active: boolean, until: number | null) => {
+    setAdminModeActive(active);
+    setAdminModeUntil(active ? until : null);
+    if (active) setAdminNotice(null);
+  }, []);
+
+  const handleAdminModeExpired = useCallback((msg?: string) => {
+    setAdminModeActive(false);
+    setAdminModeUntil(null);
+    setAdminNotice(msg ?? "Admin mode expired. Turn it back on from your menu.");
+  }, []);
+
+  const clearAdminNotice = useCallback(() => setAdminNotice(null), []);
 
   const loadSession = useCallback(async () => {
     try {
@@ -102,6 +127,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (!me.user) {
         setUser(null);
+        setIsAdmin(false);
+        setAdminModeActive(false);
+        setAdminModeUntil(null);
         setNeedsOnboarding(false);
         setStatus("ready");
         return;
@@ -109,6 +137,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const hostels = await getHostels().catch(() => []);
       setUser(mapApiUserToAuthUser(me.user, hostels));
+      setIsAdmin(Boolean(me.isAdmin));
+      setAdminModeActive(Boolean(me.isAdmin && me.adminModeActive));
+      setAdminModeUntil(me.isAdmin && me.adminModeActive ? me.adminModeUntil ?? null : null);
       setNeedsOnboarding(me.needsOnboarding);
       setConfigError(null);
       setStatus("ready");
@@ -132,11 +163,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await apiSignInWithGoogle();
   }, []);
 
+  // Client-side countdown timer only updates display state; server strictly enforces expiry.
+  useEffect(() => {
+    if (!adminModeActive || !adminModeUntil) return;
+    const msLeft = adminModeUntil - Date.now();
+    if (msLeft <= 0) {
+      handleAdminModeExpired();
+      return;
+    }
+    const timer = window.setTimeout(() => handleAdminModeExpired(), msLeft);
+    return () => window.clearTimeout(timer);
+  }, [adminModeActive, adminModeUntil, handleAdminModeExpired]);
+
   const signOut = useCallback(async () => {
     try {
       await signOutUser();
     } finally {
       setUser(null);
+      setIsAdmin(false);
+      setAdminModeActive(false);
+      setAdminModeUntil(null);
+      setAdminNotice(null);
       setNeedsOnboarding(false);
       setAccessDenied(null);
       setSavedIds([]);
@@ -147,9 +194,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const me = await getAuthMe();
     if (me.user) {
       setUser(mapApiUserToAuthUser(me.user, getCachedHostels() ?? []));
+      setIsAdmin(Boolean(me.isAdmin));
+      setAdminModeActive(Boolean(me.isAdmin && me.adminModeActive));
+      setAdminModeUntil(me.isAdmin && me.adminModeActive ? me.adminModeUntil ?? null : null);
       setNeedsOnboarding(me.needsOnboarding);
     } else {
       setUser(null);
+      setIsAdmin(false);
+      setAdminModeActive(false);
+      setAdminModeUntil(null);
       setNeedsOnboarding(false);
     }
   }, []);
@@ -190,6 +243,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoggedIn: Boolean(user),
         user,
         role: user?.role ?? null,
+        isAdmin,
+        adminModeActive: isAdmin && adminModeActive,
+        adminModeUntil: isAdmin && adminModeActive ? adminModeUntil : null,
+        adminNotice,
+        setAdminModeState,
+        handleAdminModeExpired,
+        clearAdminNotice,
         needsOnboarding,
         accessDenied,
         configError,

@@ -102,7 +102,7 @@ listingRoutes.get("/listings", async (c) => {
 
   const isAdmin = viewer ? isAdminUser(viewer, c.env) : false;
   const viewingOwn = Boolean(viewer && query.sellerId && query.sellerId === viewer.id);
-  const where: string[] = ["l.deleted_at IS NULL"];
+  const where: string[] = ["l.deleted_at IS NULL", "l.removed_at IS NULL"];
   if (!isAdmin && !viewingOwn) {
     where.push("u.status = 'active'");
   }
@@ -202,18 +202,21 @@ listingRoutes.get("/listings", async (c) => {
     .bind(...params, limit, offset)
     .all<RawListingRow>();
 
-  const listings = await hydrateListings(c.env, result.results ?? [], viewer?.id ?? null);
+  const listings = await hydrateListings(c.env, result.results ?? [], viewer?.id ?? null, isAdmin);
   return c.json({ listings });
 });
 
-/** Single listing detail (404 for hidden/deleted/suspended-seller listings to others). */
+/** Single listing detail (404 for hidden/deleted/removed/suspended-seller listings to others). */
 listingRoutes.get("/listings/:id", async (c) => {
   const viewer = await getSessionUser(c);
+  const canSeeRemoved = Boolean(
+    viewer && isAdminUser(viewer, c.env) && viewer.adminModeUntil && viewer.adminModeUntil > nowMs()
+  );
   const listing = await fetchListingById(
     c.env,
     c.req.param("id"),
     viewer?.id ?? null,
-    viewer ? isAdminUser(viewer, c.env) : false
+    canSeeRemoved
   );
   if (!listing) {
     throw new ApiError("NOT_FOUND", "Listing not found.", 404);
@@ -613,7 +616,7 @@ listingRoutes.get("/saved", async (c) => {
      INNER JOIN users u ON u.id = l.seller_id
      LEFT JOIN categories cat ON cat.id = l.category_id
      LEFT JOIN hostels h ON h.id = u.hostel_id
-     WHERE s.user_id = ?
+     WHERE s.user_id = ? AND l.deleted_at IS NULL AND l.removed_at IS NULL
      ORDER BY s.created_at DESC`
   )
     .bind(user.id)

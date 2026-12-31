@@ -1,6 +1,7 @@
 import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import type { AppVariables, Env, SessionUser } from "../types";
+import { MARKETPLACE_RULES } from "../types";
 import { nowMs } from "./db";
 import { ApiError } from "./errors";
 
@@ -58,7 +59,8 @@ export async function getSessionUser(
   const now = nowMs();
 
   const row = await c.env.DB.prepare(
-    `SELECT u.id, u.college_id, u.email, u.name, u.avatar_url, u.department, u.batch_year, u.hostel_id, u.role, u.status
+    `SELECT u.id, u.college_id, u.email, u.name, u.avatar_url, u.department, u.batch_year, u.hostel_id, u.role, u.status,
+            s.token_hash AS session_token_hash, s.created_at AS session_created_at, s.admin_mode_until AS admin_mode_until
      FROM sessions s
      INNER JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = ? AND s.expires_at > ?
@@ -76,6 +78,9 @@ export async function getSessionUser(
       hostel_id: string | null;
       role: "user" | "admin";
       status: "active" | "suspended";
+      session_token_hash: string;
+      session_created_at: number;
+      admin_mode_until: number | null;
     }>();
 
   if (!row) return null;
@@ -91,6 +96,9 @@ export async function getSessionUser(
     hostelId: row.hostel_id,
     role: row.role,
     status: row.status,
+    sessionTokenHash: row.session_token_hash,
+    sessionCreatedAt: row.session_created_at,
+    adminModeUntil: row.admin_mode_until,
   };
 }
 
@@ -139,6 +147,61 @@ export function isAdminEmail(email: string, env: Env): boolean {
   return set.has(email.trim().toLowerCase());
 }
 
-export function isAdminUser(user: SessionUser, env: Env): boolean {
-  return user.role === "admin" || isAdminEmail(user.email, env);
+/** Configured admin-mode sliding idle TTL (defaults to 30 min). */
+export function getAdminModeTtlMs(env: Env): number {
+  const raw = Number(env.ADMIN_MODE_TTL_MS);
+  return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : MARKETPLACE_RULES.ADMIN_MODE_TTL_MS;
+}
+
+/** Configured max session age allowed when entering admin mode (defaults to 12 hours). */
+export function getAdminModeMaxSessionAgeMs(env: Env): number {
+  const raw = Number(env.ADMIN_MODE_MAX_SESSION_AGE_MS);
+  return Number.isFinite(raw) && raw > 0
+    ? Math.floor(raw)
+    : MARKETPLACE_RULES.ADMIN_MODE_MAX_SESSION_AGE_MS;
+}
+
+/** Authoritative admin check: server-stored role set from admin_emails at login. */
+export function isAdminUser(user: SessionUser, _env?: Env): boolean {
+  return user.role === "admin";
+}
+
+/** True only when user is active, has DB role='admin', and sessions.admin_mode_until is in the future. */
+export function isAdminModeActive(user: SessionUser | null, now = nowMs()): boolean {
+  return Boolean(
+    user &&
+      user.status === "active" &&
+      user.role === "admin" &&
+      user.adminModeUntil != null &&
+      user.adminModeUntil > now
+  );
+}
+
+/**
+ * Guard for all /api/admin/* endpoints: requires valid session, active status,
+ * server-side role='admin', AND active server-side admin mode.
+ * Also refreshes the sliding admin_mode_until window.
+ */
+export async function requireAdminMode(
+  user: SessionUser | null,
+  env: Env
+): Promise<{ user: SessionUser; adminModeUntil: number }> {
+  if (!user || user.status !== "active" || !isAdminUser(user, env)) {
+    throw new ApiError("FORBIDDEN", "Admin access required.", 403);
+  }
+  const now = nowMs();
+  if (!user.adminModeUntil || user.adminModeUntil <= now) {
+    throw new ApiError(
+      "ADMIN_MODE_EXPIRED",
+      "Admin mode is not active or has expired. Turn on Admin mode to continue.",
+      403
+    );
+  }
+  const nextUntil = now + getAdminModeTtlMs(env);
+  if (user.sessionTokenHash) {
+    await env.DB.prepare("UPDATE sessions SET admin_mode_until = ? WHERE token_hash = ?")
+      .bind(nextUntil, user.sessionTokenHash)
+      .run();
+  }
+  return { user, adminModeUntil: nextUntil };
 }

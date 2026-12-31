@@ -67,4 +67,7 @@ export interface Listing {
   sellerRatingCount: number;
   /** Percentage (0–100) of reservations the seller responded to (null when none yet). */
   sellerResponseRate?: number | null;
+  /** Set only for owner/admin when a moderator soft-removed the listing. */
+  removedAt?: string | null;
+  removalReason?: string | null;
 }

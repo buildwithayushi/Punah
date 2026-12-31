@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -50,7 +50,18 @@ import {
   type ReservationRecord,
 } from "@/services/reservationService";
 import { hasPendingAvailabilityCheck } from "@/services/notificationsService";
+import type { RemoveTarget } from "@/components/admin/AdminModeUI";
 import { cn } from "@/lib/utils";
+
+const LazyAdminRemoveButton = lazy(() =>
+  import("@/components/admin/AdminModeUI").then((m) => ({ default: m.AdminRemoveButton }))
+);
+const LazyAdminRemoveDialog = lazy(() =>
+  import("@/components/admin/AdminModeUI").then((m) => ({ default: m.AdminRemoveDialog }))
+);
+const LazyAdminUndoToast = lazy(() =>
+  import("@/components/admin/AdminModeUI").then((m) => ({ default: m.AdminUndoToast }))
+);
 
 const CONDITIONS: ItemCondition[] = ["New", "Like New", "Good", "Fair"];
 const REPORT_REASONS = ["Spam", "Misleading", "Prohibited item", "Other"];
@@ -58,7 +69,10 @@ const REPORT_REASONS = ["Spam", "Misleading", "Prohibited item", "Other"];
 export function ListingDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user, savedIds, toggleSaved } = useAuth();
+  const { user, isAdmin, adminModeActive, savedIds, toggleSaved } = useAuth();
+  const canModerate = isAdmin && adminModeActive;
+  const [removeTarget, setRemoveTarget] = useState<RemoveTarget | null>(null);
+  const [undoTarget, setUndoTarget] = useState<RemoveTarget | null>(null);
 
   const [listing, setListing] = useState<Listing | null>(null);
   const [similar, setSimilar] = useState<Listing[]>([]);
@@ -373,7 +387,10 @@ export function ListingDetailPage() {
     document.getElementById("reservation-panel")?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
-  const showMobileActionBar = !isOwner && (listing.effectiveStatus === "available" || Boolean(reservation));
+  const showMobileActionBar =
+    !isOwner &&
+    !listing.removedAt &&
+    (listing.effectiveStatus === "available" || Boolean(reservation));
 
   return (
     <AppLayout title={listing.title}>
@@ -476,6 +493,21 @@ export function ListingDetailPage() {
                       {stats.savedCount} saved · {stats.enquiriesCount} enquiries
                     </p>
                   )}
+                </div>
+              )}
+
+              {listing.removedAt && (
+                <div
+                  role="alert"
+                  className="mb-4 rounded-xl border border-red-300 bg-red-50 px-3.5 py-3 text-xs text-red-900 space-y-1 [overflow-wrap:anywhere]"
+                >
+                  <p className="font-semibold">This item was removed by a moderator.</p>
+                  {listing.removalReason && (
+                    <p>Reason: {listing.removalReason}</p>
+                  )}
+                  <Link to="/contact" className="inline-block font-semibold underline hover:text-maroon">
+                    Contact admin
+                  </Link>
                 </div>
               )}
 
@@ -608,7 +640,7 @@ export function ListingDetailPage() {
 
               {/* Buyer actions. Use effectiveStatus (expired holds read as
                   available) rather than the raw status column. */}
-              {!isOwner && (
+              {!isOwner && !listing.removedAt && (
                 <div className="mt-5 space-y-2.5">
                   {listing.effectiveStatus === "available" && !reservation && (
                     <Button
@@ -714,6 +746,16 @@ export function ListingDetailPage() {
                     >
                       Report user
                     </Button>
+                    {canModerate && !listing.removedAt && (
+                      <Suspense fallback={null}>
+                        <LazyAdminRemoveButton
+                          className="w-full sm:w-auto"
+                          onClick={() =>
+                            setRemoveTarget({ type: "listing", id: listing.id, title: listing.title })
+                          }
+                        />
+                      </Suspense>
+                    )}
                   </>
                 )}
               </div>
@@ -1041,6 +1083,29 @@ export function ListingDetailPage() {
           onClose={() => setReserveSheetOpen(false)}
           onSubmit={handleReserveSubmit}
         />
+      )}
+
+      {canModerate && (
+        <Suspense fallback={null}>
+          <LazyAdminRemoveDialog
+            target={removeTarget}
+            onClose={() => setRemoveTarget(null)}
+            onRemoved={({ target, reason }) => {
+              setListing((prev) =>
+                prev ? { ...prev, removedAt: new Date().toISOString(), removalReason: reason } : prev
+              );
+              setUndoTarget(target);
+            }}
+          />
+          <LazyAdminUndoToast
+            target={undoTarget}
+            onDismiss={() => setUndoTarget(null)}
+            onUndone={() => {
+              setListing((prev) => (prev ? { ...prev, removedAt: null, removalReason: null } : prev));
+              setUndoTarget(null);
+            }}
+          />
+        </Suspense>
       )}
     </AppLayout>
   );

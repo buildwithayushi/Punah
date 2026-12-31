@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Bell,
@@ -23,13 +23,29 @@ import {
 import type { AppNotification } from "@/data/notifications";
 import { cn } from "@/lib/utils";
 
+const LazyAdminMenuSwitch = lazy(() =>
+  import("@/components/admin/AdminModeUI").then((m) => ({ default: m.AdminMenuSwitch }))
+);
+const LazyAdminModeBanner = lazy(() =>
+  import("@/components/admin/AdminModeUI").then((m) => ({ default: m.AdminModeBanner }))
+);
+
 interface AppLayoutProps {
   children: ReactNode;
   title?: string;
 }
 
 export function AppLayout({ children, title }: AppLayoutProps) {
-  const { isLoggedIn, user, role, needsOnboarding, logout } = useAuth();
+  const {
+    isLoggedIn,
+    user,
+    isAdmin,
+    adminModeActive,
+    adminNotice,
+    clearAdminNotice,
+    needsOnboarding,
+    logout,
+  } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -117,6 +133,26 @@ export function AppLayout({ children, title }: AppLayoutProps) {
 
   return (
     <div className="flex min-h-[100dvh] flex-col sandstone-surface text-charcoal">
+      {isAdmin && adminModeActive && (
+        <Suspense fallback={null}>
+          <LazyAdminModeBanner />
+        </Suspense>
+      )}
+      {adminNotice && (
+        <div
+          role="status"
+          className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-center text-xs text-amber-900"
+        >
+          <span>{adminNotice}</span>
+          <button
+            type="button"
+            onClick={clearAdminNotice}
+            className="ml-3 font-semibold underline hover:text-maroon"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
       <header className="sticky top-0 z-40 border-b border-sandstone/80 bg-ivory-pure/95 backdrop-blur-xl shadow-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-1.5 px-2.5 py-2.5 min-[360px]:gap-2 min-[360px]:px-3 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
           <Link to="/" className="min-w-0 shrink-0 min-h-[44px] inline-flex items-center">
@@ -296,15 +332,20 @@ export function AppLayout({ children, title }: AppLayoutProps) {
                         <LayoutDashboard className="h-3.5 w-3.5" />
                         Dashboard
                       </Link>
-                      {role === "admin" && (
-                        <Link
-                          to="/admin"
-                          onClick={() => setProfileOpen(false)}
-                          className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-charcoal-soft hover:bg-ivory-warm hover:text-maroon"
-                        >
-                          <Shield className="h-3.5 w-3.5" />
-                          Admin panel
-                        </Link>
+                      {isAdmin && (
+                        <>
+                          <Link
+                            to="/admin"
+                            onClick={() => setProfileOpen(false)}
+                            className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-charcoal-soft hover:bg-ivory-warm hover:text-maroon"
+                          >
+                            <Shield className="h-3.5 w-3.5" />
+                            Admin panel
+                          </Link>
+                          <Suspense fallback={null}>
+                            <LazyAdminMenuSwitch onDone={() => setProfileOpen(false)} />
+                          </Suspense>
+                        </>
                       )}
                       <button
                         type="button"

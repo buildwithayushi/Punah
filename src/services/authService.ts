@@ -56,6 +56,9 @@ export interface AuthMeResponse {
   user: ApiAuthUser | null;
   needsOnboarding: boolean;
   suspended: boolean;
+  isAdmin?: boolean;
+  adminModeActive?: boolean;
+  adminModeUntil?: number | null;
 }
 
 // Used only if /api/auth/departments cannot be reached.

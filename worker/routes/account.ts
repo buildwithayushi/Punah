@@ -1,10 +1,17 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import type { AppVariables, Env } from "../types";
-import { MARKETPLACE_RULES } from "../types";
+import { MARKETPLACE_RULES, REMOVAL_REASONS } from "../types";
 import { newId, nowMs } from "../lib/db";
 import { ApiError } from "../lib/errors";
-import { getSessionUser, isAdminUser, requireActiveUser } from "../lib/session";
+import {
+  getAdminModeMaxSessionAgeMs,
+  getAdminModeTtlMs,
+  getSessionUser,
+  isAdminUser,
+  requireActiveUser,
+  requireAdminMode,
+} from "../lib/session";
 import { readJsonBody } from "../lib/validation";
 import { hydrateListings, LISTING_SELECT_BASE, type RawListingRow } from "../lib/listingQuery";
 
@@ -20,11 +27,18 @@ const blockUserSchema = z.object({
   blocked: z.boolean(),
 });
 
-function requireAdmin(user: ReturnType<typeof requireActiveUser>, env: Env) {
-  if (!isAdminUser(user, env)) {
-    throw new ApiError("FORBIDDEN", "Admin access required.", 403);
-  }
-  return user;
+const removeSchema = z.object({
+  reason: z.enum(REMOVAL_REASONS),
+  note: z.string().trim().max(200).optional(),
+});
+
+const restoreSchema = z.object({
+  note: z.string().trim().max(200).optional(),
+});
+
+function formatModerationReason(reason: string, note?: string): string {
+  const cleanNote = note?.trim();
+  return cleanNote ? `${reason}: ${cleanNote}` : reason;
 }
 
 export const accountRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
@@ -234,11 +248,325 @@ accountRoutes.get("/reservations/mine", async (c) => {
 });
 
 // ---------------------------------------------------------------------------
-// Admin moderation (strictly role === 'admin')
+// Admin mode (server-side session state, never controlled by client flags)
+// ---------------------------------------------------------------------------
+
+accountRoutes.post("/admin/mode/enter", async (c) => {
+  const user = await getSessionUser(c);
+  if (!user || user.status !== "active" || !isAdminUser(user, c.env) || !user.sessionTokenHash) {
+    throw new ApiError("FORBIDDEN", "Admin access required.", 403);
+  }
+
+  const now = nowMs();
+  const maxSessionAgeMs = getAdminModeMaxSessionAgeMs(c.env);
+  if (user.sessionCreatedAt == null || now - user.sessionCreatedAt >= maxSessionAgeMs) {
+    throw new ApiError(
+      "REAUTH_REQUIRED",
+      "Your session is older than 12 hours. Please sign in again to enter admin mode.",
+      403
+    );
+  }
+
+  const adminModeUntil = now + getAdminModeTtlMs(c.env);
+  await c.env.DB.prepare("UPDATE sessions SET admin_mode_until = ? WHERE token_hash = ?")
+    .bind(adminModeUntil, user.sessionTokenHash)
+    .run();
+
+  return c.json({ ok: true, adminModeActive: true, adminModeUntil });
+});
+
+accountRoutes.post("/admin/mode/exit", async (c) => {
+  const user = await getSessionUser(c);
+  if (!user || user.status !== "active" || !isAdminUser(user, c.env)) {
+    throw new ApiError("FORBIDDEN", "Admin access required.", 403);
+  }
+  if (user.sessionTokenHash) {
+    await c.env.DB.prepare("UPDATE sessions SET admin_mode_until = NULL WHERE token_hash = ?")
+      .bind(user.sessionTokenHash)
+      .run();
+  }
+  return c.json({ ok: true, adminModeActive: false, adminModeUntil: null });
+});
+
+// ---------------------------------------------------------------------------
+// Admin listing & request soft-removal / restore + removed queue
+// ---------------------------------------------------------------------------
+
+accountRoutes.post("/admin/listings/:id/remove", async (c) => {
+  const { user: admin, adminModeUntil } = await requireAdminMode(await getSessionUser(c), c.env);
+  const listingId = c.req.param("id");
+  const body = await readJsonBody(c.req.raw, removeSchema);
+  const fullReason = formatModerationReason(body.reason, body.note);
+  const now = nowMs();
+
+  const listing = await c.env.DB.prepare(
+    "SELECT id, seller_id, title, status, removed_at FROM listings WHERE id = ? AND deleted_at IS NULL LIMIT 1"
+  )
+    .bind(listingId)
+    .first<{ id: string; seller_id: string; title: string; status: string; removed_at: number | null }>();
+  if (!listing) throw new ApiError("NOT_FOUND", "Listing not found.", 404);
+  if (listing.removed_at != null) {
+    return c.json({ ok: true, id: listingId, alreadyRemoved: true, removalReason: fullReason, adminModeUntil });
+  }
+
+  const activeRes = await c.env.DB.prepare(
+    "SELECT id, buyer_id FROM reservations WHERE listing_id = ? AND status = 'active'"
+  )
+    .bind(listingId)
+    .all<{ id: string; buyer_id: string }>();
+
+  const stmts: D1PreparedStatement[] = [
+    c.env.DB.prepare(
+      `UPDATE listings
+       SET removed_at = ?, removed_by = ?, removal_reason = ?,
+           status = CASE WHEN status = 'reserved' THEN 'available' ELSE status END,
+           reserved_by = NULL, reserved_until = NULL, updated_at = ?
+       WHERE id = ?`
+    ).bind(now, admin.id, fullReason, now, listingId),
+    c.env.DB.prepare(
+      `INSERT INTO moderation_actions (id, admin_id, action, target_type, target_id, reason, created_at)
+       VALUES (?, ?, 'remove_listing', 'listing', ?, ?, ?)`
+    ).bind(newId(), admin.id, listingId, fullReason, now),
+    c.env.DB.prepare(
+      `INSERT INTO notifications (id, user_id, type, title, body, link_path, is_read, created_at)
+       VALUES (?, ?, 'moderation', ?, ?, ?, 0, ?)`
+    ).bind(
+      newId(),
+      listing.seller_id,
+      "Listing removed by moderator",
+      `Your listing "${listing.title}" was removed. Reason: ${fullReason}. To appeal or ask questions, visit /contact.`,
+      `/listing/${listingId}`,
+      now
+    ),
+  ];
+
+  const activeReservations = activeRes.results ?? [];
+  if (activeReservations.length > 0) {
+    stmts.push(
+      c.env.DB.prepare(
+        "UPDATE reservations SET status = 'cancelled', updated_at = ? WHERE listing_id = ? AND status = 'active'"
+      ).bind(now, listingId)
+    );
+    for (const r of activeReservations) {
+      stmts.push(
+        c.env.DB.prepare(
+          `INSERT INTO notifications (id, user_id, type, title, body, link_path, is_read, created_at)
+           VALUES (?, ?, 'released', ?, ?, ?, 0, ?)`
+        ).bind(
+          newId(),
+          r.buyer_id,
+          "Reservation cancelled",
+          `Your reservation for "${listing.title}" was cancelled because the listing was removed by a moderator.`,
+          "/contact",
+          now
+        )
+      );
+    }
+  }
+
+  await c.env.DB.batch(stmts);
+  return c.json({
+    ok: true,
+    id: listingId,
+    removedAt: new Date(now).toISOString(),
+    removalReason: fullReason,
+    cancelledReservations: activeReservations.length,
+    adminModeUntil,
+  });
+});
+
+accountRoutes.post("/admin/listings/:id/restore", async (c) => {
+  const { user: admin, adminModeUntil } = await requireAdminMode(await getSessionUser(c), c.env);
+  const listingId = c.req.param("id");
+  const body = await readJsonBody(c.req.raw, restoreSchema).catch(() => ({ note: undefined }));
+  const reason = body.note?.trim() || "Restored by moderator";
+  const now = nowMs();
+
+  const listing = await c.env.DB.prepare(
+    "SELECT id, seller_id, title, removed_at FROM listings WHERE id = ? AND deleted_at IS NULL LIMIT 1"
+  )
+    .bind(listingId)
+    .first<{ id: string; seller_id: string; title: string; removed_at: number | null }>();
+  if (!listing) throw new ApiError("NOT_FOUND", "Listing not found.", 404);
+
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      "UPDATE listings SET removed_at = NULL, removed_by = NULL, removal_reason = NULL, updated_at = ? WHERE id = ?"
+    ).bind(now, listingId),
+    c.env.DB.prepare(
+      `INSERT INTO moderation_actions (id, admin_id, action, target_type, target_id, reason, created_at)
+       VALUES (?, ?, 'restore_listing', 'listing', ?, ?, ?)`
+    ).bind(newId(), admin.id, listingId, reason, now),
+    c.env.DB.prepare(
+      `INSERT INTO notifications (id, user_id, type, title, body, link_path, is_read, created_at)
+       VALUES (?, ?, 'moderation', ?, ?, ?, 0, ?)`
+    ).bind(
+      newId(),
+      listing.seller_id,
+      "Listing restored",
+      `Your listing "${listing.title}" has been restored by a moderator and is visible again.`,
+      `/listing/${listingId}`,
+      now
+    ),
+  ]);
+
+  return c.json({ ok: true, id: listingId, adminModeUntil });
+});
+
+accountRoutes.post("/admin/requests/:id/remove", async (c) => {
+  const { user: admin, adminModeUntil } = await requireAdminMode(await getSessionUser(c), c.env);
+  const requestId = c.req.param("id");
+  const body = await readJsonBody(c.req.raw, removeSchema);
+  const fullReason = formatModerationReason(body.reason, body.note);
+  const now = nowMs();
+
+  const reqRow = await c.env.DB.prepare(
+    "SELECT id, user_id, title, removed_at FROM requests WHERE id = ? LIMIT 1"
+  )
+    .bind(requestId)
+    .first<{ id: string; user_id: string; title: string; removed_at: number | null }>();
+  if (!reqRow) throw new ApiError("NOT_FOUND", "Request not found.", 404);
+  if (reqRow.removed_at != null) {
+    return c.json({ ok: true, id: requestId, alreadyRemoved: true, removalReason: fullReason, adminModeUntil });
+  }
+
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      "UPDATE requests SET removed_at = ?, removed_by = ?, removal_reason = ?, updated_at = ? WHERE id = ?"
+    ).bind(now, admin.id, fullReason, now, requestId),
+    c.env.DB.prepare(
+      `INSERT INTO moderation_actions (id, admin_id, action, target_type, target_id, reason, created_at)
+       VALUES (?, ?, 'remove_request', 'request', ?, ?, ?)`
+    ).bind(newId(), admin.id, requestId, fullReason, now),
+    c.env.DB.prepare(
+      `INSERT INTO notifications (id, user_id, type, title, body, link_path, is_read, created_at)
+       VALUES (?, ?, 'moderation', ?, ?, ?, 0, ?)`
+    ).bind(
+      newId(),
+      reqRow.user_id,
+      "Request removed by moderator",
+      `Your request "${reqRow.title}" was removed. Reason: ${fullReason}. To appeal or ask questions, visit /contact.`,
+      "/contact",
+      now
+    ),
+  ]);
+
+  return c.json({
+    ok: true,
+    id: requestId,
+    removedAt: new Date(now).toISOString(),
+    removalReason: fullReason,
+    adminModeUntil,
+  });
+});
+
+accountRoutes.post("/admin/requests/:id/restore", async (c) => {
+  const { user: admin, adminModeUntil } = await requireAdminMode(await getSessionUser(c), c.env);
+  const requestId = c.req.param("id");
+  const body = await readJsonBody(c.req.raw, restoreSchema).catch(() => ({ note: undefined }));
+  const reason = body.note?.trim() || "Restored by moderator";
+  const now = nowMs();
+
+  const reqRow = await c.env.DB.prepare(
+    "SELECT id, user_id, title FROM requests WHERE id = ? LIMIT 1"
+  )
+    .bind(requestId)
+    .first<{ id: string; user_id: string; title: string }>();
+  if (!reqRow) throw new ApiError("NOT_FOUND", "Request not found.", 404);
+
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      "UPDATE requests SET removed_at = NULL, removed_by = NULL, removal_reason = NULL, updated_at = ? WHERE id = ?"
+    ).bind(now, requestId),
+    c.env.DB.prepare(
+      `INSERT INTO moderation_actions (id, admin_id, action, target_type, target_id, reason, created_at)
+       VALUES (?, ?, 'restore_request', 'request', ?, ?, ?)`
+    ).bind(newId(), admin.id, requestId, reason, now),
+    c.env.DB.prepare(
+      `INSERT INTO notifications (id, user_id, type, title, body, link_path, is_read, created_at)
+       VALUES (?, ?, 'moderation', ?, ?, ?, 0, ?)`
+    ).bind(
+      newId(),
+      reqRow.user_id,
+      "Request restored",
+      `Your request "${reqRow.title}" has been restored by a moderator and is visible again.`,
+      "/requests",
+      now
+    ),
+  ]);
+
+  return c.json({ ok: true, id: requestId, adminModeUntil });
+});
+
+accountRoutes.get("/admin/removed", async (c) => {
+  const { adminModeUntil } = await requireAdminMode(await getSessionUser(c), c.env);
+
+  const [listingsRes, requestsRes] = await Promise.all([
+    c.env.DB.prepare(
+      `SELECT l.id, l.title, l.price, l.removed_at, l.removal_reason, u.name AS owner_name, cat.name AS category_name
+       FROM listings l
+       LEFT JOIN users u ON u.id = l.seller_id
+       LEFT JOIN categories cat ON cat.id = l.category_id
+       WHERE l.removed_at IS NOT NULL AND l.deleted_at IS NULL
+       ORDER BY l.removed_at DESC
+       LIMIT 100`
+    ).all<{
+      id: string;
+      title: string;
+      price: number;
+      removed_at: number;
+      removal_reason: string | null;
+      owner_name: string | null;
+      category_name: string | null;
+    }>(),
+    c.env.DB.prepare(
+      `SELECT r.id, r.title, r.max_budget, r.removed_at, r.removal_reason, u.name AS owner_name, cat.name AS category_name
+       FROM requests r
+       LEFT JOIN users u ON u.id = r.user_id
+       LEFT JOIN categories cat ON cat.id = r.category_id
+       WHERE r.removed_at IS NOT NULL
+       ORDER BY r.removed_at DESC
+       LIMIT 100`
+    ).all<{
+      id: string;
+      title: string;
+      max_budget: number | null;
+      removed_at: number;
+      removal_reason: string | null;
+      owner_name: string | null;
+      category_name: string | null;
+    }>(),
+  ]);
+
+  return c.json({
+    listings: (listingsRes.results ?? []).map((r) => ({
+      id: r.id,
+      title: r.title,
+      price: Number(r.price),
+      category: r.category_name ?? "",
+      ownerName: r.owner_name ?? "Student",
+      removedAt: new Date(r.removed_at).toISOString(),
+      removalReason: r.removal_reason ?? "",
+    })),
+    requests: (requestsRes.results ?? []).map((r) => ({
+      id: r.id,
+      title: r.title,
+      budget: Number(r.max_budget ?? 0),
+      category: r.category_name ?? "",
+      ownerName: r.owner_name ?? "Student",
+      removedAt: new Date(r.removed_at).toISOString(),
+      removalReason: r.removal_reason ?? "",
+    })),
+    adminModeUntil,
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Admin moderation (strictly role === 'admin' AND admin mode active)
 // ---------------------------------------------------------------------------
 
 accountRoutes.get("/admin/reports", async (c) => {
-  requireAdmin(requireActiveUser(await getSessionUser(c)), c.env);
+  await requireAdminMode(await getSessionUser(c), c.env);
   const rows = await c.env.DB.prepare(
     `SELECT r.id, r.listing_id, r.reported_user_id, r.reporter_id,
             rep.name AS reporter_name,
@@ -283,7 +611,7 @@ accountRoutes.get("/admin/reports", async (c) => {
 });
 
 accountRoutes.post("/admin/reports/:id/resolve", async (c) => {
-  requireAdmin(requireActiveUser(await getSessionUser(c)), c.env);
+  await requireAdminMode(await getSessionUser(c), c.env);
   const id = c.req.param("id");
   const body = await readJsonBody(c.req.raw, resolveReportSchema);
   const now = nowMs();
@@ -329,7 +657,7 @@ accountRoutes.post("/admin/reports/:id/resolve", async (c) => {
 
 /** Admin: hide (pause/soft-hide) any listing. */
 accountRoutes.post("/admin/listings/:id/hide", async (c) => {
-  requireAdmin(requireActiveUser(await getSessionUser(c)), c.env);
+  await requireAdminMode(await getSessionUser(c), c.env);
   await c.env.DB.prepare(
     "UPDATE listings SET status = 'paused', updated_at = ? WHERE id = ?"
   )
@@ -340,7 +668,7 @@ accountRoutes.post("/admin/listings/:id/hide", async (c) => {
 
 /** Admin: block (suspend) or unblock a user account. Blocking immediately revokes all sessions. */
 accountRoutes.post("/admin/users/:id/block", async (c) => {
-  requireAdmin(requireActiveUser(await getSessionUser(c)), c.env);
+  await requireAdminMode(await getSessionUser(c), c.env);
   const userId = c.req.param("id");
   const body = await readJsonBody(c.req.raw, blockUserSchema);
 
@@ -359,7 +687,7 @@ accountRoutes.post("/admin/users/:id/block", async (c) => {
 
 /** Admin: list pending and disputed no-show reports. */
 accountRoutes.get("/admin/no-shows", async (c) => {
-  requireAdmin(requireActiveUser(await getSessionUser(c)), c.env);
+  await requireAdminMode(await getSessionUser(c), c.env);
   const rows = await c.env.DB.prepare(
     `SELECT n.id, n.reservation_id, n.listing_id, n.buyer_id, n.reason, n.status, n.dispute_note, n.created_at,
             u.name AS buyer_name, l.title AS listing_title
@@ -400,7 +728,7 @@ accountRoutes.get("/admin/no-shows", async (c) => {
 
 /** Admin: uphold or dismiss a no-show report. 3 upheld -> 7-day reserve block. */
 accountRoutes.post("/admin/no-shows/:id/resolve", async (c) => {
-  requireAdmin(requireActiveUser(await getSessionUser(c)), c.env);
+  await requireAdminMode(await getSessionUser(c), c.env);
   const id = c.req.param("id");
   const body = await readJsonBody(c.req.raw, resolveNoShowSchema);
   const now = nowMs();
@@ -445,7 +773,7 @@ accountRoutes.post("/admin/no-shows/:id/resolve", async (c) => {
 });
 
 accountRoutes.get("/admin/counts", async (c) => {
-  requireAdmin(requireActiveUser(await getSessionUser(c)), c.env);
+  await requireAdminMode(await getSessionUser(c), c.env);
   const [openReports, students, categories] = await Promise.all([
     c.env.DB.prepare("SELECT COUNT(*) AS cnt FROM reports WHERE status = 'open'").first<{ cnt: number }>(),
     c.env.DB.prepare("SELECT COUNT(*) AS cnt FROM users WHERE status = 'active'").first<{ cnt: number }>(),
