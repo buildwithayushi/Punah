@@ -128,7 +128,7 @@ export function SiteFooter() {
               </span>{" "}
               — Built for students, by students
             </span>
-            <span>© 2026 Punah. Designed and developed by Ayushi Tiwari.</span>
+            <span>© 2027 Punah. Designed and developed by Ayushi Tiwari.</span>
           </div>
         </div>
       </div>
